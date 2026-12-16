@@ -736,6 +736,65 @@ export function predictTurnaroundArrivals(liveByReg, fidsByFlightKey, curatedMap
 }
 
 /**
+ * 100% 免費免 Key：向官方 NOAA AviationWeather 取得桃園機場 (RCTP) 即時 METAR 天氣與跑道風向預判
+ */
+export function analyzeRctpMetar(metar) {
+  if (!metar || typeof metar !== "object") return null;
+  const wdir = typeof metar.wdir === "number" ? metar.wdir : null;
+  const wspd = typeof metar.wspd === "number" ? metar.wspd : 0;
+  // 桃園機場 05L/05R 朝東北 (054°)，23R/23L 朝西南 (234°)；風向 140°~319° 且風速 >= 4kt 使用 23 跑道，其餘為 05 跑道
+  const use23 = wdir !== null && wdir >= 140 && wdir <= 319 && wspd >= 4;
+  const activeFlow = use23 ? "23" : "05";
+
+  const clouds = Array.isArray(metar.clouds)
+    ? metar.clouds.map((c) => `${c.cover}${c.base ? Math.round(c.base / 100).toString().padStart(3, "0") : ""}`).join(" ")
+    : metar.cover || "";
+
+  return {
+    icao: "RCTP",
+    raw_metar: metar.rawOb || "",
+    obs_time_tpe: metar.obsTime ? formatTaipeiISO(metar.obsTime) : null,
+    wind_dir: wdir,
+    wind_spd_kt: wspd,
+    temp_c: typeof metar.temp === "number" ? metar.temp : null,
+    dewp_c: typeof metar.dewp === "number" ? metar.dewp : null,
+    visibility: metar.visib === "6+" || / 9999 /.test(metar.rawOb || "") ? "10+ km" : String(metar.visib || "--"),
+    flt_cat: metar.fltCat || "VFR",
+    clouds: clouds || "晴朗",
+    active_flow: activeFlow,
+    north_runway: activeFlow === "05" ? "05L" : "23R",
+    south_runway: activeFlow === "05" ? "05R" : "23L",
+    runway_summary:
+      activeFlow === "05"
+        ? "05L / 05R（東北風・西南端進場落地、東北端拉頭起飛）"
+        : "23R / 23L（西南風・東北端進場落地、西南端起飛）",
+    north_spots:
+      activeFlow === "05"
+        ? "二航廈北側觀景台 · 奇蹟咖啡 · 埔心進場端"
+        : "奇蹟咖啡（23R 低空衝場）· 二航廈北側觀景台 · 沙崙",
+    south_spots:
+      activeFlow === "05"
+        ? "二航廈南側觀景台 · 戰備跑道（華航園區側）"
+        : "二航廈南側觀景台 · 菓林／坑口 23L 進場端",
+  };
+}
+
+async function fetchRctpMetar() {
+  try {
+    const json = await fetchJsonWithTimeout(
+      "https://aviationweather.gov/api/data/metar?ids=RCTP&format=json",
+      { "User-Agent": UA_BOT, Accept: "application/json" },
+      10000
+    );
+    const first = Array.isArray(json) ? json[0] : null;
+    return analyzeRctpMetar(first);
+  } catch (err) {
+    console.warn(`[metar] RCTP failed: ${err.message}`);
+    return null;
+  }
+}
+
+/**
  * 免 Key Planespotters.net 真實機照增量快取
  */
 async function syncPhotosCache(regs) {
@@ -898,10 +957,11 @@ async function main() {
   let scheduleError = null;
   let totalScanned = 0;
 
-  // 1. 永遠並行抓取：桃園機場官方客貨運即時排班 (3,800+ 班) ＋ 免費 ADS-B 全球彩繪機雷達
-  const [fidsResult, adsbResult] = await Promise.all([
+  // 1. 永遠並行抓取：桃園機場官方客貨運即時排班 (4,100+ 班) ＋ 雙網免費 ADS-B 雷達 ＋ RCTP 即時 METAR 天氣風向
+  const [fidsResult, adsbResult, metarInfo] = await Promise.all([
     fetchTaoyuanOfficialFids(),
     fetchAdsbLive([...curatedMap.keys()]),
+    fetchRctpMetar(),
   ]);
   totalScanned = fidsResult.totalFlights;
 
@@ -1031,6 +1091,7 @@ async function main() {
     updated_at_utc: new Date(nowEpoch * 1000).toISOString(),
     updated_at_tpe: formatTaipeiISO(nowEpoch),
     airport: db.airport,
+    spotting: metarInfo,
     summary: {
       total_events: events.length,
       arrivals: arrCount,

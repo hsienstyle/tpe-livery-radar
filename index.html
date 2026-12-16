@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="apple-touch-icon" href="assets/icon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="assets/styles.css?v=7" />
+  <link rel="stylesheet" href="assets/styles.css?v=9" />
 </head>
 <body>
   <div class="radar-bg" aria-hidden="true"></div>
@@ -69,6 +69,32 @@
       </button>
     </section>
 
+    <!-- 桃機拍機戰情條 (METAR 跑道風向 ＋ 光線 ＋ 順光卡位建議) -->
+    <section id="spotting-brief" class="spotting-brief hidden" aria-label="桃園機場即時拍機情報">
+      <div class="spotting-grid">
+        <div class="spot-item">
+          <div class="spot-k">🛣️ 預估使用跑道</div>
+          <div id="spot-runway" class="spot-v mono">--</div>
+          <div id="spot-wind" class="spot-sub mono">--</div>
+        </div>
+        <div class="spot-item">
+          <div class="spot-k">☀️ 今日日照與黃金光線</div>
+          <div id="spot-sun" class="spot-v mono">--</div>
+          <div id="spot-light-tip" class="spot-sub">--</div>
+        </div>
+        <div class="spot-item">
+          <div class="spot-k">🌤️ 桃機天氣與能見度</div>
+          <div id="spot-weather" class="spot-v mono">--</div>
+          <div id="spot-clouds" class="spot-sub mono">--</div>
+        </div>
+        <div class="spot-item">
+          <div class="spot-k">📸 建議卡位點</div>
+          <div id="spot-places" class="spot-v spot-places-text">--</div>
+          <div id="spot-metar-raw" class="spot-sub mono spot-metar-raw">--</div>
+        </div>
+      </div>
+    </section>
+
     <!-- 資料健康與更新時間條 -->
     <section class="health-bar" aria-live="polite">
       <div class="health-left">
@@ -103,11 +129,12 @@
       <div id="timeline-filters" class="filter-groups">
         <div class="pill-row" role="group" aria-label="方向篩選">
           <button class="pill active" data-dir="ALL">全部動態</button>
+          <button class="pill" data-dir="UPCOMING">📸 待拍 (未起降)</button>
           <button class="pill" data-dir="ARR">🛬 即將抵達</button>
           <button class="pill" data-dir="DEP">🛫 即將出發</button>
+          <button class="pill" data-dir="STARRED">⭐ 我的必拍</button>
           <button class="pill" data-dir="RECENT">🕘 剛起降 (2h)</button>
           <button class="pill" data-dir="LIVE">📡 飛行中／開機</button>
-          <button class="pill" data-dir="AUTO">✨ 自動偵測 Livery</button>
         </div>
 
         <div class="pill-row" role="group" aria-label="航空公司篩選">
@@ -122,6 +149,7 @@
       <div id="catalog-filters" class="filter-groups hidden">
         <div class="pill-row" role="group" aria-label="圖鑑分類篩選">
           <button class="pill pill-cat active" data-cat="ALL">全部圖鑑</button>
+          <button class="pill pill-cat" data-cat="STARRED">⭐ 我的必拍</button>
           <button class="pill pill-cat" data-cat="LIVE_ONLY">📡 目前飛行中</button>
           <button class="pill pill-cat" data-cat="動漫 IP">動漫 IP</button>
           <button class="pill pill-cat" data-cat="藝術聯名">藝術聯名</button>
@@ -166,6 +194,6 @@
     </div>
   </footer>
 
-  <script src="assets/app.js?v=8" type="module"></script>
+  <script src="assets/app.js?v=9" type="module"></script>
 </body>
 </html>

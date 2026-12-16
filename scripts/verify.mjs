@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  analyzeRctpMetar,
   callsignToFlightKey,
   detectSpecialLivery,
   haversineKm,
@@ -189,7 +190,20 @@ test("原機折返預告引擎：亞洲線去程精準預測回程抵達 (JX800�
   assert.ok(br165 && br165.reg === "B-16217" && br165.gate === "D14");
 });
 
-// 9. Haversine accuracy
+// 9. METAR runway prediction (05013KT -> 05L/05R; 23012KT -> 23R/23L)
+test("RCTP METAR 風向自動預判 05 / 23 跑道與拍機點", () => {
+  const ne = analyzeRctpMetar({ wdir: 50, wspd: 13, temp: 24, visib: "6+", fltCat: "VFR", rawOb: "METAR RCTP 160200Z 05013KT 9999" });
+  assert.equal(ne.active_flow, "05");
+  assert.equal(ne.north_runway, "05L");
+  assert.equal(ne.south_runway, "05R");
+
+  const sw = analyzeRctpMetar({ wdir: 230, wspd: 12, temp: 31, visib: "6+", fltCat: "VFR", rawOb: "METAR RCTP 160200Z 23012KT 9999" });
+  assert.equal(sw.active_flow, "23");
+  assert.equal(sw.north_runway, "23R");
+  assert.equal(sw.south_runway, "23L");
+});
+
+// 10. Haversine accuracy
 test("Haversine 距離計算精準度 (TPE -> NRT)", () => {
   const km = haversineKm(25.0777, 121.2328, 35.7647, 140.3864);
   assert.ok(km > 2100 && km < 2250);

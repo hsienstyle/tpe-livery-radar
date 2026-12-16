@@ -2,10 +2,31 @@
  * 桃園機場彩繪機預告雷達 (TPE Livery Radar) — 前端時間軸與圖鑑控制器
  */
 
+const STAR_STORAGE_KEY = "tpe_livery_radar_stars_v1";
+
+function loadStars() {
+  try {
+    const raw = localStorage.getItem(STAR_STORAGE_KEY);
+    if (!raw) return new Set(["B-58554", "B-58553", "B-18916"]);
+    return new Set(JSON.parse(raw));
+  } catch {
+    return new Set(["B-58554", "B-58553", "B-18916"]);
+  }
+}
+
+function saveStars(starSet) {
+  try {
+    localStorage.setItem(STAR_STORAGE_KEY, JSON.stringify([...starSet]));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 const state = {
   liveData: null,
   liveriesDb: null,
   photosCache: {},
+  stars: loadStars(),
   activeTab: "timeline",
   dirFilter: "ALL",
   airlineFilter: "ALL",
@@ -21,6 +42,15 @@ const el = {
   statDep: document.getElementById("stat-departures"),
   statAuto: document.getElementById("stat-auto"),
   statLive: document.getElementById("stat-live"),
+  spottingBrief: document.getElementById("spotting-brief"),
+  spotRunway: document.getElementById("spot-runway"),
+  spotWind: document.getElementById("spot-wind"),
+  spotSun: document.getElementById("spot-sun"),
+  spotLightTip: document.getElementById("spot-light-tip"),
+  spotWeather: document.getElementById("spot-weather"),
+  spotClouds: document.getElementById("spot-clouds"),
+  spotPlaces: document.getElementById("spot-places"),
+  spotMetarRaw: document.getElementById("spot-metar-raw"),
   healthDot: document.getElementById("health-dot"),
   healthText: document.getElementById("health-text"),
   updatedAt: document.getElementById("updated-at-label"),
@@ -207,6 +237,95 @@ function isEventCompleted(ev, nowSec = Math.floor(Date.now() / 1000)) {
   return false;
 }
 
+/**
+ * 桃園機場 (25.0777°N, 121.2328°E, UTC+8) 精準日出日落計算（分鐘數，0~1440）
+ */
+function computeTaoyuanSunMinutes(dateObj = new Date()) {
+  const tpeMs = dateObj.getTime() + 8 * 3600 * 1000;
+  const tpeDate = new Date(tpeMs);
+  const startOfYear = Date.UTC(tpeDate.getUTCFullYear(), 0, 1);
+  const dayOfYear = Math.floor((Date.UTC(tpeDate.getUTCFullYear(), tpeDate.getUTCMonth(), tpeDate.getUTCDate()) - startOfYear) / 86400000) + 1;
+
+  const latRad = (25.0777 * Math.PI) / 180;
+  const lon = 121.2328;
+  const gamma = ((2 * Math.PI) / 365) * (dayOfYear - 1);
+  const eqTime =
+    229.18 *
+    (0.000075 +
+      0.001868 * Math.cos(gamma) -
+      0.032077 * Math.sin(gamma) -
+      0.014615 * Math.cos(2 * gamma) -
+      0.040849 * Math.sin(2 * gamma));
+  const decl =
+    0.006918 -
+    0.399912 * Math.cos(gamma) +
+    0.070257 * Math.sin(gamma) -
+    0.006758 * Math.cos(2 * gamma) +
+    0.000907 * Math.sin(2 * gamma) -
+    0.002697 * Math.cos(3 * gamma) +
+    0.00148 * Math.sin(3 * gamma);
+
+  const zenith = (90.833 * Math.PI) / 180;
+  const cosHa = Math.cos(zenith) / (Math.cos(latRad) * Math.cos(decl)) - Math.tan(latRad) * Math.tan(decl);
+  const haDeg = (Math.acos(Math.max(-1, Math.min(1, cosHa))) * 180) / Math.PI;
+
+  const solarNoonMin = 720 - 4 * lon - eqTime + 8 * 60;
+  const sunriseMin = Math.round(solarNoonMin - haDeg * 4);
+  const sunsetMin = Math.round(solarNoonMin + haDeg * 4);
+  return { sunriseMin, sunsetMin };
+}
+
+function minToHHMM(totalMin) {
+  const m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+function evaluateSpottingLight(epochSec) {
+  if (!epochSec) return null;
+  const d = new Date(epochSec * 1000);
+  const { sunriseMin, sunsetMin } = computeTaoyuanSunMinutes(d);
+  const tpe = new Date(d.getTime() + 8 * 3600 * 1000);
+  const curMin = tpe.getUTCHours() * 60 + tpe.getUTCMinutes();
+
+  if (curMin < sunriseMin - 20 || curMin > sunsetMin + 20) {
+    return { label: "🌙 夜間拍機 (大光圈／機坪長曝)", cls: "night-mode" };
+  }
+  if (curMin <= sunriseMin + 85) {
+    return { label: "🌅 清晨斜光 (東側／南側順光)", cls: "golden-mode" };
+  }
+  if (curMin >= sunsetMin - 85) {
+    return { label: "🌇 黃金夕陽光 (西側／北側順光)", cls: "golden-mode" };
+  }
+  return {
+    label: curMin < 12 * 60 ? "☀️ 上午好拍 (南側順光)" : "☀️ 下午好拍 (北側順光)",
+    cls: "",
+  };
+}
+
+function evaluateGateRunwaySpot(gate, spotting) {
+  const g = String(gate || "").trim().toUpperCase();
+  const flow = spotting?.active_flow || "05";
+  const northRwy = spotting?.north_runway || (flow === "05" ? "05L" : "23R");
+  const southRwy = spotting?.south_runway || (flow === "05" ? "05R" : "23L");
+
+  if (g.startsWith("A") || g.startsWith("D")) {
+    return {
+      runwayHint: `靠北跑道 ${northRwy}`,
+      spotHint: flow === "05" ? "📸 二航北觀景台／奇蹟咖啡" : "📸 奇蹟咖啡 23R／二航北觀景台",
+    };
+  }
+  if (g.startsWith("B") || g.startsWith("C")) {
+    return {
+      runwayHint: `靠南跑道 ${southRwy}`,
+      spotHint: flow === "05" ? "📸 二航南觀景台／戰備跑道" : "📸 二航南觀景台／菓林進場",
+    };
+  }
+  return {
+    runwayHint: `預估跑道 ${northRwy}/${southRwy}`,
+    spotHint: "📸 二航南／北觀景台",
+  };
+}
+
 function renderEventCard(ev) {
   const livery = ev.livery || {};
   const isArr = ev.direction === "ARR";
@@ -261,9 +380,23 @@ function renderEventCard(ev) {
 
   const progressPct = completed ? 100 : isArr ? 62 : 28;
   const headerCallsign = ev.callsign || ev.flight_no || ev.reg || "LIVE";
+  const regKey = (ev.reg || "").toUpperCase();
+  const isStarred = regKey && state.stars.has(regKey);
+
+  // Plane Spotting 拍機光線與跑道卡位建議
+  const lightInfo = evaluateSpottingLight(targetEpoch);
+  const rwySpot = evaluateGateRunwaySpot(ev.gate, state.liveData?.spotting);
+  const spotAdvisorHtml =
+    !completed && lightInfo
+      ? `<div class="spot-advisor ${lightInfo.cls}">
+          <span class="spot-pill-light">${escapeHtml(lightInfo.label)}</span>
+          <span class="mono">${escapeHtml(rwySpot.runwayHint)}</span>
+          <span>${escapeHtml(rwySpot.spotHint)}</span>
+        </div>`
+      : "";
 
   return `
-    <article class="flight-card" data-epoch="${targetEpoch || ""}" data-dir="${ev.direction}" data-actual="${ev.actual_epoch || ""}">
+    <article class="flight-card ${completed ? "is-completed" : ""}" data-epoch="${targetEpoch || ""}" data-dir="${ev.direction}" data-actual="${ev.actual_epoch || ""}">
       <div class="fr-card-header">
         <div class="fr-head-top">
           <div class="fr-id-group">
@@ -271,7 +404,10 @@ function renderEventCard(ev) {
             <span class="fr-chip-flight mono">${escapeHtml(ev.flight_no || "--")}</span>
             <span class="fr-chip-type mono">${escapeHtml(livery.aircraft || ev.aircraft_code || "")}</span>
           </div>
-          <span class="fr-reg-pill mono">${escapeHtml(ev.reg || "TBD")}</span>
+          <div class="fr-right-tools">
+            <span class="fr-reg-pill mono">${escapeHtml(ev.reg || "TBD")}</span>
+            ${regKey ? `<button type="button" class="btn-star ${isStarred ? "starred" : ""}" data-star="${escapeHtml(regKey)}" title="加入／取消我的必拍清單">${isStarred ? "★" : "☆"}</button>` : ""}
+          </div>
         </div>
         <div class="fr-livery-line">
           <span>${escapeHtml(livery.airline_name || ev.airline_name || "")} · ${escapeHtml(livery.livery_name || "特別彩繪機")}</span>
@@ -280,6 +416,8 @@ function renderEventCard(ev) {
       </div>
 
       ${renderPhotoBlock(ev.reg || ev.flight_no, livery.livery_name || ev.flight_no, livery.accent, photo, badgesHtml)}
+
+      ${spotAdvisorHtml}
 
       <div class="fr-route-sheet">
         <div class="route-side">
@@ -365,6 +503,7 @@ function renderCatalogCard(ac, liveMap) {
     : "";
 
   const tagsHtml = (ac.tags || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("");
+  const isStarred = state.stars.has(reg);
 
   return `
     <article class="flight-card">
@@ -375,7 +514,10 @@ function renderCatalogCard(ac, liveMap) {
             <span class="fr-chip-flight mono">${escapeHtml(ac.airline_iata)}</span>
             <span class="fr-chip-type mono">${escapeHtml(ac.aircraft)}</span>
           </div>
-          <span class="fr-reg-pill">${escapeHtml(ac.category)}</span>
+          <div class="fr-right-tools">
+            <span class="fr-reg-pill">${escapeHtml(ac.category)}</span>
+            <button type="button" class="btn-star ${isStarred ? "starred" : ""}" data-star="${escapeHtml(reg)}" title="加入／取消我的必拍清單">${isStarred ? "★" : "☆"}</button>
+          </div>
         </div>
         <div class="fr-livery-line">
           <span>${escapeHtml(ac.airline_name)} · ${escapeHtml(ac.livery_name)}</span>
@@ -414,8 +556,11 @@ function renderTimeline() {
 
   const filtered = events.filter((ev) => {
     const completed = isEventCompleted(ev);
+    const regKey = (ev.reg || "").toUpperCase();
+    if (state.dirFilter === "UPCOMING" && completed) return false;
     if (state.dirFilter === "ARR" && (ev.direction !== "ARR" || completed)) return false;
     if (state.dirFilter === "DEP" && (ev.direction !== "DEP" || completed)) return false;
+    if (state.dirFilter === "STARRED" && !state.stars.has(regKey)) return false;
     if (state.dirFilter === "RECENT" && !completed) return false;
     if (state.dirFilter === "LIVE" && !ev.status_live && !ev.live_adsb) return false;
     if (state.dirFilter === "AUTO" && !ev.livery?.auto_detected) return false;
@@ -503,8 +648,14 @@ function renderCatalog() {
 
   const filtered = list.filter((ac) => {
     const reg = ac.reg.toUpperCase();
+    if (state.catalogCat === "STARRED" && !state.stars.has(reg)) return false;
     if (state.catalogCat === "LIVE_ONLY" && !liveMap.has(reg)) return false;
-    if (state.catalogCat !== "ALL" && state.catalogCat !== "LIVE_ONLY" && ac.category !== state.catalogCat) {
+    if (
+      state.catalogCat !== "ALL" &&
+      state.catalogCat !== "LIVE_ONLY" &&
+      state.catalogCat !== "STARRED" &&
+      ac.category !== state.catalogCat
+    ) {
       return false;
     }
     const searchable = [
@@ -550,7 +701,40 @@ function renderCatalog() {
   }
 }
 
+function renderSpottingBrief() {
+  const sp = state.liveData?.spotting;
+  const now = new Date();
+  const { sunriseMin, sunsetMin } = computeTaoyuanSunMinutes(now);
+  const tpeNow = new Date(now.getTime() + 8 * 3600 * 1000);
+  const curMin = tpeNow.getUTCHours() * 60 + tpeNow.getUTCMinutes();
+  const isAfternoon = curMin >= 12 * 60;
+
+  if (!sp) {
+    el.spottingBrief.classList.add("hidden");
+    return;
+  }
+
+  el.spottingBrief.classList.remove("hidden");
+  el.spotRunway.textContent = `${sp.north_runway} / ${sp.south_runway}`;
+  el.spotWind.textContent =
+    sp.wind_dir !== null
+      ? `風向 ${String(sp.wind_dir).padStart(3, "0")}° · ${sp.wind_spd_kt} kt（${sp.active_flow === "05" ? "東北風" : "西南風"}）`
+      : `風速 ${sp.wind_spd_kt} kt`;
+
+  el.spotSun.textContent = `日出 ${minToHHMM(sunriseMin)} · 日落 ${minToHHMM(sunsetMin)}`;
+  el.spotLightTip.textContent = `黃金光 ${minToHHMM(sunsetMin - 85)}–${minToHHMM(sunsetMin + 10)}｜${
+    isAfternoon ? "下午順光在北／西側" : "上午順光在南／東側"
+  }`;
+
+  el.spotWeather.textContent = `${sp.flt_cat} · 能見度 ${sp.visibility} · ${sp.temp_c ?? "--"}°C`;
+  el.spotClouds.textContent = `雲況：${sp.clouds || "晴朗"}`;
+
+  el.spotPlaces.textContent = isAfternoon ? sp.north_spots : sp.south_spots;
+  el.spotMetarRaw.textContent = sp.raw_metar || "";
+}
+
 function renderStatsAndHealth() {
+  renderSpottingBrief();
   const summary = state.liveData?.summary || {};
   const health = state.liveData?.health || {};
   const events = state.liveData?.events || [];
@@ -723,6 +907,22 @@ function bindEvents() {
   });
 
   el.btnRefresh.addEventListener("click", () => loadAllData());
+
+  // 收藏／必拍星號點擊（事件代理）
+  document.addEventListener("click", (e) => {
+    const starBtn = e.target.closest("[data-star]");
+    if (!starBtn) return;
+    e.preventDefault();
+    const reg = starBtn.dataset.star.toUpperCase();
+    if (state.stars.has(reg)) {
+      state.stars.delete(reg);
+    } else {
+      state.stars.add(reg);
+    }
+    saveStars(state.stars);
+    renderTimeline();
+    renderCatalog();
+  });
 }
 
 // 註冊 PWA Service Worker 並於新版啟用時自動無縫更新
