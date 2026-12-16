@@ -19,10 +19,14 @@
 
 GitHub Actions 本身**無法**呼叫 Muse 的 FlightAware connector，因此快照有兩種更新方式：
 
-- **Muse 排程**（核准後設定）：定期用 FlightAware CLI 抓 RCTP scheduled arrivals/departures，執行 `node scripts/make_flightaware_snapshot.mjs` 比對名單產生快照並 push，Actions 再合併產出 `data/tpe_live.json`。
+- **Muse 排程**（核准後設定）：定期用 FlightAware CLI 抓 RCTP scheduled arrivals/departures，執行 `node scripts/make_flightaware_snapshot.mjs` 比對名單產生快照，再以 `node scripts/publish_data.mjs --only flightaware_snapshot.json` 發布到 `data` 分支並觸發 Actions 合併產出 `tpe_live.json`。
 - **AeroDataBox / AirLabs API key**（既有支援）：在 repo Secrets 設定 `AERODATABOX_API_KEY` 或 `AIRLABS_API_KEY`，Actions 直接取得預派機號，不需快照。
 
 快照檔案不存在時，抓取腳本會自動跳過，其餘功能不受影響。Repo 內不存放任何 API key 或 secret。
+
+### 自動資料分支（data）
+
+自動產生的 `tpe_live.json`、`flightaware_snapshot.json`、`photos_cache.json` 存於 `data` 分支（orphan 單一 commit，每次由 `scripts/publish_data.mjs` 覆蓋），不再 commit `main`，避免自動 commit 洗版。`main` 只留程式碼與 `data/liveries.json` 名單；`main` 內的 `data/tpe_live.json` 等同名檔案僅作遷移期 fallback（前端讀不到 data 分支時使用，內容不再更新）。前端資料 URL：`https://raw.githubusercontent.com/hsienstyle/tpe-livery-radar/data/tpe_live.json`。
 
 ## 分層名單（`data/liveries.json`）
 

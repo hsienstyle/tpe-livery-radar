@@ -31,6 +31,7 @@ import {
   tomorrowGroup,
 } from "./fetch_tpe_liveries.mjs";
 import { snapshotFromFlightAware } from "./make_flightaware_snapshot.mjs";
+import { pickNewer, mergePhotos } from "./publish_data.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -476,6 +477,20 @@ test("過境防誤判：未命中桃機班表之高空過境班機 (NH829 / IT26
   assert.equal(merged.find((e) => e.reg === "B-50021"), undefined, "IT262 飛越台灣不得誤列為抵達桃機");
   const groundDep = merged.find((e) => e.reg === "9V-OJJ");
   assert.ok(groundDep && groundDep.direction === "DEP", "真正停在桃機地面開機的彩繪機仍應保留顯示");
+});
+
+// 22. data 分支發布合併：較新時間戳勝出、照片 union，避免快照與 Actions 互相覆蓋遺失
+test("data 分支發布合併邏輯 (pickNewer / mergePhotos)", () => {
+  const older = { generated_at_utc: "2026-12-16T05:00:00.000Z", flights: [1] };
+  const newer = { generated_at_utc: "2026-12-16T05:15:00.000Z", flights: [2] };
+  assert.equal(pickNewer(newer, older), newer);
+  assert.equal(pickNewer(older, newer), newer, "遠端較新時保留遠端，避免覆蓋遺失");
+  assert.equal(pickNewer(older, null), older);
+  assert.equal(pickNewer(null, newer), newer);
+  const liveOld = { updated_at_utc: "2026-12-16T05:00:00.000Z" };
+  const liveNew = { updated_at_utc: "2026-12-16T05:20:00.000Z" };
+  assert.equal(pickNewer(liveOld, liveNew), liveNew);
+  assert.deepEqual(mergePhotos({ A: 1, B: 2 }, { B: 9, C: 3 }), { A: 1, B: 2, C: 3 });
 });
 
 console.log(`\n🎉 全部 ${passed} 項單元測試通過！`);

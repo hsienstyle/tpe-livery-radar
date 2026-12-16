@@ -2,6 +2,9 @@
  * 桃園機場彩繪機預告雷達 (TPE Livery Radar) — 前端時間軸與圖鑑控制器
  */
 
+// 自動資料（tpe_live / photos_cache）存於 data 分支單一 commit，不再 commit main；
+// 本機 data/ 同名檔案僅作 fallback（遷移期保留的舊快照）。
+const DATA_BRANCH_BASE = "https://raw.githubusercontent.com/hsienstyle/tpe-livery-radar/data/";
 const STAR_STORAGE_KEY = "tpe_livery_radar_stars_v1";
 const PREFS_STORAGE_KEY = "tpe_livery_radar_prefs_v1";
 const CATALOG_PAGE_SIZE = 72;
@@ -1198,9 +1201,16 @@ async function loadAllData() {
   const bust = `?t=${Date.now()}`;
   try {
     // 首屏僅抓取 tpe_live.json + photos_cache.json（省下 448 KB liveries.json 流量）；切至名單頁籤時按需載入並快取
+    const fetchDataFile = async (name) => {
+      try {
+        const res = await fetch(`${DATA_BRANCH_BASE}${name}${bust}`);
+        if (res.ok) return res;
+      } catch { /* fall through to local fallback */ }
+      return fetch(`data/${name}${bust}`);
+    };
     const [liveRes, photoRes] = await Promise.all([
-      fetch(`data/tpe_live.json${bust}`),
-      fetch(`data/photos_cache.json${bust}`).catch(() => null),
+      fetchDataFile("tpe_live.json"),
+      fetchDataFile("photos_cache.json").catch(() => null),
     ]);
 
     if (!liveRes.ok) throw new Error(`tpe_live.json HTTP ${liveRes.status}`);

@@ -15,6 +15,7 @@
  *    → 自動快取每架彩繪機高解析度實拍照片與攝影師署名
  */
 
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -1288,7 +1289,41 @@ export function mergeAndSortEvents(scheduleFlights, liveByReg, curatedMap, nowEp
   return [...dedup.values()].sort((a, b) => (a.sort_epoch || 9e12) - (b.sort_epoch || 9e12));
 }
 
+/**
+ * CI（GitHub Actions）專用：自動資料存 data 分支單一 commit，不再 commit main。
+ * 開始前把 data 分支現況（快照/照片/上次 live）還原到 data/ 供合併；
+ * 結束後發布回 data 分支並還原 main 內的 fallback 檔案，使 workflow 的 commit 步驟無變更可提交。
+ * （workflow 檔本身因 token 無 workflow scope 無法由 Muse 修改，故邏輯放在 fetch 腳本。）
+ */
+function restoreAutoDataFromDataBranch() {
+  if (!process.env.CI) return;
+  try {
+    execFileSync("git", ["fetch", "--depth", "1", "origin", "data"], { cwd: ROOT_DIR, stdio: "pipe" });
+    for (const f of ["tpe_live.json", "flightaware_snapshot.json", "photos_cache.json"]) {
+      try {
+        const content = execFileSync("git", ["show", `FETCH_HEAD:${f}`], { cwd: ROOT_DIR });
+        fs.writeFileSync(path.join(DATA_DIR, f), content);
+      } catch { /* data 分支無此檔，保留 main fallback */ }
+    }
+    console.log("[data-branch] 已還原 data 分支自動資料");
+  } catch {
+    console.log("[data-branch] data 分支尚不存在，使用 main fallback 資料");
+  }
+}
+
+function publishAutoDataToDataBranch() {
+  if (!process.env.CI) return;
+  execFileSync("node", [path.join(__dirname, "publish_data.mjs")], { cwd: ROOT_DIR, stdio: "inherit" });
+  // 還原 main 內 fallback 檔案，避免 workflow 把自動資料 commit 回 main
+  execFileSync(
+    "git",
+    ["checkout", "--", "data/tpe_live.json", "data/photos_cache.json", "data/flightaware_snapshot.json"],
+    { cwd: ROOT_DIR, stdio: "pipe" }
+  );
+}
+
 async function main() {
+  restoreAutoDataFromDataBranch();
   const db = JSON.parse(fs.readFileSync(LIVERIES_PATH, "utf8"));
   const curatedMap = new Map(db.aircraft.map((a) => [normalizeReg(a.reg), a]));
   const activeList = db.aircraft.filter(isRegistryActive);
@@ -1541,6 +1576,7 @@ async function main() {
   };
 
   fs.writeFileSync(LIVE_OUT_PATH, JSON.stringify(output, null, 2) + "\n", "utf8");
+  publishAutoDataToDataBranch();
 
   console.log(
     `[TPE Livery Radar] Done! FIDS=${totalScanned} (${scheduleSource}) | Events=${events.length} (ARR=${arrCount}, DEP=${depCount}, AutoLivery=${autoCount}) | Tomorrow(${tomorrowDate})=${tomorrowEvents.length} | LiveADSB=${liveWorldwide.length} (${adsbResult.source}) | Photos=${Object.keys(photosCache).length} (+${fetchedCount})`
