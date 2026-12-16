@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#070D19" />
+  <meta name="theme-color" content="#111113" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="桃機彩繪機" />
@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="apple-touch-icon" href="assets/icon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="assets/styles.css?v=6" />
+  <link rel="stylesheet" href="assets/styles.css?v=7" />
 </head>
 <body>
   <div class="radar-bg" aria-hidden="true"></div>
@@ -22,16 +22,19 @@
       <div class="brand">
         <div class="brand-badge" aria-hidden="true">TPE</div>
         <div>
-          <h1 class="brand-title">桃園機場彩繪機預告雷達</h1>
-          <p class="brand-sub">RCTP · 自動偵測全球 Livery ＋ 即時 ADS-B 雙通道</p>
+          <h1 class="brand-title">桃園機場彩繪機<span class="brand-accent">24</span></h1>
+          <p class="brand-sub">TPE / RCTP · LIVE LIVERY TRAFFIC · 官方班表 ＋ ADS-B 雙通道</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <div class="clock-pill" title="台北當地時間 (UTC+8)">
+        <div class="clock-pill" title="台北時間與世界協調時間 (UTC)">
           <span class="pulse-dot"></span>
           <span id="tpe-clock" class="mono">--:--:--</span>
           <span class="clock-tz">TWN</span>
+          <span class="clock-divider">|</span>
+          <span id="utc-clock" class="mono clock-utc">--:--</span>
+          <span class="clock-tz">UTC</span>
         </div>
         <button id="btn-refresh" class="btn-refresh" type="button" title="重新載入最新資料">
           <span class="refresh-icon" aria-hidden="true">↻</span>
@@ -163,6 +166,6 @@
     </div>
   </footer>
 
-  <script src="assets/app.js?v=6" type="module"></script>
+  <script src="assets/app.js?v=7" type="module"></script>
 </body>
 </html>

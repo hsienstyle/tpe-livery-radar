@@ -15,6 +15,7 @@ const state = {
 
 const el = {
   clock: document.getElementById("tpe-clock"),
+  utcClock: document.getElementById("utc-clock"),
   btnRefresh: document.getElementById("btn-refresh"),
   statArr: document.getElementById("stat-arrivals"),
   statDep: document.getElementById("stat-departures"),
@@ -221,16 +222,13 @@ function renderEventCard(ev) {
 
   const leftBadges = [
     dirBadge,
-    ev.status_live || ev.live_adsb ? `<span class="badge badge-live">📡 LIVE</span>` : "",
-    livery.auto_detected ? `<span class="badge badge-auto">✨ 自動偵測</span>` : "",
+    ev.status_live || ev.live_adsb ? `<span class="badge badge-live">LIVE</span>` : "",
+    livery.auto_detected ? `<span class="badge badge-auto">✨ LIVERY</span>` : "",
   ]
     .filter(Boolean)
     .join("");
 
-  const badgesHtml = `
-    <div class="badge-row">${leftBadges}</div>
-    <span class="badge badge-reg mono">${escapeHtml(ev.reg || "TBD")}</span>
-  `;
+  const badgesHtml = `<div class="badge-row">${leftBadges}</div>`;
 
   const originIata = isArr ? ev.remote_iata || "---" : "TPE";
   const originCity = isArr ? ev.remote_city || "起飛機場" : "桃園國際機場";
@@ -248,9 +246,9 @@ function renderEventCard(ev) {
 
   const telemetryHtml = ev.live_adsb
     ? `<div class="telemetry-strip mono">
-        <span>📡 ADS-B 即時：</span>
-        <span>${ev.live_adsb.on_ground ? "地面開機" : `高度 ${(ev.live_adsb.alt_ft ?? 0).toLocaleString()} ft`}</span>
-        ${ev.live_adsb.gs_kt !== null ? `<span>· ${ev.live_adsb.gs_kt} kt</span>` : ""}
+        <span class="tel-accent">ADS-B</span>
+        <span>${ev.live_adsb.on_ground ? "GND 地面" : `ALT ${(ev.live_adsb.alt_ft ?? 0).toLocaleString()} ft`}</span>
+        ${ev.live_adsb.gs_kt !== null ? `<span>· GS ${ev.live_adsb.gs_kt} kt</span>` : ""}
         ${ev.live_adsb.distance_km !== null ? `<span>· 距桃機 ${ev.live_adsb.distance_km.toLocaleString()} km</span>` : ""}
       </div>`
     : "";
@@ -260,58 +258,71 @@ function renderEventCard(ev) {
     .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
     .join("");
 
+  const progressPct = completed ? 100 : isArr ? 62 : 28;
+  const headerCallsign = ev.callsign || ev.flight_no || ev.reg || "LIVE";
+
   return `
     <article class="flight-card" data-epoch="${targetEpoch || ""}" data-dir="${ev.direction}" data-actual="${ev.actual_epoch || ""}">
+      <div class="fr-card-header">
+        <div class="fr-head-top">
+          <div class="fr-id-group">
+            <span class="fr-callsign mono">${escapeHtml(headerCallsign)}</span>
+            <span class="fr-chip-flight mono">${escapeHtml(ev.flight_no || "--")}</span>
+            <span class="fr-chip-type mono">${escapeHtml(livery.aircraft || ev.aircraft_code || "")}</span>
+          </div>
+          <span class="fr-reg-pill mono">${escapeHtml(ev.reg || "TBD")}</span>
+        </div>
+        <div class="fr-livery-line">
+          <span>${escapeHtml(livery.airline_name || ev.airline_name || "")} · ${escapeHtml(livery.livery_name || "特別彩繪機")}</span>
+          ${livery.livery_en ? `<span class="fr-livery-en">(${escapeHtml(livery.livery_en)})</span>` : ""}
+        </div>
+      </div>
+
       ${renderPhotoBlock(ev.reg || ev.flight_no, livery.livery_name || ev.flight_no, livery.accent, photo, badgesHtml)}
 
+      <div class="fr-route-sheet">
+        <div class="route-side">
+          <div class="route-iata mono">${escapeHtml(originIata)}</div>
+          <div class="route-city">${escapeHtml(originCity)}</div>
+          <div class="route-tz mono">${originIata === "TPE" ? "CST (UTC+08:00)" : ""}</div>
+        </div>
+        <div class="route-plane-badge" aria-hidden="true">✈</div>
+        <div class="route-side">
+          <div class="route-iata mono">${escapeHtml(destIata)}</div>
+          <div class="route-city">${escapeHtml(destCity)}</div>
+          <div class="route-tz mono">${destIata === "TPE" ? "CST (UTC+08:00)" : ""}</div>
+        </div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-cell">
+          <div class="meta-k">SCHEDULED 表定</div>
+          <div class="meta-v mono">${escapeHtml(schedStr)}</div>
+        </div>
+        <div class="meta-cell">
+          <div class="meta-k">${ev.actual_epoch ? "ACTUAL 實際" : "ESTIMATED 預計"}</div>
+          <div class="meta-v mono">
+            <span class="dot-inline ${completed ? "dot-green" : "dot-amber"}"></span>
+            ${escapeHtml(estStr)}
+          </div>
+        </div>
+        <div class="meta-cell">
+          <div class="meta-k">TERMINAL · GATE</div>
+          <div class="meta-v mono">${escapeHtml(termGate)}</div>
+        </div>
+      </div>
+
       <div class="countdown-bar ${cd.cls}">
-        <span class="countdown-text mono">${escapeHtml(cd.text)}</span>
-        <span class="countdown-status">${escapeHtml(ev.status_text || "")}</span>
+        <div class="fr-progress-track">
+          <div class="fr-progress-fill" style="width: ${progressPct}%;"></div>
+        </div>
+        <div class="countdown-row">
+          <span class="countdown-text mono">${escapeHtml(cd.text)}</span>
+          <span class="countdown-status">${escapeHtml(ev.status_text || "")}</span>
+        </div>
       </div>
 
       <div class="card-body">
-        <div class="livery-header">
-          <div>
-            <h3 class="livery-title">${escapeHtml(livery.livery_name || "特別彩繪機")}</h3>
-            ${livery.livery_en ? `<div class="livery-en mono">${escapeHtml(livery.livery_en)}</div>` : ""}
-            <div class="airline-meta">${escapeHtml(livery.airline_name || ev.airline_name || "")} · ${escapeHtml(livery.category || "特別彩繪")}</div>
-          </div>
-          <div class="flight-no-box">
-            <div class="flight-no mono">${escapeHtml(ev.flight_no || "--")}</div>
-            <div class="aircraft-chip mono">${escapeHtml(livery.aircraft || ev.aircraft_code || "")}</div>
-          </div>
-        </div>
-
-        <div class="route-box">
-          <div class="route-side">
-            <div class="route-iata mono">${escapeHtml(originIata)}</div>
-            <div class="route-city">${escapeHtml(originCity)}</div>
-          </div>
-          <div class="route-arrow">
-            <span>✈️</span>
-            <span>───▶</span>
-          </div>
-          <div class="route-side right">
-            <div class="route-iata mono">${escapeHtml(destIata)}</div>
-            <div class="route-city">${escapeHtml(destCity)}</div>
-          </div>
-        </div>
-
-        <div class="meta-grid">
-          <div class="meta-cell">
-            <div class="meta-k">表定時間 (TWN)</div>
-            <div class="meta-v mono">${escapeHtml(schedStr)}</div>
-          </div>
-          <div class="meta-cell">
-            <div class="meta-k">預計／實際</div>
-            <div class="meta-v mono">${escapeHtml(estStr)}</div>
-          </div>
-          <div class="meta-cell">
-            <div class="meta-k">桃園航廈／登機門</div>
-            <div class="meta-v mono">${escapeHtml(termGate)}</div>
-          </div>
-        </div>
-
         ${telemetryHtml}
         ${tagsHtml ? `<div class="tags-row">${tagsHtml}</div>` : ""}
 
@@ -335,17 +346,19 @@ function renderCatalogCard(ac, liveMap) {
   const photo = state.photosCache[reg] || null;
   const maps = buildLiveMapUrls(reg, live?.callsign, live);
 
-  const badgesHtml = `
-    <div class="badge-row">
-      <span class="badge ${live ? "badge-live" : "badge-reg"}">${live ? (live.on_ground ? "🟡 地面開機" : "📡 空中執飛") : ac.category}</span>
-    </div>
-    <span class="badge badge-reg mono">${escapeHtml(reg)}</span>
-  `;
+  const statusBadge = live
+    ? live.on_ground
+      ? `<span class="badge badge-ground">地面開機 GND</span>`
+      : `<span class="badge badge-live">LIVE 空中執飛</span>`
+    : `<span class="badge badge-reg">${escapeHtml(ac.category)}</span>`;
+
+  const badgesHtml = `<div class="badge-row">${statusBadge}</div>`;
 
   const telemetryHtml = live
     ? `<div class="telemetry-strip mono">
-        <span>📡 ${escapeHtml(live.callsign || reg)}</span>
-        <span>· ${live.on_ground ? "地面" : `${(live.alt_ft ?? 0).toLocaleString()} ft`}</span>
+        <span class="tel-accent">${escapeHtml(live.callsign || reg)}</span>
+        <span>· ${live.on_ground ? "GND 地面" : `ALT ${(live.alt_ft ?? 0).toLocaleString()} ft`}</span>
+        ${live.gs_kt !== null ? `<span>· ${live.gs_kt} kt</span>` : ""}
         ${live.distance_km !== null ? `<span>· 距桃機 ${live.distance_km.toLocaleString()} km</span>` : ""}
       </div>`
     : "";
@@ -354,26 +367,30 @@ function renderCatalogCard(ac, liveMap) {
 
   return `
     <article class="flight-card">
-      ${renderPhotoBlock(reg, ac.livery_name, ac.accent, photo, badgesHtml)}
-      <div class="card-body">
-        <div class="livery-header">
-          <div>
-            <h3 class="livery-title">${escapeHtml(ac.livery_name)}</h3>
-            ${ac.livery_en ? `<div class="livery-en mono">${escapeHtml(ac.livery_en)}</div>` : ""}
-            <div class="airline-meta">${escapeHtml(ac.airline_name)} (${escapeHtml(ac.airline_iata)})</div>
+      <div class="fr-card-header">
+        <div class="fr-head-top">
+          <div class="fr-id-group">
+            <span class="fr-callsign mono">${escapeHtml(reg)}</span>
+            <span class="fr-chip-flight mono">${escapeHtml(ac.airline_iata)}</span>
+            <span class="fr-chip-type mono">${escapeHtml(ac.aircraft)}</span>
           </div>
-          <div class="flight-no-box">
-            <div class="flight-no mono">${escapeHtml(ac.aircraft)}</div>
-            <div class="aircraft-chip">${escapeHtml(ac.category)}</div>
-          </div>
+          <span class="fr-reg-pill">${escapeHtml(ac.category)}</span>
         </div>
+        <div class="fr-livery-line">
+          <span>${escapeHtml(ac.airline_name)} · ${escapeHtml(ac.livery_name)}</span>
+          ${ac.livery_en ? `<span class="fr-livery-en">(${escapeHtml(ac.livery_en)})</span>` : ""}
+        </div>
+      </div>
 
+      ${renderPhotoBlock(reg, ac.livery_name, ac.accent, photo, badgesHtml)}
+
+      <div class="card-body">
         ${telemetryHtml}
         <p class="card-notes">${escapeHtml(ac.notes || "")}</p>
         ${tagsHtml ? `<div class="tags-row">${tagsHtml}</div>` : ""}
 
         <div class="card-actions">
-          <a class="action-link primary" href="${escapeHtml(maps.isAirborne ? maps.fr24LiveUrl : maps.fr24HistoryUrl)}" target="_blank" rel="noopener noreferrer">${maps.isAirborne ? "🗺️ FR24 Live Map" : maps.onGround ? "📋 FR24 查下一班" : "📡 查 FR24 排班"}</a>
+          <a class="action-link primary" href="${escapeHtml(maps.isAirborne ? maps.fr24LiveUrl : maps.fr24HistoryUrl)}" target="_blank" rel="noopener noreferrer">${maps.isAirborne ? "🗺️ FR24 Live Map" : maps.onGround ? "📋 FR24 查下一班" : "📋 查 FR24 排班"}</a>
           ${
             maps.adsbGlobeUrl
               ? `<a class="action-link" href="${escapeHtml(maps.adsbGlobeUrl)}" target="_blank" rel="noopener noreferrer">${maps.onGround ? "📍 ADS-B 地面位置" : "📡 ADS-B 地圖"}</a>`
@@ -570,6 +587,7 @@ function renderStatsAndHealth() {
 }
 
 function tickClockAndCountdowns() {
+  const now = new Date();
   if (el.clock) {
     el.clock.textContent = new Intl.DateTimeFormat("zh-TW", {
       timeZone: "Asia/Taipei",
@@ -577,7 +595,15 @@ function tickClockAndCountdowns() {
       minute: "2-digit",
       second: "2-digit",
       hour12: false,
-    }).format(new Date());
+    }).format(now);
+  }
+  if (el.utcClock) {
+    el.utcClock.textContent = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "UTC",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(now);
   }
 
   document.querySelectorAll("#timeline-list .flight-card").forEach((card) => {

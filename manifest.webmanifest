@@ -4,8 +4,8 @@
   "description": "提前掌握桃園國際機場 (TPE) 即將抵達與出發的全球彩繪機，支援 Livery 自動偵測與 ADS-B 即時追蹤。",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#070D19",
-  "theme_color": "#070D19",
+  "background_color": "#111113",
+  "theme_color": "#111113",
   "icons": [
     {
       "src": "assets/icon.svg",
