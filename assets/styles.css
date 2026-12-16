@@ -374,3 +374,14 @@ button { font-family: inherit; cursor: pointer; }
   cursor: pointer; font-family: inherit; box-shadow: 0 4px 12px rgba(22,42,68,.08);
 }
 .btn-load-more:hover { background: var(--navy); color: #fff; }
+
+/* 非常態班機 */
+.badge-unusual { background: #fbe9e6; color: var(--red); }
+.unusual-badges { padding: 10px 16px 0; }
+.unusual-reasons-title { font-size: 13px; font-weight: 900; color: var(--navy); margin: 0 0 6px; }
+.unusual-reasons { margin: 0 0 10px; padding-left: 18px; font-size: 13.5px; color: var(--ink, #22314a); line-height: 1.55; }
+.unusual-reasons li { margin-bottom: 3px; }
+.view-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.view-tabs::-webkit-scrollbar { display: none; }
+.tab-btn { white-space: nowrap; flex: 0 0 auto; }
+@media (max-width: 640px) { .tab-btn { flex: 0 0 auto; } }

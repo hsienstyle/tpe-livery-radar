@@ -31,6 +31,8 @@ import {
   tomorrowGroup,
   classifyRunwayTrafficAircraft,
   summarizeLiveRunwayOps,
+  detectUnusualEvents,
+  dedupeFidsCodeshare,
 } from "./fetch_tpe_liveries.mjs";
 import { snapshotFromFlightAware } from "./make_flightaware_snapshot.mjs";
 import { pickNewer, mergePhotos } from "./publish_data.mjs";
@@ -605,5 +607,103 @@ test("桃機跑道實測模式統計 (南起北降 / 混合 / 單跑道 / 滾動
   assert.equal(flow23.flow_confirmed, true);
   assert.equal(flow23.display_runways, "23L 起飛 · 23R 降落");
 });
+
+test("非常態偵測：codeshare 9xxx 重複列去重不誤報、常態班不命中", () => {
+  const now = Math.floor(Date.now() / 1000);
+  const mk = (flight_no, airline_iata, direction, remote_iata, offsetH, extra = {}) => ({
+    flight_no, airline_iata, airline_zh: airline_iata, direction, remote_iata,
+    remote_city: remote_iata, terminal: "1", gate: "A1", aircraft: "A350-900",
+    status_text: "準時ON TIME", scheduled_epoch: now + offsetH * 3600,
+    estimated_epoch: now + offsetH * 3600, sort_epoch: now + offsetH * 3600, is_cargo: false, ...extra,
+  });
+  const rows = [];
+  // 常態 CI/BR 高頻班次填滿資料窗
+  for (let i = 0; i < 12; i++) rows.push(mk(`CI${100 + i}`, "CI", "ARR", "NRT", -20 + i * 3));
+  for (let i = 0; i < 12; i++) rows.push(mk(`BR${100 + i}`, "BR", "DEP", "NRT", -20 + i * 3));
+  for (let i = 0; i < 220; i++) rows.push(mk(`CI${200 + (i % 60)}`, "CI", i % 2 ? "ARR" : "DEP", "KIX", -30 + i * 0.3));
+  // codeshare：同一班三列，含 9xxx（TK9551 型態），營運為 BR76
+  rows.push(mk("BR76", "BR", "ARR", "BKK", 5));
+  rows.push(mk("TK9551", "TK", "ARR", "BKK", 5));
+  rows.push(mk("AI7056", "AI", "ARR", "BKK", 5));
+  const ops = dedupeFidsCodeshare(rows);
+  assert.equal(ops.filter((r) => r.remote_iata === "BKK").length, 1, "codeshare 應去重為一列");
+  assert.equal(ops.find((r) => r.remote_iata === "BKK").flight_no, "BR76");
+  const ev = detectUnusualEvents({ fidsRows: rows, adsbAircraft: [], nowEpoch: now });
+  assert.equal(ev.length, 0, `常態班與 codeshare 不得誤報，實際 ${JSON.stringify(ev.map((e) => e.flight_no))}`);
+});
+
+test("非常態偵測：ADS-B 進場但班表查無命中、班表內常態班不命中", () => {
+  const now = Math.floor(Date.now() / 1000);
+  const fidsRows = [{
+    flight_no: "CI100", airline_iata: "CI", airline_zh: "中華航空", direction: "ARR",
+    remote_iata: "NRT", remote_city: "東京", terminal: "1", gate: "A1", aircraft: "A350-900",
+    status_text: "準時ON TIME", scheduled_epoch: now + 3600, estimated_epoch: now + 3600,
+    sort_epoch: now + 3600, is_cargo: false,
+  }];
+  const adsb = [
+    // 班表內常態班進場中：不得命中
+    { flight: "CAL100", r: "B-18916", t: "A359", hex: "899001", lat: 25.02, lon: 121.05, alt_baro: 3000, gs: 180, track: 55, baro_rate: -800 },
+    // 班表查無的外籍機低空下降朝桃機：疑似維修／轉降
+    { flight: "DLH9911", r: "D-AIXA", t: "A359", hex: "3c6581", lat: 25.0, lon: 121.02, alt_baro: 4000, gs: 190, track: 60, baro_rate: -900 },
+    // 高空過境：不得命中
+    { flight: "ANA829", r: "JA873A", t: "B789", hex: "86d001", lat: 25.05, lon: 121.1, alt_baro: 36000, gs: 460, track: 230, baro_rate: 0 },
+  ];
+  const ev = detectUnusualEvents({ fidsRows, adsbAircraft: adsb, nowEpoch: now });
+  assert.equal(ev.length, 1, `應只命中班表查無的進場機，實際 ${JSON.stringify(ev.map((e) => e.flight_no))}`);
+  assert.equal(ev[0].reg, "D-AIXA");
+  assert.match(ev[0].category_label, /維修|轉降/);
+  assert.ok(ev[0].reasons.length >= 1 && /班表/.test(ev[0].reasons[0]));
+});
+
+test("非常態偵測：稀有航司加班機命中、常態貨機不誤標", () => {
+  const now = Math.floor(Date.now() / 1000);
+  const mk = (flight_no, airline_iata, direction, remote_iata, offsetH, extra = {}) => ({
+    flight_no, airline_iata, airline_zh: airline_iata, direction, remote_iata,
+    remote_city: remote_iata, terminal: "1", gate: "", aircraft: "",
+    status_text: "準時ON TIME", scheduled_epoch: now + offsetH * 3600,
+    estimated_epoch: now + offsetH * 3600, sort_epoch: now + offsetH * 3600, is_cargo: false, ...extra,
+  });
+  const rows = [];
+  for (let i = 0; i < 220; i++) rows.push(mk(`CI${100 + (i % 60)}`, "CI", i % 2 ? "ARR" : "DEP", "NRT", -30 + i * 0.3));
+  rows.push(
+    mk("KE2027", "KE", "ARR", "ICN", 10),
+    mk("KE2028", "KE", "DEP", "ICN", 12),
+    // 常態貨機：航司低頻但班號常態、門檻較高不得誤標
+    mk("KZ241", "KZ", "ARR", "NRT", 8, { is_cargo: true }),
+    mk("KZ242", "KZ", "DEP", "NRT", 14, { is_cargo: true })
+  );
+  const ev = detectUnusualEvents({ fidsRows: rows, adsbAircraft: [], nowEpoch: now });
+  assert.deepEqual(ev.map((e) => e.flight_no).sort(), ["KE2027", "KE2028"]);
+  assert.match(ev[0].category_label, /包機|加班/);
+});
+
+test("非常態偵測：低頻定期班不標（星悅型態）、一次性稀有班仍命中", () => {
+  const now = Math.floor(Date.now() / 1000);
+  const mk = (flight_no, airline_iata, direction, remote_iata, offsetH, extra = {}) => ({
+    flight_no, airline_iata, airline_zh: airline_iata, direction, remote_iata,
+    remote_city: remote_iata, terminal: "1", gate: "", aircraft: "A320-200",
+    status_text: "準時ON TIME", scheduled_epoch: now + offsetH * 3600,
+    estimated_epoch: now + offsetH * 3600, sort_epoch: now + offsetH * 3600, is_cargo: false, ...extra,
+  });
+  const rows = [];
+  for (let i = 0; i < 220; i++) rows.push(mk(`CI${100 + (i % 60)}`, "CI", i % 2 ? "ARR" : "DEP", "NRT", -30 + i * 0.3));
+  rows.push(
+    // 低頻定期班：稀有航司／航線／航點，但班號常態、機型常見、有來回配對 → 不標
+    mk("7G801", "7G", "ARR", "KKJ", 6),
+    mk("7G800", "7G", "DEP", "KKJ", 8),
+    // 疑似包機：同樣稀有但 2xxx 編號 → 命中
+    mk("KE2027", "KE", "ARR", "ICN", 10),
+    mk("KE2028", "KE", "DEP", "ICN", 12),
+    // 一次性出現：稀有航司僅此一班、無回程配對 → 命中
+    mk("XX123", "XX", "ARR", "XYZ", 14)
+  );
+  const ev = detectUnusualEvents({ fidsRows: rows, adsbAircraft: [], nowEpoch: now });
+  assert.deepEqual(
+    ev.map((e) => e.flight_no).sort(),
+    ["KE2027", "KE2028", "XX123"],
+    `低頻定期班 7G 不得命中，實際 ${JSON.stringify(ev.map((e) => e.flight_no))}`
+  );
+});
+
 
 console.log(`\n🎉 全部 ${passed} 項單元測試通過！`);

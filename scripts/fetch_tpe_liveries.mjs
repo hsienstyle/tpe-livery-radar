@@ -895,6 +895,280 @@ export function predictForeignTurnaroundDepartures(inboundEvents, fidsByFlightKe
 }
 
 /**
+ * 非常態班機偵測（疑似維修／調度／包機／轉降／政府專機／稀有航線）。
+ * 官方班表不會標示「維修機」，以下全是推論訊號組合，寧可少報不要洗版：
+ * 1) FIDS 路徑：先以「方向＋表定時間＋航點」把 codeshare 重複列去重（9xxx 絕大多數是
+ *    codeshare 列，營運班號通常數字較短），再以全資料窗（約 3 天）內的航司／航線／
+ *    機型出現次數評稀有度；但稀有度只是佐證，必須另有非常態訊號（2xxx+ 加班編號、
+ *    9xxx 無 codeshare、稀有機型、或無回程配對的一次性出現）才命中——低頻定期班
+ *    （如星悅北九州）航司／航線雖稀有、班號常態且有來回配對，不標示。貨機門檻更高。
+ * 2) ADS-B 路徑：桃機附近低空進場／爬升離場／地面開機，但官方班表 ±6 小時查無此班。
+ * 每筆附繁中判斷理由與信心標籤，不呈現為官方確認。
+ */
+const GOV_CALLSIGN_PATTERNS = [
+  { re: /^(RCH|REACH)\d/, label: "美軍空運呼號（RCH）" },
+  { re: /^(SAM|AF1|AF2|EXEC1F)\b/, label: "美國政府專機呼號" },
+  { re: /^(ROCAF|ROCN|ROCA)\d/, label: "國軍呼號" },
+  { re: /^(GAF|CFC|ASY|BAF|FAF|IAM|PLF|HUAF|SVF|NAF|RRR|KAF|QAF|UAEAF)\d/, label: "外國軍機呼號型態" },
+];
+const SMALL_GA_TYPES = new Set(["C172", "C152", "C182", "P28A", "DA40", "DA42", "SR22", "BE36", "PA34", "R44", "EC30", "B06", "S76", "UH60", "H60", "GLID", "ULAC"]);
+
+export function dedupeFidsCodeshare(rows) {
+  const groups = new Map();
+  for (const row of rows || []) {
+    if (!row?.flight_no || !row.sort_epoch) continue;
+    const key = `${row.direction}|${row.scheduled_epoch || row.sort_epoch}|${row.remote_iata || ""}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  const ops = [];
+  for (const group of groups.values()) {
+    const digits = (r) => (r.flight_no.match(/\d+/g) || [""]).join("").length;
+    const sorted = [...group].sort(
+      (a, b) => digits(a) - digits(b) || a.flight_no.localeCompare(b.flight_no)
+    );
+    ops.push({ ...sorted[0], codeshare_flight_nos: sorted.slice(1).map((r) => r.flight_no) });
+  }
+  return ops;
+}
+
+function unusualConfidence(score) {
+  if (score >= 5) return { confidence: "high", confidence_label: "信心高" };
+  if (score >= 3) return { confidence: "medium", confidence_label: "信心中" };
+  return { confidence: "low", confidence_label: "信心低" };
+}
+
+export function detectUnusualEvents({ fidsRows = [], adsbAircraft = [], prevEvents = [], nowEpoch = Math.floor(Date.now() / 1000) } = {}) {
+  const ops = dedupeFidsCodeshare(fidsRows);
+  const countBy = (fn) => {
+    const m = new Map();
+    for (const r of ops) m.set(fn(r), (m.get(fn(r)) || 0) + 1);
+    return m;
+  };
+  const airlineCount = countBy((r) => r.airline_iata);
+  const routeCount = countBy((r) => `${r.airline_iata}|${r.remote_iata}`);
+  const remoteCount = countBy((r) => r.remote_iata);
+  const typeCount = countBy((r) => r.aircraft || "");
+  const fidsKeys = new Set(ops.map((r) => `${r.direction}|${normalizeFlightNo(r.flight_no)}`));
+  const fidsFlightNos = new Set((fidsRows || []).map((r) => normalizeFlightNo(r.flight_no)));
+
+  const events = [];
+  const seen = new Set();
+  const push = (ev) => {
+    const key = ev.dedupe_key;
+    if (seen.has(key)) return;
+    seen.add(key);
+    events.push(ev);
+  };
+
+  // ── 路徑 1：FIDS 稀有航司／航線／非常態班號（資料窗太小時稀有度不可靠，整段跳過） ──
+  for (const row of ops.length >= 200 ? ops : []) {
+    if (!row.sort_epoch || row.sort_epoch < nowEpoch - 2 * 3600 || row.sort_epoch > nowEpoch + 36 * 3600) continue;
+    if (/取消|CANCELLED/i.test(row.status_text || "")) continue;
+    const num = Number((row.flight_no.slice(2).match(/\d+/) || [0])[0]);
+    const aCnt = airlineCount.get(row.airline_iata) || 0;
+    const rCnt = routeCount.get(`${row.airline_iata}|${row.remote_iata}`) || 0;
+    const reasons = [];
+    let score = 0;
+    // 非常態訊號（稀有度不算）：低頻定期班只有稀有度、無訊號，不命中
+    let hasUnusualSignal = false;
+    if (aCnt <= 4 && rCnt <= 2) {
+      score += 2;
+      reasons.push(`近 3 天班表內 ${row.airline_zh || row.airline_iata} 僅出現 ${aCnt} 班、此航線僅 ${rCnt} 班，屬稀有航司／航線`);
+    }
+    if (!row.is_cargo && num >= 2000 && num < 9000) {
+      score += 1;
+      hasUnusualSignal = true;
+      reasons.push(`航班號 ${row.flight_no} 為 2xxx 以上編號，常見於加班／包機（常態定期班多為 3 位數以下）`);
+    }
+    if (num >= 9000 && (row.codeshare_flight_nos || []).length === 0) {
+      score += 2;
+      hasUnusualSignal = true;
+      reasons.push(`航班號 ${row.flight_no} 為 9xxx 且無 codeshare 重複列，疑似調度／維修 ferry 編號`);
+    }
+    if (row.aircraft && (typeCount.get(row.aircraft) || 0) <= 2) {
+      score += 1;
+      hasUnusualSignal = true;
+      reasons.push(`機型 ${row.aircraft} 近 3 天班表內僅出現 ${typeCount.get(row.aircraft)} 次`);
+    }
+    if (row.remote_iata && (remoteCount.get(row.remote_iata) || 0) <= 4) {
+      score += 1;
+      reasons.push(`航點 ${row.remote_city || row.remote_iata} 近 3 天僅 ${remoteCount.get(row.remote_iata)} 班往返桃園`);
+    }
+    // 一次性出現：稀有航司在資料窗內只有這一班、無來回配對（低頻定期班必有配對）
+    const hasPair = ops.some(
+      (r) => r !== row && r.airline_iata === row.airline_iata &&
+        r.remote_iata === row.remote_iata && r.direction !== row.direction
+    );
+    if (!hasPair && aCnt <= 2 && rCnt <= 1) {
+      score += 1;
+      hasUnusualSignal = true;
+      reasons.push(`近 3 天班表內僅此一班、無對應回程配對，屬一次性出現`);
+    }
+    // 保守門檻：客機至少 3 分；貨機常態班次多，至少 4 分且航司極稀有才報。
+    // 且必須有非常態訊號——單純稀有（低頻定期班）不標。
+    const threshold = row.is_cargo ? 4 : 3;
+    if (!hasUnusualSignal || score < threshold) continue;
+    if (row.is_cargo && aCnt > 2) continue;
+    const category =
+      num >= 9000 ? { category: "ferry", category_label: "疑似維修／調度" }
+      : num >= 2000 ? { category: "charter", category_label: "疑似包機／加班" }
+      : { category: "rare", category_label: "稀有航線／航司" };
+    push({
+      id: `UNUSUAL_FIDS_${row.direction}_${row.flight_no}_${row.scheduled_epoch || row.sort_epoch}`,
+      dedupe_key: `FIDS|${row.direction}|${row.flight_no}|${row.scheduled_epoch || row.sort_epoch}`,
+      direction: row.direction,
+      flight_no: row.flight_no,
+      callsign: "",
+      reg: "",
+      hex: "",
+      airline_iata: row.airline_iata,
+      airline_name: row.airline_zh || row.airline_iata,
+      aircraft: row.aircraft || "",
+      remote_iata: row.remote_iata,
+      remote_city: row.remote_city,
+      terminal: row.terminal,
+      gate: row.gate,
+      scheduled_epoch: row.scheduled_epoch,
+      estimated_epoch: row.estimated_epoch,
+      sort_epoch: row.sort_epoch,
+      scheduled_tpe: formatTaipeiISO(row.scheduled_epoch),
+      estimated_tpe: formatTaipeiISO(row.estimated_epoch),
+      status_text: row.status_text,
+      is_cargo: Boolean(row.is_cargo),
+      ...category,
+      ...unusualConfidence(score),
+      score,
+      reasons,
+      sources: ["taoyuan_fids"],
+      note: "推論標示，非官方分類；新開航線首航等也可能被標示，低頻定期班不標。",
+    });
+  }
+
+  // ── 路徑 2：ADS-B 桃機附近進離場但班表查無 ──
+  const fidsNear = (direction, flightKey) => {
+    if (!flightKey) return false;
+    if (!fidsKeys.has(`${direction}|${flightKey}`) && !fidsFlightNos.has(flightKey)) return false;
+    return ops.some(
+      (r) => normalizeFlightNo(r.flight_no) === flightKey && Math.abs((r.sort_epoch || 0) - nowEpoch) <= 6 * 3600
+    );
+  };
+  for (const ac of adsbAircraft || []) {
+    const callsign = String(ac.flight || "").trim().toUpperCase();
+    const reg = normalizeReg(ac.r || "");
+    const type = String(ac.t || "").toUpperCase();
+    if (!callsign || SMALL_GA_TYPES.has(type)) continue;
+    if (typeof ac.lat !== "number" || typeof ac.lon !== "number") continue;
+    const distKm = haversineKm(ac.lat, ac.lon, TPE.lat, TPE.lon);
+    const altFt = typeof ac.alt_baro === "number" ? ac.alt_baro : ac.alt_baro === "ground" ? 0 : null;
+    const gs = typeof ac.gs === "number" ? ac.gs : null;
+    const track = typeof ac.track === "number" ? ac.track : null;
+    const vr = typeof ac.baro_rate === "number" ? ac.baro_rate : typeof ac.geom_rate === "number" ? ac.geom_rate : null;
+    const onGround = ac.alt_baro === "ground" || (altFt !== null && altFt < 300 && (gs || 0) < 80);
+    const flightKey = callsignToFlightKey(callsign);
+    const gov = GOV_CALLSIGN_PATTERNS.find((p) => p.re.test(callsign));
+
+    let direction = null;
+    const reasons = [];
+    let score = 0;
+    if (onGround && distKm <= 6) {
+      direction = "ARR";
+      reasons.push("ADS-B 顯示已在桃園機場地面，但官方客貨運班表 ±6 小時查無此班");
+      score += 3;
+    } else if (
+      !onGround && distKm <= 70 && altFt !== null && altFt <= 12000 &&
+      vr !== null && vr <= -300 && track !== null &&
+      angleDiffDeg(track, bearingDeg(ac.lat, ac.lon, TPE.lat, TPE.lon)) <= 40
+    ) {
+      direction = "ARR";
+      reasons.push(`ADS-B 低空下降進場中（距桃機 ${Math.round(distKm)} km、${altFt.toLocaleString()} ft），但官方班表 ±6 小時查無此班`);
+      score += 3;
+    } else if (
+      !onGround && distKm <= 50 && altFt !== null && altFt <= 12000 &&
+      vr !== null && vr >= 500 && track !== null &&
+      angleDiffDeg(track, bearingDeg(TPE.lat, TPE.lon, ac.lat, ac.lon)) <= 50
+    ) {
+      direction = "DEP";
+      reasons.push(`ADS-B 自桃機方向低空爬升離場（距桃機 ${Math.round(distKm)} km、${altFt.toLocaleString()} ft），但官方班表 ±6 小時查無此班`);
+      score += 3;
+    }
+    if (!direction) continue;
+    if (!gov && fidsNear(direction, flightKey)) continue;
+    if (gov) {
+      reasons.push(`呼號 ${callsign} 符合${gov.label}`);
+      score += 2;
+    }
+    const num = Number((flightKey.slice(2).match(/\d+/) || [0])[0]);
+    if (num >= 9000) {
+      reasons.push(`航班編號 ${flightKey || callsign} 為 9xxx，常見於調度／維修 ferry`);
+      score += 1;
+    }
+    const category = gov
+      ? { category: "government", category_label: "疑似政府／軍機" }
+      : direction === "ARR"
+        ? { category: "ferry", category_label: "疑似維修／轉降抵達" }
+        : { category: "ferry", category_label: "疑似調度離場" };
+    push({
+      id: `UNUSUAL_ADSB_${ac.hex || callsign}_${direction}`,
+      dedupe_key: `ADSB|${ac.hex || callsign}|${direction}`,
+      direction,
+      flight_no: flightKey || callsign,
+      callsign,
+      reg,
+      hex: String(ac.hex || "").toLowerCase(),
+      airline_iata: flightKey.slice(0, 2),
+      airline_name: "",
+      aircraft: type,
+      remote_iata: "",
+      remote_city: direction === "ARR" ? "航線未公布（班表查無）" : "目的地未公布（班表查無）",
+      terminal: "",
+      gate: "",
+      scheduled_epoch: null,
+      estimated_epoch: nowEpoch,
+      sort_epoch: nowEpoch,
+      scheduled_tpe: null,
+      estimated_tpe: formatTaipeiISO(nowEpoch),
+      status_text: onGround ? "桃機地面（ADS-B）" : direction === "ARR" ? "進場中（ADS-B）" : "離場爬升中（ADS-B）",
+      is_cargo: false,
+      ...category,
+      ...unusualConfidence(score),
+      score,
+      reasons,
+      sources: ["adsb"],
+      live_adsb: {
+        distance_km: Math.round(distKm),
+        alt_ft: altFt,
+        gs_kt: gs !== null ? Math.round(gs) : null,
+        track: track !== null ? Math.round(track) : null,
+        on_ground: onGround,
+      },
+      last_seen_epoch: nowEpoch,
+      note: "推論標示，非官方分類；也可能是轉降、訓練或班表未即時更新。",
+    });
+  }
+
+  // ADS-B 事件保留 6 小時（落地後訊號消失仍可回顧），FIDS 事件每輪重算
+  for (const prev of prevEvents || []) {
+    if (!prev?.dedupe_key?.startsWith("ADSB|")) continue;
+    if (nowEpoch - (prev.last_seen_epoch || prev.sort_epoch || 0) > 6 * 3600) continue;
+    push({ ...prev, status_text: `${prev.status_text || ""}（稍早偵測）`.replace("（稍早偵測）（稍早偵測）", "（稍早偵測）") });
+  }
+
+  return events
+    .map((ev) => ({
+      ...ev,
+      fr24_url: ev.reg
+        ? `https://www.flightradar24.com/data/aircraft/${ev.reg.toLowerCase()}`
+        : `https://www.flightradar24.com/data/flights/${(ev.flight_no || "").toLowerCase()}`,
+      planespotters_url: ev.reg
+        ? `https://www.planespotters.net/search?q=${encodeURIComponent(ev.reg)}`
+        : "https://www.planespotters.net/",
+    }))
+    .sort((a, b) => (a.sort_epoch || 9e12) - (b.sort_epoch || 9e12))
+    .slice(0, 30);
+}
+
+/**
  * 嚴格判定即時 ADS-B 訊號是否確實屬於本班次，避免同一機身正在執飛今日航班時，
  * 誤把目前空中高度／距離掛載到 FlightAware 預排的明日班次（例如 CI21 誤掛到明日 CI100）。
  */
@@ -1127,21 +1401,22 @@ export function classifyRunwayTrafficAircraft(ac, nowEpoch = Math.floor(Date.now
  * 掃描桃園機場半徑 15 NM 內所有低空起降航機（不限彩繪機），作為即時跑道運作模式實測樣本。
  */
 async function fetchTpeRunwayTraffic(nowEpoch) {
+  // 50 NM 一次抓取同時供跑道實測（分類器自行過濾低空五邊）與非常態班機偵測
   const endpoints = [
-    { name: "adsb.lol", url: `https://api.adsb.lol/v2/lat/${TPE.lat}/lon/${TPE.lon}/dist/15` },
-    { name: "adsb.fi", url: `https://opendata.adsb.fi/api/v2/lat/${TPE.lat}/lon/${TPE.lon}/dist/15` },
+    { name: "adsb.lol", url: `https://api.adsb.lol/v2/lat/${TPE.lat}/lon/${TPE.lon}/dist/50` },
+    { name: "adsb.fi", url: `https://opendata.adsb.fi/api/v2/lat/${TPE.lat}/lon/${TPE.lon}/dist/50` },
   ];
   for (const ep of endpoints) {
     try {
       const json = await fetchJsonWithTimeout(ep.url, { "User-Agent": UA_BOT, Accept: "application/json" }, 10000);
       const list = Array.isArray(json?.ac) ? json.ac : Array.isArray(json?.aircraft) ? json.aircraft : [];
       const samples = list.map((ac) => classifyRunwayTrafficAircraft(ac, nowEpoch)).filter(Boolean);
-      return { ok: true, source: ep.name, scanned: list.length, samples };
+      return { ok: true, source: ep.name, scanned: list.length, samples, aircraft: list };
     } catch (err) {
       console.warn(`[runway-adsb] ${ep.name} failed: ${err.message}`);
     }
   }
-  return { ok: false, source: "none", scanned: 0, samples: [] };
+  return { ok: false, source: "none", scanned: 0, samples: [], aircraft: [] };
 }
 
 /**
@@ -1824,6 +2099,18 @@ async function main() {
   const tomorrowEvents = buildTomorrowEvents(events, nowEpoch);
   const tomorrowDate = taipeiDateKey(nowEpoch + 24 * 3600);
 
+  // 非常態班機（疑似維修／調度／包機／轉降）：FIDS 稀有度 + ADS-B 班表查無，推論標示
+  const unusualEvents = detectUnusualEvents({
+    fidsRows: fidsResult.rows,
+    adsbAircraft: runwayTraffic.aircraft || [],
+    prevEvents: prevSnapshot?.unusual_events || [],
+    nowEpoch,
+  });
+  for (const ev of unusualEvents) {
+    if (ev.reg && photosCache[ev.reg]) ev.photo = photosCache[ev.reg];
+  }
+  console.log(`[unusual] ${unusualEvents.length} events: ${unusualEvents.map((e) => `${e.flight_no}(${e.category_label})`).join(", ") || "none"}`);
+
   const liveWorldwide = [...adsbResult.liveByReg.values()]
     .map((live) => {
       const curated = curatedMap.get(live.reg);
@@ -1878,6 +2165,7 @@ async function main() {
       flightaware_snapshot_events: flightAwareEvents.length,
       tomorrow_date: tomorrowDate,
       tomorrow_events_count: tomorrowEvents.length,
+      unusual_events_count: unusualEvents.length,
       tomorrow_confirmed_count: tomorrowEvents.filter((e) => e.confidence === "confirmed").length,
       tomorrow_inferred_count: tomorrowEvents.filter((e) => e.confidence === "inferred").length,
       flights_scanned: totalScanned,
@@ -1898,6 +2186,7 @@ async function main() {
     events,
     tomorrow_date: tomorrowDate,
     tomorrow_events: tomorrowEvents,
+    unusual_events: unusualEvents,
     live_worldwide: liveWorldwide,
   };
 

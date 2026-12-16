@@ -115,6 +115,9 @@ const el = {
   tomorrowList: document.getElementById("tomorrow-list"),
   tomorrowTitle: document.getElementById("tomorrow-title"),
   tomorrowSub: document.getElementById("tomorrow-sub"),
+  tabUnusualCount: document.getElementById("tab-unusual-count"),
+  viewUnusual: document.getElementById("view-unusual"),
+  unusualList: document.getElementById("unusual-list"),
   tabCatalogCount: document.getElementById("tab-catalog-count"),
   searchInput: document.getElementById("search-input"),
   timelineFilters: document.getElementById("timeline-filters"),
@@ -985,6 +988,89 @@ function renderTomorrow() {
     .join("");
 }
 
+function unusualEvents() {
+  return (Array.isArray(state.liveData?.unusual_events) ? state.liveData.unusual_events : [])
+    .slice()
+    .sort((a, b) => (a.sort_epoch || 9e12) - (b.sort_epoch || 9e12));
+}
+
+function renderUnusualCard(ev) {
+  const isArr = ev.direction === "ARR";
+  const schedStr = ev.scheduled_epoch
+    ? `${formatTpeDateShort(ev.scheduled_epoch)} ${formatTpeTime(ev.scheduled_epoch)}`
+    : "未公布";
+  const estStr = ev.estimated_epoch
+    ? `${formatTpeDateShort(ev.estimated_epoch)} ${formatTpeTime(ev.estimated_epoch)}`
+    : "--:--";
+  const originIata = isArr ? ev.remote_iata || "---" : "TPE";
+  const destIata = isArr ? "TPE" : ev.remote_iata || "---";
+  const reasons = (ev.reasons || []).map((r) => `<li>${escapeHtml(r)}</li>`).join("");
+  const telemetry = ev.live_adsb
+    ? `<div class="telemetry-strip mono"><span class="tel-accent">ADS-B</span><span>${ev.live_adsb.on_ground ? "GND 地面" : `ALT ${(ev.live_adsb.alt_ft ?? 0).toLocaleString()} ft`}</span>${ev.live_adsb.distance_km !== null ? `<span>· 距桃機 ${ev.live_adsb.distance_km} km</span>` : ""}</div>`
+    : "";
+  return `
+    <article class="flight-card unusual-card">
+      <div class="fr-card-header">
+        <div class="fr-head-top">
+          <div class="fr-id-group">
+            <span class="fr-callsign mono">${escapeHtml(ev.callsign || ev.flight_no || "--")}</span>
+            <span class="fr-chip-flight mono">${escapeHtml(ev.flight_no || "--")}</span>
+            ${ev.aircraft ? `<span class="fr-chip-type mono">${escapeHtml(ev.aircraft)}</span>` : ""}
+            ${ev.gate ? `<span class="fr-chip-gate mono">Gate ${escapeHtml(ev.gate)}</span>` : ""}
+          </div>
+          <div class="fr-right-tools"><span class="fr-reg-pill mono">${escapeHtml(ev.reg || "機號未公布")}</span></div>
+        </div>
+        <div class="fr-livery-line"><span>${escapeHtml(ev.airline_name || ev.airline_iata || "")} · ${escapeHtml(ev.remote_city || "")}</span></div>
+      </div>
+      <div class="badge-row unusual-badges">
+        <span class="badge ${isArr ? "badge-arr" : "badge-dep"}">${isArr ? "抵達 ARR" : "出發 DEP"}</span>
+        <span class="badge badge-unusual">${escapeHtml(ev.category_label || "非常態")}</span>
+        <span class="badge badge-${ev.confidence === "high" ? "confirmed" : ev.confidence === "medium" ? "inferred" : "pending"}">${escapeHtml(ev.confidence_label || "")}</span>
+        ${ev.is_cargo ? `<span class="badge badge-pending">貨機</span>` : ""}
+        ${eventSourceBadges(ev)}
+      </div>
+      <div class="fr-route-sheet">
+        <div class="route-side"><div class="route-iata mono">${escapeHtml(originIata)}</div><div class="route-city">${escapeHtml(isArr ? ev.remote_city || "起飛機場" : "桃園國際機場")}</div></div>
+        <div class="route-plane-badge" aria-hidden="true">${PLANE_SVG}</div>
+        <div class="route-side"><div class="route-iata mono">${escapeHtml(destIata)}</div><div class="route-city">${escapeHtml(isArr ? "桃園國際機場" : ev.remote_city || "目的機場")}</div></div>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-cell"><div class="meta-k">表定${isArr ? "抵達" : "起飛"}</div><div class="meta-v mono">${escapeHtml(schedStr)}</div></div>
+        <div class="meta-cell"><div class="meta-k">預計${isArr ? "抵達" : "起飛"}</div><div class="meta-v mono">${escapeHtml(estStr)}</div></div>
+        <div class="meta-cell"><div class="meta-k">狀態</div><div class="meta-v">${escapeHtml(ev.status_text || "--")}</div></div>
+      </div>
+      <div class="card-body">
+        <p class="unusual-reasons-title">判斷理由（推論）</p>
+        <ul class="unusual-reasons">${reasons}</ul>
+        ${telemetry}
+        ${ev.note ? `<p class="confidence-basis">${escapeHtml(ev.note)}</p>` : ""}
+        <div class="card-actions">
+          <a class="action-link primary" href="${escapeHtml(ev.fr24_url || "#")}" target="_blank" rel="noopener noreferrer">FR24</a>
+          ${ev.reg ? `<a class="action-link" href="${escapeHtml(ev.planespotters_url || "#")}" target="_blank" rel="noopener noreferrer">Planespotters</a>` : ""}
+        </div>
+      </div>
+    </article>`;
+}
+
+function renderUnusual() {
+  if (!el.unusualList) return;
+  const q = state.searchQuery.trim().toLowerCase();
+  const all = unusualEvents();
+  const visible = q
+    ? all.filter((ev) => [ev.flight_no, ev.callsign, ev.reg, ev.airline_name, ev.remote_city, ev.category_label, ...(ev.reasons || [])].join(" ").toLowerCase().includes(q))
+    : all;
+  if (visible.length === 0) {
+    el.unusualList.innerHTML = `
+      <div class="empty-state">
+        <div>${CAMERA_SVG}</div>
+        <h3>${all.length ? "沒有符合搜尋的非常態班機" : "目前沒有偵測到非常態班機"}</h3>
+        <p>偵測方式：官方班表先去除 codeshare 重複列，再看航司／航線／機型在近 3 天是否極稀有、航班號是否為加班或調度編號；同時看 ADS-B 是否有飛機在桃機附近進離場、但官方班表查無此班。門檻刻意保守，寧可少報；有疑似維修機、包機或轉降時會出現在這裡並附理由。</p>
+      </div>`;
+    return;
+  }
+  el.unusualList.innerHTML = visible.map(renderUnusualCard).join("");
+}
+
 async function ensureLiveriesDb() {
   if (state.liveriesDb) return state.liveriesDb;
   if (!state.liveriesPromise) {
@@ -1225,6 +1311,7 @@ function renderStatsAndHealth() {
 
   el.tabTimelineCount.textContent = upcomingArr + upcomingDep;
   if (el.tabTomorrowCount) el.tabTomorrowCount.textContent = tomorrowEvents().filter(isVisibleEvent).length;
+  if (el.tabUnusualCount) el.tabUnusualCount.textContent = unusualEvents().length;
   el.tabCatalogCount.textContent = verified + unverified;
   renderHero();
 
@@ -1326,6 +1413,7 @@ async function loadAllData() {
     renderStatsAndHealth();
     renderTimeline();
     renderTomorrow();
+    renderUnusual();
     if (state.activeTab === "catalog" || state.liveriesDb) {
       renderCatalog();
     }
@@ -1346,8 +1434,9 @@ function switchTab(target) {
   });
   el.viewTimeline.classList.toggle("hidden", target !== "timeline");
   if (el.viewTomorrow) el.viewTomorrow.classList.toggle("hidden", target !== "tomorrow");
+  if (el.viewUnusual) el.viewUnusual.classList.toggle("hidden", target !== "unusual");
   el.viewCatalog.classList.toggle("hidden", target !== "catalog");
-  el.timelineFilters.classList.toggle("hidden", target === "catalog");
+  el.timelineFilters.classList.toggle("hidden", target === "catalog" || target === "unusual");
   el.catalogFilters.classList.toggle("hidden", target !== "catalog");
   if (target === "catalog") {
     renderCatalog();
@@ -1500,6 +1589,7 @@ function bindEvents() {
     state.catalogLimit = CATALOG_PAGE_SIZE;
     renderTimeline();
     renderTomorrow();
+    renderUnusual();
     if (state.activeTab === "catalog" || state.liveriesDb) {
       renderCatalog();
     }
@@ -1553,6 +1643,7 @@ if ("serviceWorker" in navigator) {
 bindEvents();
 syncPreferencePills();
 if (location.hash === "#tomorrow") switchTab("tomorrow");
+else if (location.hash === "#unusual") switchTab("unusual");
 else if (location.hash === "#catalog") switchTab("catalog");
 loadAllData();
 tickClockAndCountdowns();

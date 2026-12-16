@@ -132,6 +132,9 @@
       <button id="tab-tomorrow" class="tab-btn" role="tab" aria-selected="false" data-tab="tomorrow">
         明日預告 <span id="tab-tomorrow-count" class="tab-badge mono">0</span>
       </button>
+      <button id="tab-unusual" class="tab-btn" role="tab" aria-selected="false" data-tab="unusual">
+        非常態 <span id="tab-unusual-count" class="tab-badge mono">0</span>
+      </button>
       <button id="tab-catalog" class="tab-btn" role="tab" aria-selected="false" data-tab="catalog">
         彩繪機名單 <span id="tab-catalog-count" class="tab-badge mono">0</span>
       </button>
@@ -227,7 +230,16 @@
       <div id="tomorrow-list"></div>
     </section>
 
-    <!-- 視圖三：彩繪機名單 -->
+    <!-- 視圖三：非常態班機（疑似維修／調度／包機／轉降，推論標示） -->
+    <section id="view-unusual" class="view-section hidden">
+      <div class="section-head tomorrow-head">
+        <h2>非常態班機</h2>
+        <p class="section-sub">疑似維修機、調度／包機、轉降、政府專機與稀有航線。官方班表不會標示維修機，以下全是訊號推論並附判斷理由，不代表官方分類。</p>
+      </div>
+      <div id="unusual-list" class="cards-grid"></div>
+    </section>
+
+    <!-- 視圖四：彩繪機名單 -->
     <section id="view-catalog" class="view-section hidden">
       <div id="catalog-grid" class="cards-grid"></div>
       <div id="catalog-more-wrap" class="catalog-more-wrap hidden">
