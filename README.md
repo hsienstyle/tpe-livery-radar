@@ -1,25 +1,33 @@
-# ✈️ 桃園機場彩繪機預告雷達（TPE Livery Radar）
+# ✈️ 桃園機場彩繪機24（TPE Livery Radar）
 
-零月費、24/7 雲端自動更新的桃園國際機場（`TPE / RCTP`）彩繪機預告網頁（支援 iOS PWA 加到手機主畫面）。
+專為桃園國際機場（`TPE / RCTP`）航空迷打造的 **零月費、24/7 雲端自動更新** 彩繪機拍機雷達（Flightradar24 視覺風格，支援 iOS PWA 加到手機主畫面）。
 
-## 核心特色
-1. **全球 `Livery` 關鍵字全自動偵測**：掃描桃園機場即將抵達（ARR）與出發（DEP）航班時，自動擷取營運商／塗裝欄位中的 `Livery` 標記（例如 `STARLUX (AIRSORAYAMA GOLD LIVERY)`），就連外籍臨時突襲或剛出廠交機的新彩繪機也不漏接。
-2. **38 架桃機明星彩繪機中文圖鑑強化**：涵蓋星宇空山金／空山銀、華航皮卡丘 CI / CI2 / 帝雉 / 藍鵲 / Airbus 碳纖、長榮三麗鷗全家族、全日空寶可夢綠 / 皮卡丘 / 伊布 / R2-D2、酷航皮卡丘、阿聯酋彩繪 A380、荷航橘色榮耀等。
-3. **零月費混合雙通道**：
-   - **排班預告層**：預設使用免 Key 公開場站排班，並預留 **AeroDataBox (RapidAPI)** 與 **AirLabs** 免費額度插槽（於 GitHub Secrets 設定 `AERODATABOX_API_KEY` 或 `AIRLABS_API_KEY` 即自動啟用，免改程式碼）。
-   - **即時 ADS-B 雷達層**：整合免 Key 的 `airplanes.live` v2 API，顯示飛行高度、地速與距離桃園機場公里數。
-   - **實拍照片快取**：自動由 `Planespotters.net` 公開 API 增量快取實拍美照與攝影師署名。
+🌐 **線上立即使用**：https://hsienstyle.github.io/tpe-livery-radar/
 
-## 本機執行與驗證
+## 核心特色（v10 Plane Spotting 專業版）
+1. **桃園官方班表 × 雙網 ADS-B 永久融合（100% 免 API Key）**：
+   - 桃園機場官方客貨運 FIDS（`a_flight_v4.txt` + `af_flight_v4.txt`，涵蓋 4,100+ 班次官方航廈、登機門、表定／預計時間）。
+   - 並行融合 **`api.adsb.lol`** ＋ **`opendata.adsb.fi`**（補足台灣／琉球／日本太平洋航段覆蓋），取最新訊號與座標。
+2. **🔄 原機折返智慧預告引擎（Turnaround Prediction）**：
+   - 偵測台籍航空（華航 / 長榮 / 星宇 / 虎航）彩繪機執飛亞洲短中程去程後，自動匹配桃機官方配對回程，提前 **5～10 小時**預告返抵桃園時間與登機門。
+3. **📸 桃機即時拍機戰情條（NOAA `RCTP` METAR）**：
+   - 自動依即時風向預判 **`05L/05R`（東北風）** 或 **`23R/23L`（西南風）** 跑道，顯示能見度、氣溫、桃園今日日出日落與黃金光線時段。
+   - 每張待拍卡片自動計算 **拍攝光線徽章**（`🌅 清晨斜光` / `☀️ 白天好拍` / `🌇 黃金夕陽光` / `🌙 夜間拍機`）與依登機門推估之跑道側及觀景台建議。
+4. **Flightradar24 風格 ＋ 零干擾待拍視野**：
+   - 霧面炭黑 × 琥珀黃 `#F4B800` × 純白航班資料表、`TWN | UTC` 雙時鐘。
+   - 主時間軸自動隱藏已離場／已落地班次；支援 **`⭐ 我的必拍`** 本機收藏與一鍵直開 **FR24 Live Map**／**ADS-B 地圖**。
+   - 24 架 2026 年底核實現役彩繪機，照片由 `Planespotters.net` 增量快取並完整署名。
+
+## 本機開發與測試
 ```bash
-# 執行自動化單元測試與資料完整性驗證
+# 執行 10 項自動化單元測試
 node scripts/verify.mjs
 
-# 抓取最新桃機彩繪機預告與即時 ADS-B 快照
+# 抓取最新桃機班表、雙網 ADS-B、RCTP METAR 與機照快取
 node scripts/fetch_tpe_liveries.mjs
 ```
 
-## 選配：升級官方穩定排班 API（免費額度）
-若希望在公開排班限流時自動切換至官方穩定通道，可至 GitHub Repo 的 **Settings → Secrets and variables → Actions** 新增任一 Secret：
-- `AERODATABOX_API_KEY`（RapidAPI AeroDataBox 免費額度）
-- `AIRLABS_API_KEY`（AirLabs 免費額度）
+## 選配：升級 24 小時前預派機號 ＋ 全球 `Livery` 自動發現
+至 GitHub Repo 的 **Settings → Secrets and variables → Actions** 填入任一免費額度 Key（免改程式碼自動啟用）：
+- `AERODATABOX_API_KEY`（RapidAPI AeroDataBox）
+- `AIRLABS_API_KEY`（AirLabs Schedules）
