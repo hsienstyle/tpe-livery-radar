@@ -29,6 +29,8 @@ import {
   eventConfidence,
   taipeiDateKey,
   tomorrowGroup,
+  classifyRunwayTrafficAircraft,
+  summarizeLiveRunwayOps,
 } from "./fetch_tpe_liveries.mjs";
 import { snapshotFromFlightAware } from "./make_flightaware_snapshot.mjs";
 import { pickNewer, mergePhotos } from "./publish_data.mjs";
@@ -491,6 +493,117 @@ test("data 分支發布合併邏輯 (pickNewer / mergePhotos)", () => {
   const liveNew = { updated_at_utc: "2026-12-16T05:20:00.000Z" };
   assert.equal(pickNewer(liveOld, liveNew), liveNew);
   assert.deepEqual(mergePhotos({ A: 1, B: 2 }, { B: 9, C: 3 }), { A: 1, B: 2, C: 3 });
+});
+
+// 23. 桃機 15NM ADS-B 跑道實測判定：驗證真實座標精準分辨 05L/05R 與 23R/23L 起降，排除地面滑行與高空過境
+test("桃機 ADS-B 跑道實測判定 (05L/05R/23R/23L 起降精準分辨與雜訊排除)", () => {
+  const now = Math.floor(Date.parse("2026-12-16T14:55:00+08:00") / 1000);
+  // 2026-12-16 14:55 真實桃機起降樣本
+  const arr05L = classifyRunwayTrafficAircraft(
+    { hex: "899001", flight: "CAL157 ", lat: 25.006559, lon: 121.131575, alt_baro: 1900, gs: 148.9, track: 49.36, baro_rate: -896 },
+    now
+  );
+  assert.equal(arr05L?.op, "ARR");
+  assert.equal(arr05L?.runway, "05L");
+  assert.equal(arr05L?.side, "north");
+
+  const td05L = classifyRunwayTrafficAircraft(
+    { hex: "899002", flight: "SJX1835", lat: 25.073966, lon: 121.21734, alt_baro: -50, gs: 112.7, track: 48.96, baro_rate: -704 },
+    now
+  );
+  assert.equal(td05L?.op, "ARR");
+  assert.equal(td05L?.runway, "05L");
+
+  const dep05R = classifyRunwayTrafficAircraft(
+    { hex: "899003", flight: "EVA164 ", lat: 25.10376, lon: 121.278802, alt_baro: 1775, gs: 192.2, track: 49.43, baro_rate: 1024 },
+    now
+  );
+  assert.equal(dep05R?.op, "DEP");
+  assert.equal(dep05R?.runway, "05R");
+  assert.equal(dep05R?.side, "south");
+
+  // 西南風 23 跑道模擬：23R 北跑道降落、23L 南跑道起飛
+  const arr23R = classifyRunwayTrafficAircraft(
+    { hex: "899004", flight: "ANA851", lat: 25.134, lon: 121.294, alt_baro: 2000, gs: 155, track: 229.0, baro_rate: -800 },
+    now
+  );
+  assert.equal(arr23R?.op, "ARR");
+  assert.equal(arr23R?.runway, "23R");
+
+  const dep23L = classifyRunwayTrafficAircraft(
+    { hex: "899005", flight: "EVA008", lat: 25.025, lon: 121.178, alt_baro: 2100, gs: 195, track: 229.2, baro_rate: 1400 },
+    now
+  );
+  assert.equal(dep23L?.op, "DEP");
+  assert.equal(dep23L?.runway, "23L");
+
+  // 排除地面滑行、高空過境與非對齊跑道航機
+  assert.equal(
+    classifyRunwayTrafficAircraft({ hex: "899006", flight: "CAL178", lat: 25.0612, lon: 121.2233, alt_baro: "ground", gs: 6.8, track: 49 }, now),
+    null,
+    "地面滑行機不得計入跑道實測"
+  );
+  assert.equal(
+    classifyRunwayTrafficAircraft({ hex: "899007", flight: "CAL155", lat: 25.023, lon: 121.042, alt_baro: 2800, gs: 178, track: 167, baro_rate: -448 }, now),
+    null,
+    "尚未對準五邊之航機不得計入"
+  );
+  assert.equal(
+    classifyRunwayTrafficAircraft({ hex: "899008", flight: "ANA829", lat: 25.083, lon: 121.229, alt_baro: 34000, gs: 440, track: 49, baro_rate: 0 }, now),
+    null,
+    "高空過境不得計入"
+  );
+});
+
+// 24. 近 90 分鐘滾動跑道運作模式統計：南起北降、混合模式、單跑道、逾期淘汰與實測風向覆寫
+test("桃機跑道實測模式統計 (南起北降 / 混合 / 單跑道 / 滾動去重與逾期淘汰)", () => {
+  const now = Math.floor(Date.parse("2026-12-16T15:00:00+08:00") / 1000);
+  const metar05 = analyzeRctpMetar({ wdir: 50, wspd: 12, rawOb: "RCTP 160700Z 05012KT 9999 FEW025 22/16 Q1018" });
+  const prev = [
+    { ts: now - 1200, hex: "a1", callsign: "CAL157", op: "ARR", runway: "05L", side: "north", flow: "05" },
+    { ts: now - 6000, hex: "old1", callsign: "OLD999", op: "ARR", runway: "05R", side: "south", flow: "05" }, // >90m 應淘汰
+  ];
+  const cur = [
+    { ts: now, hex: "a2", callsign: "SJX1835", op: "ARR", runway: "05L", side: "north", flow: "05" },
+    { ts: now, hex: "d1", callsign: "EVA164", op: "DEP", runway: "05R", side: "south", flow: "05" },
+    { ts: now, hex: "a1", callsign: "CAL157", op: "ARR", runway: "05L", side: "north", flow: "05" }, // 30分內同機同向去重
+  ];
+  const seg = summarizeLiveRunwayOps(cur, prev, metar05, now);
+  assert.equal(seg.mode, "segregated_south_dep_north_arr");
+  assert.equal(seg.arr_runway, "05L");
+  assert.equal(seg.dep_runway, "05R");
+  assert.equal(seg.sample_count, 3, "應淘汰 90 分鐘前舊樣本並對 30 分內同機去重");
+  assert.equal(seg.display_runways, "05R 起飛 · 05L 降落");
+
+  // 混合模式
+  const mixed = summarizeLiveRunwayOps(
+    [
+      { ts: now, hex: "m1", callsign: "CI1", op: "ARR", runway: "05L", side: "north", flow: "05" },
+      { ts: now, hex: "m2", callsign: "CI2", op: "ARR", runway: "05R", side: "south", flow: "05" },
+      { ts: now, hex: "m3", callsign: "BR1", op: "DEP", runway: "05R", side: "south", flow: "05" },
+      { ts: now, hex: "m4", callsign: "BR2", op: "DEP", runway: "05L", side: "north", flow: "05" },
+    ],
+    [],
+    metar05,
+    now
+  );
+  assert.equal(mixed.mode, "mixed");
+  assert.equal(mixed.arr_runway, "both");
+
+  // 實測 23 跑道覆寫 METAR 弱風預設 05
+  const metarCalm = analyzeRctpMetar({ wdir: 200, wspd: 2, rawOb: "RCTP 160700Z 20002KT 9999 FEW025 22/16 Q1018" });
+  const flow23 = summarizeLiveRunwayOps(
+    [
+      { ts: now, hex: "s1", callsign: "NH1", op: "ARR", runway: "23R", side: "north", flow: "23" },
+      { ts: now, hex: "s2", callsign: "JL1", op: "DEP", runway: "23L", side: "south", flow: "23" },
+    ],
+    [],
+    metarCalm,
+    now
+  );
+  assert.equal(flow23.active_flow, "23");
+  assert.equal(flow23.flow_confirmed, true);
+  assert.equal(flow23.display_runways, "23L 起飛 · 23R 降落");
 });
 
 console.log(`\n🎉 全部 ${passed} 項單元測試通過！`);

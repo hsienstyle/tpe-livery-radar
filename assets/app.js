@@ -96,6 +96,8 @@ const el = {
   btnCatalogMore: document.getElementById("btn-catalog-more"),
   statLive: document.getElementById("stat-live"),
   spottingBrief: document.getElementById("spotting-brief"),
+  spotRunwayLabel: document.getElementById("spot-runway-label"),
+  spotRunwayMode: document.getElementById("spot-runway-mode"),
   spotRunway: document.getElementById("spot-runway"),
   spotWind: document.getElementById("spot-wind"),
   spotSun: document.getElementById("spot-sun"),
@@ -437,27 +439,94 @@ function evaluateSpottingLight(epochSec) {
   };
 }
 
-function evaluateGateRunwaySpot(gate, spotting) {
+function classifyGateSide(gate) {
   const g = String(gate || "").trim().toUpperCase();
+  if (!g) return null;
+  if (g.startsWith("A") || g.startsWith("D") || /^5\d{2}/.test(g)) return "north";
+  if (g.startsWith("B") || g.startsWith("C") || /^6\d{2}/.test(g)) return "south";
+  return null;
+}
+
+function formatGatePillText(terminal, gate) {
+  const t = terminal ? `T${String(terminal).replace(/^T/i, "")}` : "";
+  const g = String(gate || "").trim().toUpperCase();
+  const side = classifyGateSide(g);
+  const sideTag = side === "north" ? "（北側）" : side === "south" ? "（南側）" : "";
+  if (t && g) return `登機門 ${t} · ${g}${sideTag}`;
+  if (g) return `登機門 ${g}${sideTag}`;
+  if (t) return `${t} · 登機門待公告`;
+  return "登機門待公告";
+}
+
+function spotHintForSide(side, flow) {
+  if (side === "north") {
+    return flow === "05" ? "二航北觀景台／奇蹟咖啡" : "奇蹟咖啡 23R／二航北觀景台";
+  }
+  if (side === "south") {
+    return flow === "05" ? "二航南觀景台／戰備跑道" : "二航南觀景台／菓林進場";
+  }
+  return "二航南／北觀景台";
+}
+
+function evaluateGateRunwaySpot(gate, spotting, direction = "", targetEpoch = null, terminal = "") {
   const flow = spotting?.active_flow || "05";
   const northRwy = spotting?.north_runway || (flow === "05" ? "05L" : "23R");
   const southRwy = spotting?.south_runway || (flow === "05" ? "05R" : "23L");
+  const gateSide = classifyGateSide(gate);
+  const gateText = formatGatePillText(terminal, gate);
+  const isArr = direction === "ARR";
+  const isDep = direction === "DEP";
+  const nowSec = Math.floor(Date.now() / 1000);
+  const isNearTerm = !targetEpoch || (targetEpoch >= nowSec - 2 * 3600 && targetEpoch <= nowSec + 6 * 3600);
 
-  if (g.startsWith("A") || g.startsWith("D")) {
+  // 1. 優先採用近 90 分鐘 ADS-B 實測之當下桃機跑道分流（僅套用於近 6 小時內班次，避免拿現在實測硬套明日）
+  const liveOps = spotting?.live_runway_ops;
+  if (isNearTerm && liveOps && liveOps.mode && liveOps.mode !== "insufficient") {
+    const observedRwy = isArr ? liveOps.arr_runway : isDep ? liveOps.dep_runway : null;
+    if (observedRwy && observedRwy !== "both") {
+      const obsSide = observedRwy === northRwy ? "north" : "south";
+      const sideLabel = obsSide === "north" ? "北跑道" : "南跑道";
+      const opLabel = isArr ? "降落" : isDep ? "起飛" : "";
+      return {
+        runwayHint: `實測${sideLabel} ${observedRwy}${opLabel ? ` ${opLabel}` : ""}`,
+        gateText,
+        spotHint: spotHintForSide(obsSide, flow),
+        isLive: true,
+      };
+    }
+    if (observedRwy === "both" && gateSide) {
+      const rwy = gateSide === "north" ? northRwy : southRwy;
+      return {
+        runwayHint: `混合運作 · 靠${gateSide === "north" ? "北" : "南"} ${rwy}`,
+        gateText,
+        spotHint: spotHintForSide(gateSide, flow),
+        isLive: true,
+      };
+    }
+  }
+
+  // 2. 降級／遠期班次：依登機門南北位置推估
+  if (gateSide === "north") {
     return {
       runwayHint: `靠北跑道 ${northRwy}`,
-      spotHint: flow === "05" ? "二航北觀景台／奇蹟咖啡" : "奇蹟咖啡 23R／二航北觀景台",
+      gateText,
+      spotHint: spotHintForSide("north", flow),
+      isLive: false,
     };
   }
-  if (g.startsWith("B") || g.startsWith("C")) {
+  if (gateSide === "south") {
     return {
       runwayHint: `靠南跑道 ${southRwy}`,
-      spotHint: flow === "05" ? "二航南觀景台／戰備跑道" : "二航南觀景台／菓林進場",
+      gateText,
+      spotHint: spotHintForSide("south", flow),
+      isLive: false,
     };
   }
   return {
     runwayHint: `預估跑道 ${northRwy}/${southRwy}`,
+    gateText,
     spotHint: "二航南／北觀景台",
+    isLive: false,
   };
 }
 
@@ -485,7 +554,7 @@ function downloadEventIcs(ev) {
   const termGate = [ev.terminal ? `T${String(ev.terminal).replace(/^T/i, "")}` : "", ev.gate ? `Gate ${ev.gate}` : ""]
     .filter(Boolean)
     .join(" ");
-  const rwySpot = evaluateGateRunwaySpot(ev.gate, state.liveData?.spotting);
+  const rwySpot = evaluateGateRunwaySpot(ev.gate, state.liveData?.spotting, ev.direction, targetEpoch, ev.terminal);
   const lightInfo = evaluateSpottingLight(targetEpoch);
 
   const summary = `${isArr ? "🛬 抵達" : "🛫 出發"} ${flightNo} ${airline} ${liveryName} (${reg})`;
@@ -597,14 +666,20 @@ function renderEventCard(ev, opts = {}) {
   const regKey = (ev.reg || "").toUpperCase();
   const isStarred = regKey && state.stars.has(regKey);
 
-  // Plane Spotting 拍機光線與跑道卡位建議
+  // Plane Spotting 拍機光線、跑道實測與登機門卡位建議
   const lightInfo = evaluateSpottingLight(targetEpoch);
-  const rwySpot = evaluateGateRunwaySpot(ev.gate, state.liveData?.spotting);
+  const rwySpot = evaluateGateRunwaySpot(ev.gate, state.liveData?.spotting, ev.direction, targetEpoch, ev.terminal);
+  const headerGateChip = ev.gate
+    ? `${ev.terminal ? `T${String(ev.terminal).replace(/^T/i, "")} · ` : ""}Gate ${ev.gate}`
+    : ev.terminal
+      ? `T${String(ev.terminal).replace(/^T/i, "")}`
+      : "";
   const spotAdvisorHtml =
     !completed && lightInfo
       ? `<div class="spot-advisor ${lightInfo.cls}">
           <span class="spot-pill-light">${escapeHtml(lightInfo.label)}</span>
-          <span class="mono">${escapeHtml(rwySpot.runwayHint)}</span>
+          <span class="spot-pill-rwy mono ${rwySpot.isLive ? "is-live" : ""}">${escapeHtml(rwySpot.runwayHint)}</span>
+          <span class="spot-pill-gate mono">${escapeHtml(rwySpot.gateText)}</span>
           <span>${escapeHtml(rwySpot.spotHint)}</span>
         </div>`
       : "";
@@ -617,6 +692,7 @@ function renderEventCard(ev, opts = {}) {
             <span class="fr-callsign mono">${escapeHtml(headerCallsign)}</span>
             <span class="fr-chip-flight mono">${escapeHtml(ev.flight_no || "--")}</span>
             <span class="fr-chip-type mono">${escapeHtml(livery.aircraft || ev.aircraft_code || "")}</span>
+            ${headerGateChip ? `<span class="fr-chip-gate mono" title="桃園機場官方航廈與登機門">${escapeHtml(headerGateChip)}</span>` : ""}
           </div>
           <div class="fr-right-tools">
             <span class="fr-reg-pill mono">${escapeHtml(ev.reg || "TBD")}</span>
@@ -1041,11 +1117,39 @@ function renderSpottingBrief() {
   }
 
   el.spottingBrief.classList.remove("hidden");
-  el.spotRunway.textContent = `${sp.north_runway} / ${sp.south_runway}`;
-  el.spotWind.textContent =
+  const liveOps = sp.live_runway_ops;
+  const hasLiveOps = Boolean(liveOps && liveOps.mode && liveOps.mode !== "insufficient" && liveOps.sample_count > 0);
+  if (el.spotRunwayLabel) {
+    el.spotRunwayLabel.textContent = hasLiveOps ? "實測使用跑道" : "預估使用跑道";
+  }
+  if (el.spotRunwayMode) {
+    el.spotRunwayMode.classList.remove("hidden", "mode-est");
+    if (hasLiveOps) {
+      el.spotRunwayMode.textContent = liveOps.mode_label;
+    } else {
+      el.spotRunwayMode.textContent = "METAR 風向預估";
+      el.spotRunwayMode.classList.add("mode-est");
+    }
+  }
+  el.spotRunway.textContent = hasLiveOps && liveOps.display_runways
+    ? liveOps.display_runways
+    : `${sp.north_runway} / ${sp.south_runway}`;
+
+  const windText =
     sp.wind_dir !== null
       ? `風向 ${String(sp.wind_dir).padStart(3, "0")}° · ${sp.wind_spd_kt} kt（${sp.active_flow === "05" ? "東北風" : "西南風"}）`
       : `風速 ${sp.wind_spd_kt} kt`;
+  if (hasLiveOps && liveOps.counts) {
+    const c = liveOps.counts;
+    const obsParts = [];
+    if (c.north_arr) obsParts.push(`${sp.north_runway} 降 ${c.north_arr}`);
+    if (c.south_arr) obsParts.push(`${sp.south_runway} 降 ${c.south_arr}`);
+    if (c.south_dep) obsParts.push(`${sp.south_runway} 起 ${c.south_dep}`);
+    if (c.north_dep) obsParts.push(`${sp.north_runway} 起 ${c.north_dep}`);
+    el.spotWind.textContent = `${windText}｜近${liveOps.window_minutes || 90}分實測：${obsParts.join(" · ")}`;
+  } else {
+    el.spotWind.textContent = windText;
+  }
 
   el.spotSun.textContent = `日出 ${minToHHMM(sunriseMin)} · 日落 ${minToHHMM(sunsetMin)}`;
   el.spotLightTip.textContent = `黃金光 ${minToHHMM(sunsetMin - 85)}–${minToHHMM(sunsetMin + 10)}｜${
@@ -1084,11 +1188,12 @@ function renderHero() {
     ? `${ev.remote_iata || "---"} ${ev.remote_city || ""} → TPE 桃園`
     : `TPE 桃園 → ${ev.remote_iata || "---"} ${ev.remote_city || ""}`;
   const gate = [ev.terminal ? `T${String(ev.terminal).replace(/^T/i, "")}` : "", ev.gate ? `Gate ${ev.gate}` : ""].filter(Boolean).join(" · ");
+  const heroRwy = evaluateGateRunwaySpot(ev.gate, state.liveData?.spotting, ev.direction, target, ev.terminal);
   el.heroNext.innerHTML = `
     <p class="hero-next-label">下一班彩繪機 · ${isArr ? "即將抵達" : "即將出發"} ${escapeHtml(ev.flight_no || "")}</p>
     <p class="hero-next-main">${escapeHtml(ev.livery?.airline_name || ev.airline_name || "")} ${escapeHtml(ev.livery?.livery_name || "特別彩繪機")}
       <span class="hero-count mono" data-hero-epoch="${target || ""}" data-hero-dir="${ev.direction}">${escapeHtml(cd.text)}</span></p>
-    <p class="hero-next-sub mono">${escapeHtml(ev.reg || "TBD")} · ${escapeHtml(route)} · ${formatTpeDateShort(target)} ${formatTpeTime(target)}${gate ? ` · ${escapeHtml(gate)}` : ""}</p>`;
+    <p class="hero-next-sub mono">${escapeHtml(ev.reg || "TBD")} · ${escapeHtml(route)} · ${formatTpeDateShort(target)} ${formatTpeTime(target)} · ${escapeHtml(heroRwy.runwayHint)} · ${escapeHtml(gate || "登機門待公告")}</p>`;
 }
 
 function renderStatsAndHealth() {

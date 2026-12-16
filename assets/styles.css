@@ -124,7 +124,13 @@ button { font-family: inherit; cursor: pointer; }
 .spotting-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .spot-item { padding: 14px 18px; min-width: 0; }
 .spot-item + .spot-item { border-left: 1px solid var(--line); }
+.spot-k-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .spot-k { font-size: 12px; font-weight: 900; color: var(--muted); letter-spacing: .04em; }
+.spot-mode-badge {
+  font-size: 11px; font-weight: 900; border-radius: 999px; padding: 2px 8px;
+  background: #e6f6ec; color: var(--green); border: 1px solid #bfe6ce;
+}
+.spot-mode-badge.mode-est { background: #eef2f7; color: var(--muted); border-color: var(--line); }
 .spot-v { font-size: 19px; font-weight: 900; color: var(--navy); margin-top: 3px; overflow-wrap: anywhere; }
 .spot-places-text { font-size: 15px; line-height: 1.45; }
 .spot-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
@@ -194,6 +200,10 @@ button { font-family: inherit; cursor: pointer; }
   font-size: 12px; font-weight: 700; color: var(--muted);
   background: #eef2f7; border-radius: 999px; padding: 2px 9px;
 }
+.fr-chip-gate {
+  font-size: 12px; font-weight: 900; color: var(--navy);
+  background: #e6edf6; border: 1px solid #cbd8ea; border-radius: 999px; padding: 2px 9px;
+}
 .fr-right-tools { display: flex; gap: 6px; align-items: center; flex: 0 0 auto; }
 .fr-reg-pill { font-size: 12.5px; font-weight: 900; color: #fff; background: var(--navy); border-radius: 999px; padding: 3px 10px; }
 .btn-star {
@@ -239,13 +249,19 @@ button { font-family: inherit; cursor: pointer; }
   max-width: 75%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .spot-advisor {
-  display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center;
+  display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center;
   padding: 9px 16px; font-size: 13px; color: var(--muted);
   background: #fdf8ec; border-bottom: 1px solid #f3e5c3;
 }
 .spot-advisor.night-mode { background: #eef2f7; border-bottom-color: var(--line); }
 .spot-pill-light { font-weight: 900; color: var(--amber); }
 .spot-advisor.night-mode .spot-pill-light { color: var(--navy); }
+.spot-pill-rwy { font-weight: 800; color: var(--navy); }
+.spot-pill-rwy.is-live { color: var(--green); }
+.spot-pill-gate {
+  font-weight: 800; color: var(--navy);
+  background: rgba(22, 42, 68, .08); border-radius: 999px; padding: 1px 8px;
+}
 .fr-route-sheet {
   background: var(--navy); color: #fff;
   display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);

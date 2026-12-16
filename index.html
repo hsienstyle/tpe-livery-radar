@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=12" />
+  <link rel="stylesheet" href="assets/styles.css?v=13" />
 </head>
 <body>
   <main class="container main-content">
@@ -87,10 +87,13 @@
 
     <!-- 桃機拍機戰情條 (METAR 跑道風向 ＋ 光線 ＋ 順光卡位建議) -->
     <section id="spotting-brief" class="spotting-brief hidden" aria-label="桃園機場即時拍機情報">
-      <div class="route-bar"><span>拍機戰情</span><span class="route-bar-sub">RCTP METAR · 跑道 · 光線 · 卡位</span></div>
+      <div class="route-bar"><span>拍機戰情</span><span class="route-bar-sub">ADS-B 實測跑道 · RCTP METAR · 光線 · 卡位</span></div>
       <div class="spotting-grid">
         <div class="spot-item">
-          <div class="spot-k">預估使用跑道</div>
+          <div class="spot-k-row">
+            <span id="spot-runway-label" class="spot-k">預估使用跑道</span>
+            <span id="spot-runway-mode" class="spot-mode-badge hidden">--</span>
+          </div>
           <div id="spot-runway" class="spot-v mono">--</div>
           <div id="spot-wind" class="spot-sub mono">--</div>
         </div>
@@ -246,6 +249,6 @@
     </div>
   </footer>
 
-  <script src="assets/app.js?v=13" type="module"></script>
+  <script src="assets/app.js?v=14" type="module"></script>
 </body>
 </html>

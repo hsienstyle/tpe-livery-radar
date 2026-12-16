@@ -1025,6 +1025,279 @@ async function fetchRctpMetar() {
   }
 }
 
+// 桃園機場平行跑道精確幾何座標（北跑道 05L/23R 與南跑道 05R/23L 中心線間距 1,512 m，真方位 048.95° / 228.95°）
+const TPE_RUNWAY_GEOM = {
+  originLat: 25.07788,
+  originLon: 121.23373,
+  bearingDeg: 48.95,
+  northCrossKm: -0.756,
+  southCrossKm: 0.756,
+  crossToleranceKm: 0.42,
+};
+
+function angularDiffDeg(a, b) {
+  const d = Math.abs((((a - b) % 360) + 540) % 360 - 180);
+  return d;
+}
+
+export function projectToTpeRunwayFrame(lat, lon) {
+  const cosLat = Math.cos((TPE_RUNWAY_GEOM.originLat * Math.PI) / 180);
+  const eastKm = (lon - TPE_RUNWAY_GEOM.originLon) * 111.32 * cosLat;
+  const northKm = (lat - TPE_RUNWAY_GEOM.originLat) * 111.32;
+  const rad = (TPE_RUNWAY_GEOM.bearingDeg * Math.PI) / 180;
+  return {
+    along_km: eastKm * Math.sin(rad) + northKm * Math.cos(rad),
+    cross_km: eastKm * Math.cos(rad) - northKm * Math.sin(rad),
+  };
+}
+
+/**
+ * 依 ADS-B 低空五邊進場／初始爬升位置、航向與垂直速率，判定該航機正使用桃園北跑道 (05L/23R) 或南跑道 (05R/23L) 起飛或降落。
+ */
+export function classifyRunwayTrafficAircraft(ac, nowEpoch = Math.floor(Date.now() / 1000)) {
+  if (!ac || typeof ac.lat !== "number" || typeof ac.lon !== "number") return null;
+  if (ac.alt_baro === "ground") return null;
+
+  const altFt =
+    typeof ac.alt_baro === "number"
+      ? ac.alt_baro
+      : typeof ac.alt_geom === "number"
+        ? ac.alt_geom
+        : null;
+  if (altFt === null || altFt < -500 || altFt > 6000) return null;
+
+  const gs = typeof ac.gs === "number" ? ac.gs : null;
+  if (gs === null || gs < 85 || gs > 310) return null;
+
+  const trk = typeof ac.track === "number" ? ac.track : null;
+  if (trk === null) return null;
+
+  let flow = null;
+  if (angularDiffDeg(trk, TPE_RUNWAY_GEOM.bearingDeg) <= 24) flow = "05";
+  else if (angularDiffDeg(trk, TPE_RUNWAY_GEOM.bearingDeg + 180) <= 24) flow = "23";
+  else return null;
+
+  const { along_km, cross_km } = projectToTpeRunwayFrame(ac.lat, ac.lon);
+  const distNorth = Math.abs(cross_km - TPE_RUNWAY_GEOM.northCrossKm);
+  const distSouth = Math.abs(cross_km - TPE_RUNWAY_GEOM.southCrossKm);
+  let side = null;
+  if (distNorth <= TPE_RUNWAY_GEOM.crossToleranceKm && distNorth <= distSouth) side = "north";
+  else if (distSouth <= TPE_RUNWAY_GEOM.crossToleranceKm && distSouth < distNorth) side = "south";
+  else return null;
+
+  // 統一座標：signedAlong < 0 為進場端，> 0 為離場爬升端
+  const signedAlong = flow === "05" ? along_km : -along_km;
+  if (signedAlong < -22 || signedAlong > 18) return null;
+
+  const vr =
+    typeof ac.baro_rate === "number"
+      ? ac.baro_rate
+      : typeof ac.geom_rate === "number"
+        ? ac.geom_rate
+        : null;
+
+  let op = null;
+  const isArr =
+    signedAlong <= 1.2 &&
+    signedAlong >= -22 &&
+    altFt <= 4500 &&
+    (vr !== null ? vr <= -150 : signedAlong <= 0.6);
+  const isDep =
+    signedAlong >= -1.2 &&
+    signedAlong <= 18 &&
+    (vr !== null ? vr >= 200 : signedAlong >= 1.8 && altFt >= 400);
+
+  if (isArr && !isDep) op = "ARR";
+  else if (isDep && !isArr) op = "DEP";
+  else return null;
+
+  const runway = flow === "05" ? (side === "north" ? "05L" : "05R") : side === "north" ? "23R" : "23L";
+  return {
+    ts: nowEpoch,
+    hex: String(ac.hex || "").trim().toLowerCase(),
+    callsign: String(ac.flight || "").trim().toUpperCase(),
+    op,
+    runway,
+    side,
+    flow,
+  };
+}
+
+/**
+ * 掃描桃園機場半徑 15 NM 內所有低空起降航機（不限彩繪機），作為即時跑道運作模式實測樣本。
+ */
+async function fetchTpeRunwayTraffic(nowEpoch) {
+  const endpoints = [
+    { name: "adsb.lol", url: `https://api.adsb.lol/v2/lat/${TPE.lat}/lon/${TPE.lon}/dist/15` },
+    { name: "adsb.fi", url: `https://opendata.adsb.fi/api/v2/lat/${TPE.lat}/lon/${TPE.lon}/dist/15` },
+  ];
+  for (const ep of endpoints) {
+    try {
+      const json = await fetchJsonWithTimeout(ep.url, { "User-Agent": UA_BOT, Accept: "application/json" }, 10000);
+      const list = Array.isArray(json?.ac) ? json.ac : Array.isArray(json?.aircraft) ? json.aircraft : [];
+      const samples = list.map((ac) => classifyRunwayTrafficAircraft(ac, nowEpoch)).filter(Boolean);
+      return { ok: true, source: ep.name, scanned: list.length, samples };
+    } catch (err) {
+      console.warn(`[runway-adsb] ${ep.name} failed: ${err.message}`);
+    }
+  }
+  return { ok: false, source: "none", scanned: 0, samples: [] };
+}
+
+/**
+ * 結合近 90 分鐘滾動 ADS-B 實測樣本與 METAR 風向，統計桃機當下實際跑道運作模式（南起北降／北起南降／混合／單跑道）。
+ */
+export function summarizeLiveRunwayOps(newSamples = [], prevSamples = [], metarInfo = null, nowEpoch = Math.floor(Date.now() / 1000)) {
+  const WINDOW_SEC = 90 * 60;
+  const DEDUP_SEC = 30 * 60;
+
+  const validPrev = (Array.isArray(prevSamples) ? prevSamples : []).filter(
+    (s) => s && typeof s.ts === "number" && nowEpoch - s.ts <= WINDOW_SEC && s.ts <= nowEpoch + 60 && s.op && s.side && s.flow
+  );
+  const combined = [...(Array.isArray(newSamples) ? newSamples : []), ...validPrev].sort((a, b) => b.ts - a.ts);
+
+  // 30 分鐘內同機同方向去重，避免緩慢進場重複計票
+  const deduped = [];
+  for (const s of combined) {
+    const key = `${s.hex || s.callsign || ""}_${s.op}`;
+    if (key !== `_${s.op}` && deduped.some((x) => `${x.hex || x.callsign || ""}_${x.op}` === key && Math.abs(x.ts - s.ts) < DEDUP_SEC)) {
+      continue;
+    }
+    deduped.push({
+      ts: s.ts,
+      hex: s.hex || "",
+      callsign: s.callsign || "",
+      op: s.op,
+      runway: s.runway,
+      side: s.side,
+      flow: s.flow,
+    });
+    if (deduped.length >= 80) break;
+  }
+
+  // 判斷實測主風向／跑道方向（近 60 分鐘優先，至少 2 筆且多數 >= 75% 即覆寫 METAR 預估）
+  const recent60 = deduped.filter((s) => nowEpoch - s.ts <= 60 * 60);
+  const flowPool = recent60.length >= 2 ? recent60 : deduped;
+  const flow05Count = flowPool.filter((s) => s.flow === "05").length;
+  const flow23Count = flowPool.filter((s) => s.flow === "23").length;
+  const flowTotal = flow05Count + flow23Count;
+
+  let activeFlow = metarInfo?.active_flow || "05";
+  let flowConfirmed = false;
+  if (flowTotal >= 2) {
+    if (flow05Count / flowTotal >= 0.75) {
+      activeFlow = "05";
+      flowConfirmed = true;
+    } else if (flow23Count / flowTotal >= 0.75) {
+      activeFlow = "23";
+      flowConfirmed = true;
+    }
+  }
+
+  const northRwy = activeFlow === "05" ? "05L" : "23R";
+  const southRwy = activeFlow === "05" ? "05R" : "23L";
+  const activeSamples = deduped.filter((s) => s.flow === activeFlow);
+
+  const counts = {
+    north_arr: activeSamples.filter((s) => s.side === "north" && s.op === "ARR").length,
+    north_dep: activeSamples.filter((s) => s.side === "north" && s.op === "DEP").length,
+    south_arr: activeSamples.filter((s) => s.side === "south" && s.op === "ARR").length,
+    south_dep: activeSamples.filter((s) => s.side === "south" && s.op === "DEP").length,
+  };
+  const arrTotal = counts.north_arr + counts.south_arr;
+  const depTotal = counts.north_dep + counts.south_dep;
+  const sampleCount = arrTotal + depTotal;
+
+  let mode = "insufficient";
+  let modeLabel = "METAR 風向預估";
+  let arrRunway = null;
+  let depRunway = null;
+  let displayRunways = `${northRwy} / ${southRwy}`;
+
+  if (arrTotal >= 1 && depTotal >= 1) {
+    if (counts.north_arr / arrTotal >= 0.75 && counts.south_dep / depTotal >= 0.75) {
+      mode = "segregated_south_dep_north_arr";
+      modeLabel = "ADS-B 實測：南起北降";
+      arrRunway = northRwy;
+      depRunway = southRwy;
+      displayRunways = `${southRwy} 起飛 · ${northRwy} 降落`;
+    } else if (counts.south_arr / arrTotal >= 0.75 && counts.north_dep / depTotal >= 0.75) {
+      mode = "segregated_north_dep_south_arr";
+      modeLabel = "ADS-B 實測：北起南降";
+      arrRunway = southRwy;
+      depRunway = northRwy;
+      displayRunways = `${northRwy} 起飛 · ${southRwy} 降落`;
+    } else if (counts.south_arr === 0 && counts.south_dep === 0 && sampleCount >= 3) {
+      mode = "single_north";
+      modeLabel = `ADS-B 實測：${northRwy} 單跑道`;
+      arrRunway = northRwy;
+      depRunway = northRwy;
+      displayRunways = `${northRwy} 單跑道起降`;
+    } else if (counts.north_arr === 0 && counts.north_dep === 0 && sampleCount >= 3) {
+      mode = "single_south";
+      modeLabel = `ADS-B 實測：${southRwy} 單跑道`;
+      arrRunway = southRwy;
+      depRunway = southRwy;
+      displayRunways = `${southRwy} 單跑道起降`;
+    } else {
+      mode = "mixed";
+      modeLabel = "ADS-B 實測：雙跑道混合";
+      arrRunway = "both";
+      depRunway = "both";
+      displayRunways = `${northRwy} / ${southRwy} 混合`;
+    }
+  } else if (arrTotal >= 2 && depTotal === 0) {
+    if (counts.north_arr / arrTotal >= 0.75) {
+      mode = "partial";
+      modeLabel = `ADS-B 實測：${northRwy} 降落為主`;
+      arrRunway = northRwy;
+      displayRunways = `${northRwy} 降落 · ${southRwy} 備用`;
+    } else if (counts.south_arr / arrTotal >= 0.75) {
+      mode = "partial";
+      modeLabel = `ADS-B 實測：${southRwy} 降落為主`;
+      arrRunway = southRwy;
+      displayRunways = `${southRwy} 降落 · ${northRwy} 備用`;
+    } else {
+      mode = "mixed";
+      modeLabel = "ADS-B 實測：雙跑道混合降落";
+      arrRunway = "both";
+      displayRunways = `${northRwy} / ${southRwy} 混合`;
+    }
+  } else if (depTotal >= 2 && arrTotal === 0) {
+    if (counts.south_dep / depTotal >= 0.75) {
+      mode = "partial";
+      modeLabel = `ADS-B 實測：${southRwy} 起飛為主`;
+      depRunway = southRwy;
+      displayRunways = `${southRwy} 起飛 · ${northRwy} 備用`;
+    } else if (counts.north_dep / depTotal >= 0.75) {
+      mode = "partial";
+      modeLabel = `ADS-B 實測：${northRwy} 起飛為主`;
+      depRunway = northRwy;
+      displayRunways = `${northRwy} 起飛 · ${southRwy} 備用`;
+    } else {
+      mode = "mixed";
+      modeLabel = "ADS-B 實測：雙跑道混合起飛";
+      depRunway = "both";
+      displayRunways = `${northRwy} / ${southRwy} 混合`;
+    }
+  }
+
+  return {
+    active_flow: activeFlow,
+    flow_confirmed: flowConfirmed,
+    mode,
+    mode_label: modeLabel,
+    display_runways: displayRunways,
+    arr_runway: arrRunway,
+    dep_runway: depRunway,
+    counts,
+    sample_count: sampleCount,
+    window_minutes: 90,
+    observed_at_tpe: formatTaipeiISO(nowEpoch),
+    samples: deduped,
+  };
+}
+
 /**
  * 免 Key Planespotters.net 真實機照增量快取
  */
@@ -1337,16 +1610,17 @@ async function main() {
   let scheduleError = null;
   let totalScanned = 0;
 
-  // 1. 永遠並行抓取：桃園機場官方客貨運即時排班 (4,100+ 班) ＋ 雙網免費 ADS-B 雷達 ＋ RCTP 即時 METAR 天氣風向
-  const [fidsResult, adsbResult, metarInfo] = await Promise.all([
+  // 1. 永遠並行抓取：桃園機場官方客貨運即時排班 (4,100+ 班) ＋ 雙網免費 ADS-B 雷達 ＋ RCTP 即時 METAR ＋ 桃機 15NM 起降跑道實測
+  const [fidsResult, adsbResult, metarInfo, runwayTraffic] = await Promise.all([
     fetchTaoyuanOfficialFids(),
     // ADS-B 即時查詢僅限 Tier 1 精選核實，避免對 466 架擴充名單大量查詢；Tier 2 靠 FIDS／FlightAware 預派機號命中。
     fetchAdsbLive(tier1List.map((a) => a.reg)),
     fetchRctpMetar(),
+    fetchTpeRunwayTraffic(nowEpoch),
   ]);
   totalScanned = fidsResult.totalFlights;
 
-  // 先讀取既有快照以取得節流時間戳與前次未過期紀錄
+  // 先讀取既有快照以取得節流時間戳、近 90 分鐘跑道實測樣本與前次未過期紀錄
   let prevSnapshot = null;
   if (fs.existsSync(LIVE_OUT_PATH)) {
     try {
@@ -1355,6 +1629,58 @@ async function main() {
       prevSnapshot = null;
     }
   }
+
+  const liveRunwayOps = summarizeLiveRunwayOps(
+    runwayTraffic.samples,
+    prevSnapshot?.spotting?.live_runway_ops?.samples || [],
+    metarInfo,
+    nowEpoch
+  );
+  const spottingInfo = metarInfo
+    ? {
+        ...metarInfo,
+        active_flow: liveRunwayOps.flow_confirmed ? liveRunwayOps.active_flow : metarInfo.active_flow,
+        north_runway: (liveRunwayOps.flow_confirmed ? liveRunwayOps.active_flow : metarInfo.active_flow) === "05" ? "05L" : "23R",
+        south_runway: (liveRunwayOps.flow_confirmed ? liveRunwayOps.active_flow : metarInfo.active_flow) === "05" ? "05R" : "23L",
+        live_runway_ops: {
+          ...liveRunwayOps,
+          source: runwayTraffic.source,
+        },
+      }
+    : {
+        icao: "RCTP",
+        raw_metar: "",
+        obs_time_tpe: formatTaipeiISO(nowEpoch),
+        wind_dir: null,
+        wind_spd_kt: 0,
+        temp_c: null,
+        dewp_c: null,
+        visibility: "--",
+        flt_cat: "VFR",
+        clouds: "",
+        active_flow: liveRunwayOps.active_flow,
+        north_runway: liveRunwayOps.active_flow === "05" ? "05L" : "23R",
+        south_runway: liveRunwayOps.active_flow === "05" ? "05R" : "23L",
+        runway_summary:
+          liveRunwayOps.active_flow === "05"
+            ? "05L / 05R（東北風・西南端進場落地、東北端拉頭起飛）"
+            : "23R / 23L（西南風・東北端進場落地、西南端起飛）",
+        north_spots:
+          liveRunwayOps.active_flow === "05"
+            ? "二航廈北側觀景台 · 奇蹟咖啡 · 埔心進場端"
+            : "奇蹟咖啡（23R 低空衝場）· 二航廈北側觀景台 · 沙崙",
+        south_spots:
+          liveRunwayOps.active_flow === "05"
+            ? "二航廈南側觀景台 · 戰備跑道（華航園區側）"
+            : "二航廈南側觀景台 · 菓林／坑口 23L 進場端",
+        live_runway_ops: {
+          ...liveRunwayOps,
+          source: runwayTraffic.source,
+        },
+      };
+  console.log(
+    `[runway-ops] ${liveRunwayOps.mode_label} (${liveRunwayOps.display_runways}) | new=${runwayTraffic.samples.length} rolling=${liveRunwayOps.sample_count} (N_ARR=${liveRunwayOps.counts.north_arr} N_DEP=${liveRunwayOps.counts.north_dep} S_ARR=${liveRunwayOps.counts.south_arr} S_DEP=${liveRunwayOps.counts.south_dep})`
+  );
 
   // 2. 若有設定選配官方 API Key（AeroDataBox / AirLabs），自動疊加 24 小時預派機號與全球 Livery 自動發現！
   // AeroDataBox 啟用智慧節流（預設每 4 小時呼叫一次，其餘巡檢沿用快取並同步桃機 FIDS，確保免費額度可跑整月）
@@ -1528,7 +1854,7 @@ async function main() {
     updated_at_utc: new Date(nowEpoch * 1000).toISOString(),
     updated_at_tpe: formatTaipeiISO(nowEpoch),
     airport: db.airport,
-    spotting: metarInfo,
+    spotting: spottingInfo,
     summary: {
       total_events: events.length,
       arrivals: arrCount,
