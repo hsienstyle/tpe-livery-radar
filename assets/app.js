@@ -165,12 +165,39 @@ function renderPhotoBlock(reg, liveryName, accent, photo, badgesHtml) {
   `;
 }
 
+function buildLiveMapUrls(reg, callsign, liveAdsb) {
+  const cleanCallsign = String(callsign || liveAdsb?.callsign || "").trim().toUpperCase();
+  const cleanReg = String(reg || "").trim().toLowerCase();
+  const hex = String(liveAdsb?.hex || "").trim().toLowerCase();
+  const hasCoords = typeof liveAdsb?.lat === "number" && typeof liveAdsb?.lon === "number";
+
+  // 飛行中直接開 FR24 Live Map（帶入呼號自動鎖定該班機；否則帶座標定位；未飛則開機身排班頁）
+  const fr24LiveUrl = cleanCallsign
+    ? `https://www.flightradar24.com/${encodeURIComponent(cleanCallsign)}`
+    : hasCoords
+      ? `https://www.flightradar24.com/${liveAdsb.lat.toFixed(2)},${liveAdsb.lon.toFixed(2)}/9`
+      : `https://www.flightradar24.com/data/aircraft/${encodeURIComponent(cleanReg)}`;
+
+  const fr24HistoryUrl = cleanReg
+    ? `https://www.flightradar24.com/data/aircraft/${encodeURIComponent(cleanReg)}`
+    : fr24LiveUrl;
+
+  const adsbGlobeUrl = hex
+    ? `https://globe.adsb.lol/?icao=${encodeURIComponent(hex)}`
+    : hasCoords
+      ? `https://globe.adsb.lol/?lat=${liveAdsb.lat.toFixed(3)}&lon=${liveAdsb.lon.toFixed(3)}&zoom=9`
+      : null;
+
+  return { fr24LiveUrl, fr24HistoryUrl, adsbGlobeUrl, isLive: Boolean(cleanCallsign || hex || hasCoords) };
+}
+
 function renderEventCard(ev) {
   const livery = ev.livery || {};
   const isArr = ev.direction === "ARR";
   const targetEpoch = ev.actual_epoch || ev.estimated_epoch || ev.scheduled_epoch;
   const cd = formatCountdown(targetEpoch, ev.direction, ev.actual_epoch);
   const photo = ev.photo || (ev.reg ? state.photosCache[ev.reg] : null);
+  const maps = buildLiveMapUrls(ev.reg, ev.callsign, ev.live_adsb);
 
   const leftBadges = [
     `<span class="badge ${isArr ? "badge-arr" : "badge-dep"}">${isArr ? "🛬 抵達 ARR" : "🛫 出發 DEP"}</span>`,
@@ -269,8 +296,13 @@ function renderEventCard(ev) {
         ${tagsHtml ? `<div class="tags-row">${tagsHtml}</div>` : ""}
 
         <div class="card-actions">
-          <a class="action-link primary" href="${escapeHtml(ev.fr24_url)}" target="_blank" rel="noopener noreferrer">📡 FR24 即時位置</a>
-          <a class="action-link" href="${escapeHtml(ev.planespotters_url)}" target="_blank" rel="noopener noreferrer">📸 機身照片檔案</a>
+          <a class="action-link primary" href="${escapeHtml(maps.fr24LiveUrl)}" target="_blank" rel="noopener noreferrer">${maps.isLive ? "🗺️ FR24 Live Map" : "📡 FR24 排班"}</a>
+          ${
+            maps.adsbGlobeUrl
+              ? `<a class="action-link" href="${escapeHtml(maps.adsbGlobeUrl)}" target="_blank" rel="noopener noreferrer">📡 ADS-B 地圖</a>`
+              : ""
+          }
+          <a class="action-link" href="${escapeHtml(maps.fr24HistoryUrl)}" target="_blank" rel="noopener noreferrer">📋 歷史排班</a>
         </div>
       </div>
     </article>
@@ -281,6 +313,7 @@ function renderCatalogCard(ac, liveMap) {
   const reg = ac.reg.toUpperCase();
   const live = liveMap.get(reg) || null;
   const photo = state.photosCache[reg] || null;
+  const maps = buildLiveMapUrls(reg, live?.callsign, live);
 
   const badgesHtml = `
     <div class="badge-row">
@@ -320,8 +353,12 @@ function renderCatalogCard(ac, liveMap) {
         ${tagsHtml ? `<div class="tags-row">${tagsHtml}</div>` : ""}
 
         <div class="card-actions">
-          <a class="action-link primary" href="https://www.flightradar24.com/data/aircraft/${encodeURIComponent(reg.toLowerCase())}" target="_blank" rel="noopener noreferrer">📡 查 FR24 排班與位置</a>
-          <a class="action-link" href="https://www.planespotters.net/search?q=${encodeURIComponent(reg)}" target="_blank" rel="noopener noreferrer">📸 機身照片檔案</a>
+          <a class="action-link primary" href="${escapeHtml(maps.isLive ? maps.fr24LiveUrl : maps.fr24HistoryUrl)}" target="_blank" rel="noopener noreferrer">${maps.isLive ? "🗺️ FR24 Live Map" : "📡 查 FR24 排班"}</a>
+          ${
+            maps.adsbGlobeUrl
+              ? `<a class="action-link" href="${escapeHtml(maps.adsbGlobeUrl)}" target="_blank" rel="noopener noreferrer">📡 ADS-B 地圖</a>`
+              : `<a class="action-link" href="https://www.planespotters.net/search?q=${encodeURIComponent(reg)}" target="_blank" rel="noopener noreferrer">📸 機身照片檔案</a>`
+          }
         </div>
       </div>
     </article>
@@ -389,21 +426,22 @@ function renderTimeline() {
     el.worldwideSection.classList.remove("hidden");
     el.worldwideList.innerHTML = liveWorldwide
       .slice(0, 9)
-      .map(
-        (ac) => `
-        <a class="mini-card" href="${escapeHtml(ac.fr24_url)}" target="_blank" rel="noopener noreferrer">
+      .map((ac) => {
+        const maps = buildLiveMapUrls(ac.reg, ac.callsign, ac);
+        return `
+        <a class="mini-card" href="${escapeHtml(maps.fr24LiveUrl)}" target="_blank" rel="noopener noreferrer">
           <div class="mini-top">
             <span class="badge badge-live mono">${escapeHtml(ac.reg)}</span>
             <span class="mini-meta mono">${ac.distance_km !== null ? `距桃機 ${ac.distance_km.toLocaleString()} km` : "偵測中"}</span>
           </div>
           <div class="mini-name">${escapeHtml(ac.livery_name)}</div>
           <div class="mini-meta mono">
-            ${escapeHtml(ac.callsign || ac.airline_name || "--")} ·
+            🗺️ ${escapeHtml(ac.callsign || ac.airline_name || "--")} ·
             ${ac.on_ground ? "地面開機" : `${(ac.alt_ft ?? 0).toLocaleString()} ft · ${ac.gs_kt ?? 0} kt`}
           </div>
         </a>
-      `
-      )
+      `;
+      })
       .join("");
   } else {
     el.worldwideSection.classList.add("hidden");

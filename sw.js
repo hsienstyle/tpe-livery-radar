@@ -1,4 +1,4 @@
-const CACHE_NAME = "tpe-livery-radar-v1";
+const CACHE_NAME = "tpe-livery-radar-v2";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
