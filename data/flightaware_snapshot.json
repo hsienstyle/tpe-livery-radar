@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-16T11:52:45.000+08:00",
-  "generated_at_utc": "2026-12-16T03:52:45.000Z",
+  "generated_at": "2026-12-16T12:07:41.000+08:00",
+  "generated_at_utc": "2026-12-16T04:07:41.000Z",
   "source": "FlightAware scheduled arrivals/departures (RCTP) matched by registration against data/liveries.json",
   "airport": "TPE/RCTP",
   "scanned": {
     "arrivals": 360,
     "departures": 360,
-    "arrivals_with_reg": 155,
-    "departures_with_reg": 101
+    "arrivals_with_reg": 154,
+    "departures_with_reg": 100
   },
   "matched_count": 22,
   "flights": [
@@ -49,11 +49,11 @@
       "terminal": "",
       "gate": "B3",
       "scheduled_epoch": 1797396000,
-      "estimated_epoch": 1797396840,
+      "estimated_epoch": 1797396480,
       "actual_epoch": null,
-      "sort_epoch": 1797396840,
+      "sort_epoch": 1797396480,
       "scheduled_at": "2026-12-16T12:40:00.000+08:00",
-      "estimated_at": "2026-12-16T12:54:00.000+08:00",
+      "estimated_at": "2026-12-16T12:48:00.000+08:00",
       "status_text": "En Route / Delayed",
       "status_live": true,
       "cancelled": false,
