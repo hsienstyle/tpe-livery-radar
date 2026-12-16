@@ -4,7 +4,71 @@
 
 🌐 **線上版**：https://hsienstyle.github.io/tpe-livery-radar/
 
-> 合併版（Muse 儀表板 × 本站）：淺色 Muse 設計系統、分層名單、FlightAware 預派機號快照。
+> 合併版（Muse 儀表板 × 本站）：淺色 Muse 設計系統、分層名單、FlightAware 預派機號快照、`main` / `data` 雙分支架構。
+
+## 系統架構（`main` / `data` 雙分支）
+
+本專案採 **零伺服器成本** 的靜態雙分支架構：程式碼與彩繪機名單留在 `main` 分支（由 GitHub Pages 託管），每 20 分鐘自動產生的即時班表與快照則透過 `scripts/publish_data.mjs` 以 **orphan 單一 commit 覆寫** 發布到獨立的 `data` 分支，徹底避免自動 commit 洗版 `main`、與開發推送互撞，或觸發無謂的 Pages 重建。
+
+```mermaid
+flowchart TB
+  subgraph L1["1. 外部資料來源"]
+    FIDS["桃園機場官方 FIDS (客貨運 4,100+ 班)"]
+    ADSB["雙網免費 ADS-B (adsb.lol + adsb.fi)"]
+    METAR["NOAA RCTP METAR 即時天氣風向"]
+    PHOTOS["Planespotters.net 實拍機照 API"]
+    FA["FlightAware 預派機號 (Muse 排程 CLI)"]
+    OPT["選配 API (AeroDataBox 4h 節流 / AirLabs)"]
+  end
+
+  subgraph L2["2. 雲端採集、融合與發布引擎 (GitHub Actions 每 20 分鐘)"]
+    FETCH["scripts/fetch_tpe_liveries.mjs (多來源融合 / 雙向原機折返推算 / 防誤判去重)"]
+    SNAP["scripts/make_flightaware_snapshot.mjs (比對名單並排除已移除塗裝)"]
+    PUB["scripts/publish_data.mjs (時間戳較新優先 + 照片聯集合併)"]
+    TEST["scripts/verify.mjs (22 項單元與迴歸測試)"]
+  end
+
+  subgraph L3["3. GitHub 雙分支靜態儲存層"]
+    DATA_BR["data 分支 (orphan 單一 commit 覆寫): tpe_live.json / flightaware_snapshot.json / photos_cache.json"]
+    MAIN_BR["main 分支 (GitHub Pages): index.html / assets/* / scripts/* / data/liveries.json"]
+  end
+
+  subgraph L4["4. 前端 iOS PWA (hsienstyle.github.io/tpe-livery-radar)"]
+    UI["首屏直讀 raw.githubusercontent.com/.../data (失敗自動降級 main)"]
+    LAZY["切至彩繪機名單時按需延遲載入 liveries.json (省約 80% 首屏流量)"]
+  end
+
+  FIDS --> FETCH
+  ADSB --> FETCH
+  METAR --> FETCH
+  PHOTOS --> FETCH
+  OPT -.-> FETCH
+  FA --> SNAP
+
+  DATA_BR -. "執行前還原既有快照" .-> FETCH
+  FETCH --> PUB
+  SNAP -- "--only flightaware_snapshot.json" --> PUB
+  PUB -- "force push 單一 commit (零洗版 main)" --> DATA_BR
+  TEST -. "驗證名單 / 防誤判 / 發布邏輯" .-> FETCH
+
+  DATA_BR -- "raw.githubusercontent.com/data" --> UI
+  MAIN_BR -- "GitHub Pages 託管 + 遷移期 fallback" --> UI
+  MAIN_BR -- "按需延遲載入" --> LAZY
+  UI --> LAZY
+```
+
+### `main` 與 `data` 分支分工
+
+| 分支 | 存放內容 | 更新方式與頻率 | 前端讀取路徑 |
+| :--- | :--- | :--- | :--- |
+| **`main`** | 網站程式碼（`index.html`、`assets/`、`sw.js`）、採集腳本（`scripts/`）、分層名單（`data/liveries.json`，482 追蹤＋17 排除） | 僅在改版、修 Bug 或更新名單時手動提交；自動部署至 GitHub Pages | `https://hsienstyle.github.io/tpe-livery-radar/`（名單頁籤按需載入） |
+| **`data`** | 自動產生的即時快照：`tpe_live.json`、`flightaware_snapshot.json`、`photos_cache.json` | GitHub Actions 每 20 分鐘與 Muse 排程透過 `publish_data.mjs` 以 **orphan 單一 commit 覆寫**（保留較新時間戳＋照片聯集，CI 完成後自動還原 `main` 工作區避免回寫） | `https://raw.githubusercontent.com/hsienstyle/tpe-livery-radar/data/<file>`（讀取失敗時自動降級回 `main` 同名 fallback） |
+
+### 核心品質與防誤判護欄
+- **禁止過境盲猜抵達**：僅列出命中桃機官方 FIDS、FlightAware／外部預排、原機折返推算，或真正停在桃機地面開機（`at_tpe_ground`）之彩繪機，杜絕高空過境或飛往他場航班誤列。
+- **嚴格 ADS-B 遙測掛載**：比對呼號與時間窗口，避免今日空中訊號誤掛到明日預排班次。
+- **雙向原機折返推算**：台籍彩繪機亞洲線去程自動配對回程抵達（`ARR`），外籍彩繪機抵達桃機自動配對原機離場（`DEP`）；若有確認來源即自動升級覆蓋並優先採用官方登機門。
+- **排除清單墓碑保護**：已移除塗裝或退役機（`excluded_liveries`）於抓取與快照產生階段全面過濾，防止限時彩繪重新出現。
 
 ## 資料來源（多來源合併去重）
 
