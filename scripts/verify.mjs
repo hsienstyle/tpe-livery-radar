@@ -14,6 +14,7 @@ import {
   mergeAndSortEvents,
   normalizeReg,
   parseTaoyuanFidsText,
+  predictTurnaroundArrivals,
 } from "./fetch_tpe_liveries.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -156,7 +157,39 @@ test("物理合理性防呆：遠在德州 12,000km 的昨日長程離場班機�
   assert.equal(matched.length, 0, "12,061 km 外的昨日 BR52 不得誤配今晚 21:20 起飛");
 });
 
-// 8. Haversine accuracy
+// 8. Turnaround Arrival Prediction (JX800 -> JX801, BR166 -> BR165; exclude US long-haul BR52)
+test("原機折返預告引擎：亞洲線去程精準預測回程抵達 (JX800→JX801, BR166→BR165)，排除美國長程誤配", () => {
+  const sampleFids = [
+    "1,D,JX,星宇航空              , 800, D2,2026/12/16,08:25:00,2026/12/16,09:11:00,NRT,Tokyo/Narita,東京/成田,出發DEPARTED           ,A350-1000,,,,    ,    ",
+    "1,A,JX,星宇航空              , 801, B4,2026/12/16,16:50:00,2026/12/16,16:50:00,NRT,Tokyo/Narita,東京/成田,準時ON TIME            ,A350-1000,,,,04  ,    ",
+    "2,D,BR,長榮航空              , 166, C5,2026/12/16,06:20:00,2026/12/16,06:25:00,CTS,Sapporo,札幌,出發DEPARTED           ,A321-200,,,,    ,    ",
+    "2,A,BR,長榮航空              , 165, D14,2026/12/16,16:05:00,2026/12/16,16:05:00,CTS,Sapporo,札幌,準時ON TIME            ,A321-200,,,,07  ,    ",
+    "2,D,BR,長榮航空              ,  52, C5,2026/12/15,21:20:00,2026/12/15,21:20:00,IAH,Houston,休士頓,出發DEPARTED           ,B777-300ER,,,,    ,    ",
+    "2,A,BR,長榮航空              ,  51, C5,2026/12/16,05:30:00,2026/12/16,05:30:00,IAH,Houston,休士頓,已到ARRIVED            ,B777-300ER,,,,08  ,    ",
+  ].join("\n");
+
+  const rows = parseTaoyuanFidsText(sampleFids, false);
+  const byKey = new Map();
+  for (const r of rows) {
+    if (!byKey.has(r.flight_key)) byKey.set(r.flight_key, []);
+    byKey.get(r.flight_key).push(r);
+  }
+  const nowEpoch = Math.floor(Date.parse("2026-12-16T10:25:00+08:00") / 1000);
+  const liveByReg = new Map([
+    ["B-58553", { reg: "B-58553", callsign: "SJX800", alt_ft: 39000, gs_kt: 580, distance_km: 1146, on_ground: false }],
+    ["B-16217", { reg: "B-16217", callsign: "EVA166", alt_ft: 0, gs_kt: 18, distance_km: 2712, on_ground: true }],
+    ["B-16722", { reg: "B-16722", callsign: "EVA052", alt_ft: 33000, gs_kt: 509, distance_km: 12340, on_ground: false }],
+  ]);
+
+  const predicted = predictTurnaroundArrivals(liveByReg, byKey, curatedMap, nowEpoch);
+  assert.equal(predicted.length, 2, "應精準預測 JX801 與 BR165 兩班折返抵達，且排除 12,340km 外的 BR52");
+  const jx801 = predicted.find((p) => p.flight_no === "JX801");
+  const br165 = predicted.find((p) => p.flight_no === "BR165");
+  assert.ok(jx801 && jx801.reg === "B-58553" && jx801.gate === "B4");
+  assert.ok(br165 && br165.reg === "B-16217" && br165.gate === "D14");
+});
+
+// 9. Haversine accuracy
 test("Haversine 距離計算精準度 (TPE -> NRT)", () => {
   const km = haversineKm(25.0777, 121.2328, 35.7647, 140.3864);
   assert.ok(km > 2100 && km < 2250);

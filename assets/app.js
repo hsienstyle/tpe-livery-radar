@@ -223,6 +223,7 @@ function renderEventCard(ev) {
   const leftBadges = [
     dirBadge,
     ev.status_live || ev.live_adsb ? `<span class="badge badge-live">LIVE</span>` : "",
+    ev.predicted_turnaround && !ev.live_adsb ? `<span class="badge badge-ground">🔄 原機折返預告</span>` : "",
     livery.auto_detected ? `<span class="badge badge-auto">✨ LIVERY</span>` : "",
   ]
     .filter(Boolean)

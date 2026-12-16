@@ -1,4 +1,4 @@
-const CACHE_NAME = "tpe-livery-radar-v7";
+const CACHE_NAME = "tpe-livery-radar-v8";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
