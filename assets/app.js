@@ -62,6 +62,11 @@ const el = {
   healthText: document.getElementById("health-text"),
   updatedAt: document.getElementById("updated-at-label"),
   tabTimelineCount: document.getElementById("tab-timeline-count"),
+  tabTomorrowCount: document.getElementById("tab-tomorrow-count"),
+  viewTomorrow: document.getElementById("view-tomorrow"),
+  tomorrowList: document.getElementById("tomorrow-list"),
+  tomorrowTitle: document.getElementById("tomorrow-title"),
+  tomorrowSub: document.getElementById("tomorrow-sub"),
   tabCatalogCount: document.getElementById("tab-catalog-count"),
   searchInput: document.getElementById("search-input"),
   timelineFilters: document.getElementById("timeline-filters"),
@@ -135,6 +140,31 @@ function isVisibleEvent(ev) {
   return true;
 }
 
+function tpeDateKey(epochSec) {
+  if (!epochSec) return null;
+  const d = new Date(epochSec * 1000 + 8 * 3600 * 1000);
+  return d.toISOString().slice(0, 10);
+}
+function tomorrowDateKey() {
+  return tpeDateKey(Math.floor(Date.now() / 1000) + 24 * 3600);
+}
+function eventDateKey(ev) {
+  return ev.event_date_tpe || tpeDateKey(ev.scheduled_epoch || ev.sort_epoch || ev.estimated_epoch);
+}
+function confidenceOf(ev) {
+  if (ev.confidence) return ev;
+  if (ev.predicted_turnaround)
+    return { ...ev, confidence: "inferred", confidence_label: "折返推估", confidence_basis: ev.turnaround_from ? `依 ${ev.turnaround_from} 去程原機折返推估，機號尚未正式公布` : "依原機折返推估，機號尚未正式公布" };
+  if (ev.reg) return { ...ev, confidence: "confirmed", confidence_label: "已公布機號", confidence_basis: "預派機號已公布" };
+  return { ...ev, confidence: "pending", confidence_label: "機號待公布", confidence_basis: "機號通常於起飛前數小時公布" };
+}
+function tomorrowEvents() {
+  const key = state.liveData?.tomorrow_date || tomorrowDateKey();
+  const src = Array.isArray(state.liveData?.tomorrow_events)
+    ? state.liveData.tomorrow_events
+    : (state.liveData?.events || []).filter((ev) => eventDateKey(ev) === key);
+  return src.map(confidenceOf).sort((a, b) => (a.sort_epoch || 9e12) - (b.sort_epoch || 9e12));
+}
 function formatTpeTime(epochSec) {
   if (!epochSec) return "--:--";
   const d = new Date(epochSec * 1000);
@@ -385,7 +415,7 @@ function evaluateGateRunwaySpot(gate, spotting) {
   };
 }
 
-function renderEventCard(ev) {
+function renderEventCard(ev, opts = {}) {
   const livery = ev.livery || {};
   const isArr = ev.direction === "ARR";
   const completed = isEventCompleted(ev);
@@ -398,8 +428,10 @@ function renderEventCard(ev) {
     ? `<span class="badge badge-done">${isArr ? "已落地 ARR" : "已離場 DEP"}</span>`
     : `<span class="badge ${isArr ? "badge-arr" : "badge-dep"}">${isArr ? "即將抵達 ARR" : "即將出發 DEP"}</span>`;
 
+  const conf = opts.tomorrow ? confidenceOf(ev) : null;
   const leftBadges = [
     dirBadge,
+    conf ? `<span class="badge badge-${conf.confidence}">${escapeHtml(conf.confidence_label)}</span>` : "",
     tierBadge(livery),
     kindBadge(livery),
     ev.status_live || ev.live_adsb ? `<span class="badge badge-live">LIVE</span>` : "",
@@ -522,6 +554,7 @@ function renderEventCard(ev) {
       </div>
 
       <div class="card-body">
+        ${conf ? `<p class="confidence-basis">${escapeHtml(conf.confidence_basis || "")}</p>` : ""}
         ${telemetryHtml}
         ${sourceLine(livery)}
         ${tagsHtml ? `<div class="tags-row">${tagsHtml}</div>` : ""}
@@ -616,8 +649,9 @@ function renderTimeline() {
   const events = state.liveData?.events || [];
   const q = state.searchQuery.trim();
 
-  // 主時間軸只顯示「尚未起降」的待拍彩繪機（已離場／已落地不再干擾拍機視野）
-  const upcomingEvents = events.filter((ev) => !isEventCompleted(ev));
+  // 主時間軸只顯示今日「尚未起降」的待拍彩繪機；明日班次在「明日預告」頁籤
+  const todayKey = tpeDateKey(Math.floor(Date.now() / 1000));
+  const upcomingEvents = events.filter((ev) => !isEventCompleted(ev) && eventDateKey(ev) <= todayKey);
 
   const filtered = upcomingEvents.filter((ev) => {
     if (!isVisibleEvent(ev)) return false;
@@ -705,6 +739,45 @@ function renderTimeline() {
   } else {
     el.worldwideSection.classList.add("hidden");
   }
+}
+
+function renderTomorrow() {
+  if (!el.tomorrowList) return;
+  const key = state.liveData?.tomorrow_date || tomorrowDateKey();
+  const q = state.searchQuery.trim();
+  const all = tomorrowEvents();
+  const visible = all.filter((ev) => {
+    if (!isVisibleEvent(ev)) return false;
+    const searchable = [ev.flight_no, ev.reg, ev.remote_iata, ev.remote_city, ev.livery?.livery_name, ev.livery?.livery_en, ev.livery?.airline_name, ev.confidence_label].join(" ");
+    return matchesSearch(searchable, q);
+  });
+  const confirmed = visible.filter((e) => e.confidence === "confirmed").length;
+  const inferred = visible.filter((e) => e.confidence === "inferred").length;
+  if (el.tomorrowTitle) el.tomorrowTitle.textContent = `明日預告 · ${key.slice(5).replace("-", "/")}`;
+  if (el.tomorrowSub)
+    el.tomorrowSub.textContent = `已公布機號 ${confirmed} 班 · 折返推估 ${inferred} 班。機號通常於起飛前數小時才公布，越接近起降越完整；折返推估僅供提前卡位，不代表已確認執飛。`;
+  if (visible.length === 0) {
+    el.tomorrowList.innerHTML = `
+      <div class="empty-state">
+        <div>${CAMERA_SVG}</div>
+        <h3>明日尚無已公布的彩繪機班次</h3>
+        <p>預派機號通常在起飛前數小時才公布，今晚或明早再看會更完整。擴充名單（待核實）預設隱藏，可開啟「顯示擴充名單」查看待核實班次。</p>
+      </div>`;
+    return;
+  }
+  const groups = [["上午", []], ["下午", []], ["晚上", []]];
+  for (const ev of visible) {
+    const hour = Number(formatTpeTime(ev.scheduled_epoch || ev.sort_epoch).slice(0, 2));
+    groups[hour < 12 ? 0 : hour < 18 ? 1 : 2][1].push(ev);
+  }
+  el.tomorrowList.innerHTML = groups
+    .filter(([, list]) => list.length)
+    .map(([label, list]) => `
+      <section class="tomorrow-group">
+        <h3 class="tomorrow-group-title">${label} <span class="tab-badge mono">${list.length}</span></h3>
+        <div class="cards-grid">${list.map((ev) => renderEventCard(ev, { tomorrow: true })).join("")}</div>
+      </section>`)
+    .join("");
 }
 
 function renderCatalog() {
@@ -840,7 +913,8 @@ function renderStatsAndHealth() {
   const events = state.liveData?.events || [];
 
   // 主時間軸預設只計精選核實（擴充名單待核實預設隱藏，開啟開關後才計入）
-  const visible = events.filter((e) => !isEventCompleted(e) && isVisibleEvent(e));
+  const todayKey = tpeDateKey(Math.floor(Date.now() / 1000));
+  const visible = events.filter((e) => !isEventCompleted(e) && isVisibleEvent(e) && eventDateKey(e) <= todayKey);
   const upcomingArr = visible.filter((e) => e.direction === "ARR").length;
   const upcomingDep = visible.filter((e) => e.direction === "DEP").length;
 
@@ -856,6 +930,7 @@ function renderStatsAndHealth() {
   el.statLive.textContent = summary.live_adsb_count ?? 0;
 
   el.tabTimelineCount.textContent = upcomingArr + upcomingDep;
+  if (el.tabTomorrowCount) el.tabTomorrowCount.textContent = tomorrowEvents().filter(isVisibleEvent).length;
   el.tabCatalogCount.textContent = verified + unverified;
   renderHero();
 
@@ -939,6 +1014,7 @@ async function loadAllData() {
 
     renderStatsAndHealth();
     renderTimeline();
+    renderTomorrow();
     renderCatalog();
   } catch (err) {
     el.healthDot.className = "status-dot dot-warn";
@@ -956,8 +1032,9 @@ function switchTab(target) {
     b.setAttribute("aria-selected", String(active));
   });
   el.viewTimeline.classList.toggle("hidden", target !== "timeline");
+  if (el.viewTomorrow) el.viewTomorrow.classList.toggle("hidden", target !== "tomorrow");
   el.viewCatalog.classList.toggle("hidden", target !== "catalog");
-  el.timelineFilters.classList.toggle("hidden", target !== "timeline");
+  el.timelineFilters.classList.toggle("hidden", target === "catalog");
   el.catalogFilters.classList.toggle("hidden", target !== "catalog");
 }
 
@@ -1018,6 +1095,7 @@ function bindEvents() {
       btn.classList.toggle("active", state.kindFilters.has(kind));
       btn.setAttribute("aria-pressed", String(state.kindFilters.has(kind)));
       renderTimeline();
+      renderTomorrow();
       renderStatsAndHealth();
     });
   });
@@ -1028,8 +1106,9 @@ function bindEvents() {
       state.showTier2 = !state.showTier2;
       tier2Btn.classList.toggle("active", state.showTier2);
       tier2Btn.setAttribute("aria-pressed", String(state.showTier2));
-      tier2Btn.textContent = state.showTier2 ? "隱藏擴充名單（待核實）" : "顯示擴充名單（待核實）";
+      tier2Btn.textContent = state.showTier2 ? "隱藏待核實名單" : "顯示待核實名單";
       renderTimeline();
+      renderTomorrow();
       renderStatsAndHealth();
     });
   }
@@ -1061,6 +1140,7 @@ function bindEvents() {
   el.searchInput.addEventListener("input", (e) => {
     state.searchQuery = e.target.value;
     renderTimeline();
+    renderTomorrow();
     renderCatalog();
   });
 
@@ -1079,6 +1159,7 @@ function bindEvents() {
     }
     saveStars(state.stars);
     renderTimeline();
+    renderTomorrow();
     renderCatalog();
   });
 }
@@ -1100,6 +1181,8 @@ if ("serviceWorker" in navigator) {
 }
 
 bindEvents();
+if (location.hash === "#tomorrow") switchTab("tomorrow");
+else if (location.hash === "#catalog") switchTab("catalog");
 loadAllData();
 tickClockAndCountdowns();
 setInterval(tickClockAndCountdowns, 1000);

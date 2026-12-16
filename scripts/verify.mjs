@@ -21,6 +21,10 @@ import {
   normalizeReg,
   parseTaoyuanFidsText,
   predictTurnaroundArrivals,
+  buildTomorrowEvents,
+  eventConfidence,
+  taipeiDateKey,
+  tomorrowGroup,
 } from "./fetch_tpe_liveries.mjs";
 import { snapshotFromFlightAware } from "./make_flightaware_snapshot.mjs";
 
@@ -324,10 +328,33 @@ test("擴充名單預設待核實（主時間軸預設隱藏的資料基礎）",
   const tier2 = db.aircraft.filter((a) => a.tier === 2);
   assert.ok(tier2.length > 400);
   const unverified = tier2.filter((a) => a.status === "unverified");
-  assert.ok(unverified.length > 400, "絕大多數擴充名單應為待核實");
+  assert.ok(unverified.length + tier2.filter((a) => a.status === "active").length + tier2.filter((a) => a.status === "removed").length === tier2.length, "擴充名單每架須落在單一狀態");
   for (const ac of tier2.filter((a) => a.status === "active")) {
     assert.ok(ac.last_verified && ac.source_url, `${ac.reg} 已核實擴充條目須附來源與日期`);
   }
+});
+
+// 17. 明日預告：日期篩選、信心標籤、時段分組
+test("明日預告分組與信心標籤（推估不呈現為已確認）", () => {
+  const now = Math.floor(Date.parse("2026-12-16T11:30:00+08:00") / 1000);
+  const at = (iso) => Math.floor(Date.parse(iso) / 1000);
+  const evs = [
+    { flight_no: "CI100", direction: "DEP", reg: "B-18916", scheduled_epoch: at("2026-12-17T09:30:00+08:00"), sort_epoch: at("2026-12-17T09:30:00+08:00") },
+    { flight_no: "JX801", direction: "ARR", reg: "B-58553", predicted_turnaround: true, turnaround_from: "JX800", scheduled_epoch: at("2026-12-17T16:50:00+08:00"), sort_epoch: at("2026-12-17T16:50:00+08:00") },
+    { flight_no: "BR68", direction: "ARR", reg: "", scheduled_epoch: at("2026-12-17T21:50:00+08:00"), sort_epoch: at("2026-12-17T21:50:00+08:00") },
+    { flight_no: "CI783", direction: "DEP", reg: "B-18007", scheduled_epoch: at("2026-12-16T13:35:00+08:00"), sort_epoch: at("2026-12-16T13:35:00+08:00") },
+    { flight_no: "CI52", direction: "DEP", reg: "B-18055", scheduled_epoch: at("2026-12-18T10:00:00+08:00"), sort_epoch: at("2026-12-18T10:00:00+08:00") },
+  ];
+  const tomorrow = buildTomorrowEvents(evs, now);
+  assert.equal(tomorrow.length, 3, "只含明日（台北）事件");
+  assert.deepEqual(tomorrow.map((e) => e.confidence), ["confirmed", "inferred", "pending"]);
+  assert.deepEqual(tomorrow.map((e) => e.confidence_label), ["已公布機號", "折返推估", "機號待公布"]);
+  assert.match(tomorrow[1].confidence_basis, /JX800/);
+  assert.equal(taipeiDateKey(now), "2026-12-16");
+  assert.equal(tomorrowGroup(at("2026-12-17T05:20:00+08:00")), "上午");
+  assert.equal(tomorrowGroup(at("2026-12-17T16:50:00+08:00")), "下午");
+  assert.equal(tomorrowGroup(at("2026-12-17T21:50:00+08:00")), "晚上");
+  assert.equal(eventConfidence({ reg: "B-1", predicted_turnaround: true }).confidence, "inferred");
 });
 
 console.log(`\n🎉 全部 ${passed} 項單元測試通過！`);

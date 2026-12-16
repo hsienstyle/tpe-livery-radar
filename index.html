@@ -126,6 +126,9 @@
       <button id="tab-timeline" class="tab-btn active" role="tab" aria-selected="true" data-tab="timeline">
         桃機即將到離場 <span id="tab-timeline-count" class="tab-badge mono">0</span>
       </button>
+      <button id="tab-tomorrow" class="tab-btn" role="tab" aria-selected="false" data-tab="tomorrow">
+        明日預告 <span id="tab-tomorrow-count" class="tab-badge mono">0</span>
+      </button>
       <button id="tab-catalog" class="tab-btn" role="tab" aria-selected="false" data-tab="catalog">
         彩繪機名單 <span id="tab-catalog-count" class="tab-badge mono">0</span>
       </button>
@@ -157,7 +160,7 @@
           <button class="pill pill-kind active" data-kind="theme" aria-pressed="true">主題彩繪</button>
           <button class="pill pill-kind active" data-kind="alliance" aria-pressed="true">聯盟塗裝</button>
           <button class="pill pill-kind active" data-kind="sticker" aria-pressed="true">小貼紙</button>
-          <button class="pill pill-tier2" id="btn-tier2" aria-pressed="false" title="擴充名單未逐架核實，預設隱藏以免白跑一趟">顯示擴充名單（待核實）</button>
+          <button class="pill pill-tier2" id="btn-tier2" aria-pressed="false" title="證據衝突待核實，預設隱藏以免白跑一趟">顯示待核實名單</button>
         </div>
 
         <div class="pill-row" role="group" aria-label="航空公司篩選">
@@ -174,7 +177,7 @@
           <span class="pill-group-label">分層</span>
           <button class="pill pill-tier active" data-tier="ALL">全部名單</button>
           <button class="pill pill-tier" data-tier="1">精選核實</button>
-          <button class="pill pill-tier" data-tier="2">擴充名單（未逐架核實）</button>
+          <button class="pill pill-tier" data-tier="2">擴充名單（已核實）</button>
         </div>
         <div class="pill-row" role="group" aria-label="名單塗裝種類篩選">
           <span class="pill-group-label">種類</span>
@@ -211,7 +214,16 @@
       </section>
     </section>
 
-    <!-- 視圖二：彩繪機名單 -->
+    <!-- 視圖二：明日預告 -->
+    <section id="view-tomorrow" class="view-section hidden">
+      <div class="section-head tomorrow-head">
+        <h2 id="tomorrow-title">明日預告</h2>
+        <p class="section-sub" id="tomorrow-sub">機號通常於起飛前數小時才公布；折返推估僅供提前卡位參考，不代表已確認執飛。</p>
+      </div>
+      <div id="tomorrow-list"></div>
+    </section>
+
+    <!-- 視圖三：彩繪機名單 -->
     <section id="view-catalog" class="view-section hidden">
       <div id="catalog-grid" class="cards-grid"></div>
     </section>
@@ -223,14 +235,13 @@
         <strong>桃園機場彩繪機儀表板（TPE Livery Radar）</strong> · 官方班表每 20 分鐘自動巡檢
       </p>
       <p class="footer-note">
-        名單分兩層：<strong>精選核實</strong>為人工查證（含來源與最後核實日期）；<strong>擴充名單</strong>由航迷／機隊資料彙整，
-        <strong>未逐架核實</strong>，不保證現役或塗裝仍存續，拍攝前請再確認。預派機號來自 FlightAware 快照與官方班表／ADS-B／折返預告合併去重；
+        名單分兩層：<strong>精選核實</strong>與<strong>擴充名單</strong>皆附查證來源與最後核實日期（擴充名單 2026-12-16 全面逐架核實）；少數證據衝突者標示待核實並預設隱藏，拍攝前請再確認。預派機號來自 FlightAware 快照與官方班表／ADS-B／折返預告合併去重；
         機身實拍照片由 <a href="https://www.planespotters.net/" target="_blank" rel="noopener noreferrer">Planespotters.net</a> 攝影師授權提供。
         實際起降與登機門仍以桃園機場官方公告為準。
       </p>
     </div>
   </footer>
 
-  <script src="assets/app.js?v=11" type="module"></script>
+  <script src="assets/app.js?v=12" type="module"></script>
 </body>
 </html>

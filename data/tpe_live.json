@@ -1,6 +1,6 @@
 {
-  "updated_at_utc": "2026-12-16T03:23:11.000Z",
-  "updated_at_tpe": "2026-12-16T11:23:11.000+08:00",
+  "updated_at_utc": "2026-12-16T03:33:02.000Z",
+  "updated_at_tpe": "2026-12-16T11:33:02.000+08:00",
   "airport": {
     "iata": "TPE",
     "icao": "RCTP",
@@ -29,26 +29,30 @@
     "south_spots": "二航廈南側觀景台 · 戰備跑道（華航園區側）"
   },
   "summary": {
-    "total_events": 24,
-    "arrivals": 16,
+    "total_events": 26,
+    "arrivals": 18,
     "departures": 8,
     "auto_detected_count": 0,
-    "live_adsb_count": 8,
-    "tracked_curated_count": 492,
+    "live_adsb_count": 10,
+    "tracked_curated_count": 482,
     "registry_total_count": 499,
     "tier1_count": 33,
-    "tier2_count": 459,
-    "active_verified_count": 37,
-    "unverified_count": 455,
-    "excluded_count": 7,
+    "tier2_count": 449,
+    "active_verified_count": 480,
+    "unverified_count": 2,
+    "excluded_count": 17,
     "kind_counts": {
-      "theme": 297,
+      "theme": 293,
       "alliance": 92,
-      "sticker": 103
+      "sticker": 97
     },
-    "tier1_event_count": 19,
+    "tier1_event_count": 21,
     "tier2_event_count": 5,
     "flightaware_snapshot_events": 17,
+    "tomorrow_date": "2026-12-17",
+    "tomorrow_events_count": 3,
+    "tomorrow_confirmed_count": 3,
+    "tomorrow_inferred_count": 0,
     "flights_scanned": 4120
   },
   "health": {
@@ -124,18 +128,18 @@
       "live_adsb": {
         "reg": "B-16332",
         "hex": "8990cf",
-        "callsign": "EVA255",
+        "callsign": "",
         "aircraft_type": "A333",
-        "lat": 20.305481,
-        "lon": 120.701144,
+        "lat": 19.004883,
+        "lon": 120.595354,
         "alt_ft": 38000,
-        "gs_kt": 481,
+        "gs_kt": 486,
         "track": 184,
         "on_ground": false,
-        "distance_km": 533,
+        "distance_km": 678,
         "heading_toward_tpe": false,
         "at_tpe_ground": false,
-        "seen_sec": 10,
+        "seen_sec": 8,
         "adsb_net": "adsb.lol"
       },
       "fr24_url": "https://www.flightradar24.com/data/aircraft/b-16332",
@@ -151,7 +155,11 @@
         "taoyuan_fids",
         "adsb"
       ],
-      "predicted_turnaround": false
+      "predicted_turnaround": false,
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "TPEFIDS_DEP_B-58554_1797387000",
@@ -219,7 +227,11 @@
       "sources": [
         "taoyuan_fids",
         "adsb"
-      ]
+      ],
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "FA_ARR_SQ876_9V-SCP_1797395880",
@@ -289,7 +301,11 @@
         "photographer": "118.2MHz",
         "source": "planespotters",
         "fetched_at": "2026-12-16T03:09:56.154Z"
-      }
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "FA_ARR_IT241_B-50015_1797397260",
@@ -359,7 +375,11 @@
         "photographer": "Wolfgang Kaiser",
         "source": "planespotters",
         "fetched_at": "2026-12-16T01:33:18.638Z"
-      }
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "FA_ARR_BR169_B-16333_1797399000",
@@ -429,7 +449,11 @@
         "photographer": "John Logan",
         "source": "planespotters",
         "fetched_at": "2026-12-16T01:33:16.226Z"
-      }
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "FA_DEP_CI783_B-18007_1797399300",
@@ -499,6 +523,176 @@
         "photographer": "Jan Seler",
         "source": "planespotters",
         "fetched_at": "2026-12-16T03:09:51.749Z"
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
+    },
+    {
+      "id": "ADSB_JA894A_1797391982",
+      "direction": "ARR",
+      "flight_no": "NH829",
+      "callsign": "ANA829",
+      "reg": "JA894A",
+      "airline_iata": "NH",
+      "airline_name": "全日空 ANA",
+      "aircraft_code": "B789",
+      "aircraft_text": "B787-9",
+      "remote_iata": "",
+      "remote_city": "距桃機 1686 km 進場中",
+      "remote_country": "",
+      "terminal": "",
+      "gate": "",
+      "baggage": "",
+      "scheduled_epoch": null,
+      "estimated_epoch": 1797400322,
+      "actual_epoch": null,
+      "sort_epoch": 1797400322,
+      "scheduled_tpe": null,
+      "estimated_tpe": "2026-12-16T13:52:02.000+08:00",
+      "status_text": "ADS-B 偵測進場（約 139 分）",
+      "status_live": true,
+      "source": "adsb_lol_radar",
+      "livery": {
+        "reg": "JA894A",
+        "match_mode": "curated",
+        "auto_detected": false,
+        "is_curated": true,
+        "tier": 1,
+        "tier_label": "精選核實",
+        "kind": "theme",
+        "source_url": null,
+        "last_verified": "2026-12-16",
+        "status": "active",
+        "valid_from": null,
+        "valid_to": null,
+        "airline_iata": "NH",
+        "airline_name": "全日空 ANA",
+        "aircraft": "B787-9",
+        "livery_name": "皮卡丘彩繪機 NH（Pikachu Jet）",
+        "livery_en": "Pikachu Jet NH Livery",
+        "category": "動漫 IP",
+        "accent": "#FACC15",
+        "tags": [
+          "寶可夢",
+          "烈空坐",
+          "國際線"
+        ],
+        "notes": "機身繪有超霸氣烈空坐貫穿機體，搭配皮卡丘與眾多寶可夢，常態造訪桃園與松山。"
+      },
+      "live_adsb": {
+        "reg": "JA894A",
+        "hex": "86ef06",
+        "callsign": "ANA829",
+        "aircraft_type": "B789",
+        "lat": 32.015277,
+        "lon": 136.613981,
+        "alt_ft": 33975,
+        "gs_kt": 393,
+        "track": 243,
+        "on_ground": false,
+        "distance_km": 1686,
+        "heading_toward_tpe": true,
+        "at_tpe_ground": false,
+        "seen_sec": 0,
+        "adsb_net": "adsb.lol"
+      },
+      "fr24_url": "https://www.flightradar24.com/data/aircraft/ja894a",
+      "planespotters_url": "https://www.planespotters.net/search?q=JA894A",
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16",
+      "photo": {
+        "url": "https://t.plnspttrs.net/19015/2018508_f0d1ebab41_280.jpg",
+        "link": "https://www.planespotters.net/photo/2018508/ja894a-all-nippon-airways-boeing-787-9-dreamliner?utm_source=api",
+        "photographer": "BELUGA.LOVER",
+        "source": "planespotters",
+        "fetched_at": "2026-12-16T01:33:20.010Z"
+      }
+    },
+    {
+      "id": "ADSB_B-18101_1797391982",
+      "direction": "ARR",
+      "flight_no": "CI165",
+      "callsign": "CAL165",
+      "reg": "B-18101",
+      "airline_iata": "CI",
+      "airline_name": "中華航空",
+      "aircraft_code": "A21N",
+      "aircraft_text": "A321neo",
+      "remote_iata": "",
+      "remote_city": "距桃機 1417 km 進場中",
+      "remote_country": "",
+      "terminal": "",
+      "gate": "",
+      "baggage": "",
+      "scheduled_epoch": null,
+      "estimated_epoch": 1797400382,
+      "actual_epoch": null,
+      "sort_epoch": 1797400382,
+      "scheduled_tpe": null,
+      "estimated_tpe": "2026-12-16T13:53:02.000+08:00",
+      "status_text": "ADS-B 偵測進場（約 140 分）",
+      "status_live": true,
+      "source": "adsb_lol_radar",
+      "livery": {
+        "reg": "B-18101",
+        "match_mode": "curated",
+        "auto_detected": false,
+        "is_curated": true,
+        "tier": 1,
+        "tier_label": "精選核實",
+        "kind": "theme",
+        "source_url": null,
+        "last_verified": "2026-12-16",
+        "status": "active",
+        "valid_from": null,
+        "valid_to": null,
+        "airline_iata": "CI",
+        "airline_name": "中華航空",
+        "aircraft": "A321neo",
+        "livery_name": "皮卡丘彩繪機 CI",
+        "livery_en": "Pikachu Jet CI Livery",
+        "category": "動漫 IP",
+        "accent": "#FB7185",
+        "tags": [
+          "寶可夢",
+          "區域航線",
+          "星空粉紫"
+        ],
+        "notes": "粉橘紫漸層黎明星空機身，繪有飛翔皮卡丘、謝米、卡比獸等 11 隻人氣寶可夢。"
+      },
+      "live_adsb": {
+        "reg": "B-18101",
+        "hex": "899108",
+        "callsign": "CAL165",
+        "aircraft_type": "A21N",
+        "lat": 36.957642,
+        "lon": 126.623568,
+        "alt_ft": 13025,
+        "gs_kt": 328,
+        "track": 180,
+        "on_ground": false,
+        "distance_km": 1417,
+        "heading_toward_tpe": true,
+        "at_tpe_ground": false,
+        "seen_sec": 0,
+        "adsb_net": "adsb.lol"
+      },
+      "fr24_url": "https://www.flightradar24.com/data/aircraft/b-18101",
+      "planespotters_url": "https://www.planespotters.net/search?q=B-18101",
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16",
+      "photo": {
+        "url": "https://t.plnspttrs.net/38843/2015928_e272bdab53_280.jpg",
+        "link": "https://www.planespotters.net/photo/2015928/b-18101-china-airlines-airbus-a321-271nx?utm_source=api",
+        "photographer": "Jan Seler",
+        "source": "planespotters",
+        "fetched_at": "2026-12-16T01:33:07.900Z"
       }
     },
     {
@@ -569,7 +763,11 @@
         "photographer": "Ooi Thean Le",
         "source": "planespotters",
         "fetched_at": "2026-12-16T03:09:57.347Z"
-      }
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "FA_ARR_MU5007_B-5908_1797402300",
@@ -639,7 +837,11 @@
         "photographer": "Mario Ferioli",
         "source": "planespotters",
         "fetched_at": "2026-12-16T03:09:58.373Z"
-      }
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "FA_DEP_MU5008_B-5908_1797404400",
@@ -709,7 +911,11 @@
         "photographer": "Mario Ferioli",
         "source": "planespotters",
         "fetched_at": "2026-12-16T03:09:58.373Z"
-      }
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "FA_ARR_CI792_B-18311_1797404460",
@@ -779,7 +985,11 @@
         "taoyuan_fids",
         "turnaround"
       ],
-      "fa_flight_id": "CAL792-1797223030-schedule-1244p"
+      "fa_flight_id": "CAL792-1797223030-schedule-1244p",
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "TPEFIDS_ARR_B-16217_1797408300",
@@ -847,16 +1057,16 @@
         "hex": "8990b3",
         "callsign": "EVA165",
         "aircraft_type": "A321",
-        "lat": 42.791259,
-        "lon": 141.683664,
-        "alt_ft": 0,
-        "gs_kt": 17,
-        "track": null,
-        "on_ground": true,
-        "distance_km": 2713,
-        "heading_toward_tpe": false,
+        "lat": 42.392441,
+        "lon": 141.273443,
+        "alt_ft": 13575,
+        "gs_kt": 362,
+        "track": 241,
+        "on_ground": false,
+        "distance_km": 2659,
+        "heading_toward_tpe": true,
         "at_tpe_ground": false,
-        "seen_sec": 1,
+        "seen_sec": 0,
         "adsb_net": "adsb.lol"
       },
       "fr24_url": "https://www.flightradar24.com/data/aircraft/b-16217",
@@ -867,7 +1077,11 @@
         "photographer": "R.Bexten",
         "source": "planespotters",
         "fetched_at": "2026-12-16T01:33:14.560Z"
-      }
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "TURNAROUND_ARR_B-58553_1797411000",
@@ -936,7 +1150,11 @@
       },
       "sources": [
         "turnaround"
-      ]
+      ],
+      "confidence": "inferred",
+      "confidence_label": "折返推估",
+      "confidence_basis": "依 JX800 去程原機折返推估，機號尚未正式公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "FA_DEP_CI150_B-18311_1797412500",
@@ -1005,7 +1223,11 @@
         "photographer": "Wolfgang Kaiser",
         "source": "planespotters",
         "fetched_at": "2026-12-16T01:33:11.582Z"
-      }
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "TURNAROUND_ARR_B-58554_1797417900",
@@ -1074,7 +1296,11 @@
       },
       "sources": [
         "turnaround"
-      ]
+      ],
+      "confidence": "inferred",
+      "confidence_label": "折返推估",
+      "confidence_basis": "依 JX802 去程原機折返推估，機號尚未正式公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "FA_ARR_CI754_B-18918_1797418560",
@@ -1144,7 +1370,11 @@
         "photographer": "Cao Kim Đô",
         "source": "planespotters",
         "fetched_at": "2026-12-16T01:33:09.004Z"
-      }
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "TURNAROUND_ARR_B-58556_1797419100",
@@ -1211,7 +1441,11 @@
         "photographer": "Wolfgang Kaiser",
         "source": "planespotters",
         "fetched_at": "2026-12-16T03:14:48.005Z"
-      }
+      },
+      "confidence": "inferred",
+      "confidence_label": "折返推估",
+      "confidence_basis": "依 JX850 去程原機折返推估，機號尚未正式公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "FA_ARR_CI784_B-18007_1797428400",
@@ -1281,7 +1515,11 @@
         "photographer": "Jan Seler",
         "source": "planespotters",
         "fetched_at": "2026-12-16T03:09:51.749Z"
-      }
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "TURNAROUND_ARR_B-16740_1797429000",
@@ -1350,7 +1588,11 @@
         "photographer": "Huy Tran Do",
         "source": "planespotters",
         "fetched_at": "2026-12-16T01:33:13.203Z"
-      }
+      },
+      "confidence": "inferred",
+      "confidence_label": "折返推估",
+      "confidence_basis": "依 BR67 去程原機折返推估，機號尚未正式公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "TURNAROUND_ARR_B-16332_1797429300",
@@ -1418,7 +1660,11 @@
         "photographer": "Jan Seler",
         "source": "planespotters",
         "fetched_at": "2026-12-16T01:33:15.635Z"
-      }
+      },
+      "confidence": "inferred",
+      "confidence_label": "折返推估",
+      "confidence_basis": "依 BR255 去程原機折返推估，機號尚未正式公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "FA_DEP_CI4_B-18007_1797435900",
@@ -1488,7 +1734,11 @@
         "photographer": "Jan Seler",
         "source": "planespotters",
         "fetched_at": "2026-12-16T03:09:51.749Z"
-      }
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "FA_DEP_CI51_B-18918_1797436200",
@@ -1558,7 +1808,11 @@
         "photographer": "Cao Kim Đô",
         "source": "planespotters",
         "fetched_at": "2026-12-16T01:33:09.004Z"
-      }
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-16"
     },
     {
       "id": "FA_ARR_CI21_B-18916_1797456000",
@@ -1629,7 +1883,11 @@
         "photographer": "Nguyen Hai Binh",
         "source": "planespotters",
         "fetched_at": "2026-12-16T01:33:06.857Z"
-      }
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-17"
     },
     {
       "id": "FA_ARR_UA853_N794UA_1797456480",
@@ -1699,7 +1957,11 @@
         "photographer": "PL",
         "source": "planespotters",
         "fetched_at": "2026-12-16T03:09:59.320Z"
-      }
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-17"
     },
     {
       "id": "FA_DEP_CI100_B-18916_1797471000",
@@ -1770,27 +2032,258 @@
         "photographer": "Nguyen Hai Binh",
         "source": "planespotters",
         "fetched_at": "2026-12-16T01:33:06.857Z"
-      }
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-17"
+    }
+  ],
+  "tomorrow_date": "2026-12-17",
+  "tomorrow_events": [
+    {
+      "id": "FA_ARR_CI21_B-18916_1797456000",
+      "direction": "ARR",
+      "flight_no": "CI21",
+      "callsign": "CAL21",
+      "reg": "B-18916",
+      "airline_iata": "CI",
+      "airline_name": "中華航空",
+      "aircraft_code": "A350-900",
+      "aircraft_text": "A350-900",
+      "remote_iata": "SEA",
+      "remote_city": "西雅圖",
+      "remote_country": "",
+      "terminal": "2",
+      "gate": "",
+      "baggage": "05",
+      "scheduled_epoch": 1797456000,
+      "estimated_epoch": 1797456000,
+      "actual_epoch": null,
+      "sort_epoch": 1797456000,
+      "scheduled_tpe": "2026-12-17T05:20:00.000+08:00",
+      "estimated_tpe": "2026-12-17T05:20:00.000+08:00",
+      "status_text": "準時ON TIME",
+      "status_live": false,
+      "predicted_turnaround": false,
+      "turnaround_from": null,
+      "source": "flightaware",
+      "sources": [
+        "flightaware",
+        "taoyuan_fids"
+      ],
+      "fa_flight_id": "CAL21-1797232999-airline-805p",
+      "livery": {
+        "reg": "B-18916",
+        "match_mode": "curated",
+        "auto_detected": false,
+        "is_curated": true,
+        "tier": 1,
+        "tier_label": "精選核實",
+        "kind": "theme",
+        "source_url": null,
+        "last_verified": "2026-12-16",
+        "status": "active",
+        "valid_from": null,
+        "valid_to": null,
+        "airline_iata": "CI",
+        "airline_name": "中華航空",
+        "aircraft": "A350-900",
+        "livery_name": "皮卡丘彩繪機 CI2（祥雲花磚）",
+        "livery_en": "Pikachu Jet CI2 Livery",
+        "category": "動漫 IP",
+        "accent": "#FBBF24",
+        "tags": [
+          "寶可夢",
+          "2026新機",
+          "長程線",
+          "快龍"
+        ],
+        "notes": "2026 年 4 月全新發表第二架華航寶可夢機，融合台灣祥雲花磚、蝴蝶與水果王國意象及 13 隻寶可夢。"
+      },
+      "live_adsb": null,
+      "fr24_url": "https://www.flightradar24.com/data/aircraft/b-18916",
+      "planespotters_url": "https://www.planespotters.net/search?q=B-18916",
+      "photo": {
+        "url": "https://t.plnspttrs.net/14531/2018084_27346b7edb_280.jpg",
+        "link": "https://www.planespotters.net/photo/2018084/b-18916-china-airlines-airbus-a350-941?utm_source=api",
+        "photographer": "Nguyen Hai Binh",
+        "source": "planespotters",
+        "fetched_at": "2026-12-16T01:33:06.857Z"
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-17"
+    },
+    {
+      "id": "FA_ARR_UA853_N794UA_1797456480",
+      "direction": "ARR",
+      "flight_no": "UA853",
+      "callsign": "UAL853",
+      "reg": "N794UA",
+      "airline_iata": "UA",
+      "airline_name": "聯合航空",
+      "aircraft_code": "Boeing 777-200ER",
+      "aircraft_text": "Boeing 777-200ER",
+      "remote_iata": "SFO",
+      "remote_city": "舊金山",
+      "remote_country": "",
+      "terminal": "2",
+      "gate": "",
+      "baggage": "07",
+      "scheduled_epoch": 1797457500,
+      "estimated_epoch": 1797456480,
+      "actual_epoch": null,
+      "sort_epoch": 1797456480,
+      "scheduled_tpe": "2026-12-17T05:45:00.000+08:00",
+      "estimated_tpe": "2026-12-17T05:28:00.000+08:00",
+      "status_text": "準時ON TIME",
+      "status_live": false,
+      "predicted_turnaround": false,
+      "turnaround_from": null,
+      "source": "flightaware",
+      "sources": [
+        "flightaware",
+        "taoyuan_fids"
+      ],
+      "fa_flight_id": "UAL853-1797151318-airline-1249p",
+      "livery": {
+        "reg": "N794UA",
+        "match_mode": "curated",
+        "auto_detected": false,
+        "is_curated": false,
+        "tier": 2,
+        "tier_label": "擴充名單",
+        "kind": "alliance",
+        "source_url": "https://www.jetphotos.com/photo/12297603",
+        "last_verified": "2026-12-16",
+        "status": "active",
+        "valid_from": null,
+        "valid_to": null,
+        "airline_iata": "UA",
+        "airline_name": "聯合航空",
+        "aircraft": "Boeing 777-200ER",
+        "livery_name": "Star Alliance",
+        "livery_en": "Star Alliance",
+        "category": "聯盟塗裝",
+        "accent": "#162a44",
+        "tags": [
+          "擴充名單",
+          "已核實",
+          "聯盟塗裝"
+        ],
+        "notes": "擴充名單條目，2026 年 11–12 月照片／清單查證塗裝仍在，標記已核實；其餘擴充名單仍為待核實並預設隱藏。"
+      },
+      "live_adsb": null,
+      "fr24_url": "https://www.flightradar24.com/data/aircraft/n794ua",
+      "planespotters_url": "https://www.planespotters.net/search?q=N794UA",
+      "photo": {
+        "url": "https://t.plnspttrs.net/39158/1997984_dd6c592f87_280.jpg",
+        "link": "https://www.planespotters.net/photo/1997984/n794ua-united-airlines-boeing-777-222er?utm_source=api",
+        "photographer": "PL",
+        "source": "planespotters",
+        "fetched_at": "2026-12-16T03:09:59.320Z"
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-17"
+    },
+    {
+      "id": "FA_DEP_CI100_B-18916_1797471000",
+      "direction": "DEP",
+      "flight_no": "CI100",
+      "callsign": "CAL100",
+      "reg": "B-18916",
+      "airline_iata": "CI",
+      "airline_name": "中華航空",
+      "aircraft_code": "A350-900",
+      "aircraft_text": "A350-900",
+      "remote_iata": "NRT",
+      "remote_city": "東京/成田",
+      "remote_country": "",
+      "terminal": "2",
+      "gate": "",
+      "baggage": "",
+      "scheduled_epoch": 1797471000,
+      "estimated_epoch": 1797471000,
+      "actual_epoch": null,
+      "sort_epoch": 1797471000,
+      "scheduled_tpe": "2026-12-17T09:30:00.000+08:00",
+      "estimated_tpe": "2026-12-17T09:30:00.000+08:00",
+      "status_text": "準時ON TIME",
+      "status_live": false,
+      "predicted_turnaround": false,
+      "turnaround_from": null,
+      "source": "flightaware",
+      "sources": [
+        "flightaware",
+        "taoyuan_fids"
+      ],
+      "fa_flight_id": "CAL100-1797299105-schedule-1020p",
+      "livery": {
+        "reg": "B-18916",
+        "match_mode": "curated",
+        "auto_detected": false,
+        "is_curated": true,
+        "tier": 1,
+        "tier_label": "精選核實",
+        "kind": "theme",
+        "source_url": null,
+        "last_verified": "2026-12-16",
+        "status": "active",
+        "valid_from": null,
+        "valid_to": null,
+        "airline_iata": "CI",
+        "airline_name": "中華航空",
+        "aircraft": "A350-900",
+        "livery_name": "皮卡丘彩繪機 CI2（祥雲花磚）",
+        "livery_en": "Pikachu Jet CI2 Livery",
+        "category": "動漫 IP",
+        "accent": "#FBBF24",
+        "tags": [
+          "寶可夢",
+          "2026新機",
+          "長程線",
+          "快龍"
+        ],
+        "notes": "2026 年 4 月全新發表第二架華航寶可夢機，融合台灣祥雲花磚、蝴蝶與水果王國意象及 13 隻寶可夢。"
+      },
+      "live_adsb": null,
+      "fr24_url": "https://www.flightradar24.com/data/aircraft/b-18916",
+      "planespotters_url": "https://www.planespotters.net/search?q=B-18916",
+      "photo": {
+        "url": "https://t.plnspttrs.net/14531/2018084_27346b7edb_280.jpg",
+        "link": "https://www.planespotters.net/photo/2018084/b-18916-china-airlines-airbus-a350-941?utm_source=api",
+        "photographer": "Nguyen Hai Binh",
+        "source": "planespotters",
+        "fetched_at": "2026-12-16T01:33:06.857Z"
+      },
+      "confidence": "confirmed",
+      "confidence_label": "已公布機號",
+      "confidence_basis": "預派機號已公布",
+      "event_date_tpe": "2026-12-17"
     }
   ],
   "live_worldwide": [
     {
       "reg": "B-16332",
       "hex": "8990cf",
-      "callsign": "EVA255",
+      "callsign": "",
       "aircraft_type": "A333",
-      "lat": 20.305481,
-      "lon": 120.701144,
+      "lat": 19.004883,
+      "lon": 120.595354,
       "alt_ft": 38000,
-      "gs_kt": 481,
+      "gs_kt": 486,
       "track": 184,
       "on_ground": false,
-      "distance_km": 533,
+      "distance_km": 678,
       "heading_toward_tpe": false,
       "at_tpe_ground": false,
-      "seen_sec": 10,
+      "seen_sec": 8,
       "adsb_net": "adsb.lol",
-      "flight_no": "BR255",
+      "flight_no": "",
       "livery_name": "三麗鷗 夢想機 Joyful Dream",
       "livery_en": "Hello Kitty Joyful Dream Livery",
       "airline_name": "長榮航空",
@@ -1810,52 +2303,52 @@
       "fr24_url": "https://www.flightradar24.com/data/aircraft/b-16332"
     },
     {
-      "reg": "B-58556",
-      "hex": "89916e",
-      "callsign": "SJX850",
-      "aircraft_type": "A35K",
-      "lat": 35.879718,
-      "lon": 134.749535,
-      "alt_ft": 41000,
-      "gs_kt": 616,
-      "track": 52,
+      "reg": "B-18101",
+      "hex": "899108",
+      "callsign": "CAL165",
+      "aircraft_type": "A21N",
+      "lat": 36.957642,
+      "lon": 126.623568,
+      "alt_ft": 13025,
+      "gs_kt": 328,
+      "track": 180,
       "on_ground": false,
-      "distance_km": 1763,
-      "heading_toward_tpe": false,
+      "distance_km": 1417,
+      "heading_toward_tpe": true,
       "at_tpe_ground": false,
       "seen_sec": 0,
-      "adsb_net": "adsb.fi",
-      "flight_no": "JX850",
-      "livery_name": "Carbon 1000 碳纖維旗艦塗裝",
-      "livery_en": "Carbon Fiber",
-      "airline_name": "星宇航空",
-      "airline_iata": "JX",
-      "aircraft": "Airbus A350-1000",
-      "category": "航空紀念",
+      "adsb_net": "adsb.lol",
+      "flight_no": "CI165",
+      "livery_name": "皮卡丘彩繪機 CI",
+      "livery_en": "Pikachu Jet CI Livery",
+      "airline_name": "中華航空",
+      "airline_iata": "CI",
+      "aircraft": "A321neo",
+      "category": "動漫 IP",
       "tier": 1,
       "kind": "theme",
-      "accent": "#c73e2e",
+      "accent": "#FB7185",
       "photo": {
-        "url": "https://t.plnspttrs.net/35621/2009680_b68e35db1a_280.jpg",
-        "link": "https://www.planespotters.net/photo/2009680/b-58556-starlux-airlines-airbus-a350-1041?utm_source=api",
-        "photographer": "Wolfgang Kaiser",
+        "url": "https://t.plnspttrs.net/38843/2015928_e272bdab53_280.jpg",
+        "link": "https://www.planespotters.net/photo/2015928/b-18101-china-airlines-airbus-a321-271nx?utm_source=api",
+        "photographer": "Jan Seler",
         "source": "planespotters",
-        "fetched_at": "2026-12-16T03:14:48.005Z"
+        "fetched_at": "2026-12-16T01:33:07.900Z"
       },
-      "fr24_url": "https://www.flightradar24.com/data/aircraft/b-58556"
+      "fr24_url": "https://www.flightradar24.com/data/aircraft/b-18101"
     },
     {
       "reg": "JA894A",
       "hex": "86ef06",
       "callsign": "ANA829",
       "aircraft_type": "B789",
-      "lat": 32.482755,
-      "lon": 137.72702,
+      "lat": 32.015277,
+      "lon": 136.613981,
       "alt_ft": 33975,
-      "gs_kt": 376,
-      "track": 247,
+      "gs_kt": 393,
+      "track": 243,
       "on_ground": false,
-      "distance_km": 1803,
+      "distance_km": 1686,
       "heading_toward_tpe": true,
       "at_tpe_ground": false,
       "seen_sec": 0,
@@ -1880,17 +2373,52 @@
       "fr24_url": "https://www.flightradar24.com/data/aircraft/ja894a"
     },
     {
+      "reg": "B-58556",
+      "hex": "89916e",
+      "callsign": "SJX850",
+      "aircraft_type": "A35K",
+      "lat": 36.909128,
+      "lon": 136.423565,
+      "alt_ft": 41000,
+      "gs_kt": 622,
+      "track": 53,
+      "on_ground": false,
+      "distance_km": 1952,
+      "heading_toward_tpe": false,
+      "at_tpe_ground": false,
+      "seen_sec": 0,
+      "adsb_net": "adsb.fi",
+      "flight_no": "JX850",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝",
+      "livery_en": "Carbon Fiber",
+      "airline_name": "星宇航空",
+      "airline_iata": "JX",
+      "aircraft": "Airbus A350-1000",
+      "category": "航空紀念",
+      "tier": 1,
+      "kind": "theme",
+      "accent": "#c73e2e",
+      "photo": {
+        "url": "https://t.plnspttrs.net/35621/2009680_b68e35db1a_280.jpg",
+        "link": "https://www.planespotters.net/photo/2009680/b-58556-starlux-airlines-airbus-a350-1041?utm_source=api",
+        "photographer": "Wolfgang Kaiser",
+        "source": "planespotters",
+        "fetched_at": "2026-12-16T03:14:48.005Z"
+      },
+      "fr24_url": "https://www.flightradar24.com/data/aircraft/b-58556"
+    },
+    {
       "reg": "B-58553",
       "hex": "89912a",
       "callsign": "SJX800",
       "aircraft_type": "A35K",
-      "lat": 35.260117,
-      "lon": 140.647087,
-      "alt_ft": 8025,
-      "gs_kt": 223,
-      "track": 358,
+      "lat": 35.741784,
+      "lon": 140.423915,
+      "alt_ft": 875,
+      "gs_kt": 129,
+      "track": 330,
       "on_ground": false,
-      "distance_km": 2177,
+      "distance_km": 2183,
       "heading_toward_tpe": false,
       "at_tpe_ground": false,
       "seen_sec": 0,
@@ -1919,16 +2447,16 @@
       "hex": "8990b3",
       "callsign": "EVA165",
       "aircraft_type": "A321",
-      "lat": 42.791259,
-      "lon": 141.683664,
-      "alt_ft": 0,
-      "gs_kt": 17,
-      "track": null,
-      "on_ground": true,
-      "distance_km": 2713,
-      "heading_toward_tpe": false,
+      "lat": 42.392441,
+      "lon": 141.273443,
+      "alt_ft": 13575,
+      "gs_kt": 362,
+      "track": 241,
+      "on_ground": false,
+      "distance_km": 2659,
+      "heading_toward_tpe": true,
       "at_tpe_ground": false,
-      "seen_sec": 1,
+      "seen_sec": 0,
       "adsb_net": "adsb.lol",
       "flight_no": "BR165",
       "livery_name": "三麗鷗 粉萌機 Pinky Jet",
@@ -1954,13 +2482,13 @@
       "hex": "76bd4a",
       "callsign": "TGW41",
       "aircraft_type": "B789",
-      "lat": -30.703903,
-      "lon": 148.112183,
-      "alt_ft": 36000,
-      "gs_kt": 474,
-      "track": 327,
+      "lat": -29.612623,
+      "lon": 147.310235,
+      "alt_ft": 35975,
+      "gs_kt": 477,
+      "track": 328,
       "on_ground": false,
-      "distance_km": 6831,
+      "distance_km": 6688,
       "heading_toward_tpe": true,
       "at_tpe_ground": false,
       "seen_sec": 0,
@@ -1989,17 +2517,17 @@
       "hex": "896194",
       "callsign": "UAE8ER",
       "aircraft_type": "A388",
-      "lat": 41.696374,
-      "lon": 30.164177,
+      "lat": 42.374268,
+      "lon": 28.754606,
       "alt_ft": 36000,
-      "gs_kt": 461,
-      "track": 302,
+      "gs_kt": 455,
+      "track": 305,
       "on_ground": false,
-      "distance_km": 8270,
+      "distance_km": 8353,
       "heading_toward_tpe": false,
       "at_tpe_ground": false,
       "seen_sec": 0,
-      "adsb_net": "adsb.lol",
+      "adsb_net": "adsb.fi",
       "flight_no": "UAE8ER",
       "livery_name": "阿聯酋 Destination Dubai 彩繪機",
       "livery_en": "Destination Dubai Livery",
@@ -2024,13 +2552,13 @@
       "hex": "48455e",
       "callsign": "KLM590",
       "aircraft_type": "B77W",
-      "lat": 43.62941,
-      "lon": 4.820571,
+      "lat": 45.027969,
+      "lon": 4.618966,
       "alt_ft": 36000,
-      "gs_kt": 518,
+      "gs_kt": 510,
       "track": 354,
       "on_ground": false,
-      "distance_km": 10002,
+      "distance_km": 9924,
       "heading_toward_tpe": false,
       "at_tpe_ground": false,
       "seen_sec": 0,
@@ -2053,6 +2581,41 @@
         "fetched_at": "2026-12-16T01:33:36.936Z"
       },
       "fr24_url": "https://www.flightradar24.com/data/aircraft/ph-bva"
+    },
+    {
+      "reg": "B-16740",
+      "hex": "89900e",
+      "callsign": "EVA067",
+      "aircraft_type": "B77W",
+      "lat": null,
+      "lon": null,
+      "alt_ft": 34000,
+      "gs_kt": 493,
+      "track": 255,
+      "on_ground": false,
+      "distance_km": null,
+      "heading_toward_tpe": false,
+      "at_tpe_ground": false,
+      "seen_sec": 0,
+      "adsb_net": "adsb.fi",
+      "flight_no": "BR67",
+      "livery_name": "三麗鷗 糖果機 Candy Jet",
+      "livery_en": "Hello Kitty Candy Jet Livery",
+      "airline_name": "長榮航空",
+      "airline_iata": "BR",
+      "aircraft": "B777-300ER",
+      "category": "動漫 IP",
+      "tier": 1,
+      "kind": "theme",
+      "accent": "#F472B6",
+      "photo": {
+        "url": "https://t.plnspttrs.net/36515/2016310_e3c2d7d654_280.jpg",
+        "link": "https://www.planespotters.net/photo/2016310/b-16740-eva-air-boeing-777-35eer?utm_source=api",
+        "photographer": "Huy Tran Do",
+        "source": "planespotters",
+        "fetched_at": "2026-12-16T01:33:13.203Z"
+      },
+      "fr24_url": "https://www.flightradar24.com/data/aircraft/b-16740"
     }
   ]
 }

@@ -177,6 +177,56 @@ export function formatTaipeiISO(epochSec) {
   return tpe.toISOString().replace("Z", "+08:00");
 }
 
+/** 台北日期鍵 YYYY-MM-DD */
+export function taipeiDateKey(epochSec) {
+  const iso = formatTaipeiISO(epochSec);
+  return iso ? iso.slice(0, 10) : null;
+}
+
+/**
+ * 事件信心等級：折返推估永遠不呈現為已確認。
+ * confirmed=已公布機號 / inferred=折返推估 / pending=機號待公布
+ */
+export function eventConfidence(event) {
+  if (event?.predicted_turnaround) {
+    return {
+      confidence: "inferred",
+      confidence_label: "折返推估",
+      confidence_basis: event.turnaround_from
+        ? `依 ${event.turnaround_from} 去程原機折返推估，機號尚未正式公布`
+        : "依原機折返推估，機號尚未正式公布",
+    };
+  }
+  if (event?.reg) {
+    return { confidence: "confirmed", confidence_label: "已公布機號", confidence_basis: "預派機號已公布" };
+  }
+  return { confidence: "pending", confidence_label: "機號待公布", confidence_basis: "機號通常於起飛前數小時公布" };
+}
+
+export function annotateEventConfidence(event) {
+  const epoch = event?.scheduled_epoch || event?.sort_epoch || event?.estimated_epoch;
+  return { ...event, ...eventConfidence(event), event_date_tpe: taipeiDateKey(epoch) };
+}
+
+/** 明日（台北）事件：依表定時間日期篩選，附信心標籤，依時間排序。 */
+export function buildTomorrowEvents(events, nowEpoch = Math.floor(Date.now() / 1000)) {
+  const tomorrowKey = taipeiDateKey(nowEpoch + 24 * 3600);
+  return (events || [])
+    .map(annotateEventConfidence)
+    .filter((e) => e.event_date_tpe === tomorrowKey)
+    .sort((a, b) => (a.sort_epoch || 9e12) - (b.sort_epoch || 9e12));
+}
+
+/** 明日分組：上午 <12 / 下午 12-18 / 晚上 >=18（台北時間） */
+export function tomorrowGroup(epochSec) {
+  const iso = formatTaipeiISO(epochSec);
+  if (!iso) return "晚上";
+  const hour = Number(iso.slice(11, 13));
+  if (hour < 12) return "上午";
+  if (hour < 18) return "下午";
+  return "晚上";
+}
+
 /**
  * 解析桃園機場官方日期時間字串 ("2026/12/16", "14:25:00") 為 Unix Epoch (秒，基準 UTC+8)
  */
@@ -962,11 +1012,6 @@ export function loadFlightAwareSnapshot(snapshot, curatedMap, fidsRows = []) {
   return events;
 }
 
-function taipeiDateKey(epoch) {
-  if (!epoch) return "";
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(epoch * 1000));
-}
-
 export function eventDedupeKey(event) {
   const flightNo = normalizeFlightNo(event?.flight_no || "");
   const epoch = event?.sort_epoch || event?.estimated_epoch || event?.scheduled_epoch;
@@ -1187,7 +1232,7 @@ async function main() {
             (e) =>
               e.sort_epoch &&
               e.sort_epoch >= nowEpoch - 2 * 3600 &&
-              e.sort_epoch <= nowEpoch + 24 * 3600 &&
+              e.sort_epoch <= nowEpoch + 48 * 3600 &&
               (e.livery?.auto_detected || isRegistryActive(curatedMap.get(normalizeReg(e.reg))))
           )
           .map((e) => {
@@ -1230,12 +1275,15 @@ async function main() {
   const { cache: photosCache, fetchedCount } = await syncPhotosCache(allRegs);
 
   // 6. 合併去重排序
-  const events = mergeAndSortEvents(combinedSchedule, adsbResult.liveByReg, curatedMap, nowEpoch);
+  const mergedEvents = mergeAndSortEvents(combinedSchedule, adsbResult.liveByReg, curatedMap, nowEpoch);
+  const events = mergedEvents.map(annotateEventConfidence);
   for (const ev of events) {
     if (ev.reg && photosCache[ev.reg]) {
       ev.photo = photosCache[ev.reg];
     }
   }
+  const tomorrowEvents = buildTomorrowEvents(events, nowEpoch);
+  const tomorrowDate = taipeiDateKey(nowEpoch + 24 * 3600);
 
   const liveWorldwide = [...adsbResult.liveByReg.values()]
     .map((live) => {
@@ -1289,6 +1337,10 @@ async function main() {
       tier1_event_count: events.filter((e) => e.livery?.tier === 1).length,
       tier2_event_count: events.filter((e) => e.livery?.tier === 2 && !e.livery?.auto_detected).length,
       flightaware_snapshot_events: flightAwareEvents.length,
+      tomorrow_date: tomorrowDate,
+      tomorrow_events_count: tomorrowEvents.length,
+      tomorrow_confirmed_count: tomorrowEvents.filter((e) => e.confidence === "confirmed").length,
+      tomorrow_inferred_count: tomorrowEvents.filter((e) => e.confidence === "inferred").length,
       flights_scanned: totalScanned,
     },
     health: {
@@ -1309,13 +1361,15 @@ async function main() {
       photos_new_fetched: fetchedCount,
     },
     events,
+    tomorrow_date: tomorrowDate,
+    tomorrow_events: tomorrowEvents,
     live_worldwide: liveWorldwide,
   };
 
   fs.writeFileSync(LIVE_OUT_PATH, JSON.stringify(output, null, 2) + "\n", "utf8");
 
   console.log(
-    `[TPE Livery Radar] Done! FIDS=${totalScanned} (${scheduleSource}) | Events=${events.length} (ARR=${arrCount}, DEP=${depCount}, AutoLivery=${autoCount}) | LiveADSB=${liveWorldwide.length} (${adsbResult.source}) | Photos=${Object.keys(photosCache).length} (+${fetchedCount})`
+    `[TPE Livery Radar] Done! FIDS=${totalScanned} (${scheduleSource}) | Events=${events.length} (ARR=${arrCount}, DEP=${depCount}, AutoLivery=${autoCount}) | Tomorrow(${tomorrowDate})=${tomorrowEvents.length} | LiveADSB=${liveWorldwide.length} (${adsbResult.source}) | Photos=${Object.keys(photosCache).length} (+${fetchedCount})`
   );
 }
 

@@ -339,3 +339,13 @@ button { font-family: inherit; cursor: pointer; }
   .tab-btn { flex: 1 1 0; justify-content: center; padding-inline: 10px; font-size: 14px; }
   .health-right { white-space: normal; }
 }
+
+/* 明日預告 */
+.tomorrow-head { margin: 4px 0 14px; }
+.tomorrow-group { margin-bottom: 22px; }
+.tomorrow-group-title { display: flex; align-items: center; gap: 8px; color: var(--navy); font-size: 16px; margin: 0 0 10px; }
+.tomorrow-group-title .tab-badge { background: #e6edf6; color: var(--navy); }
+.badge-confirmed { background: var(--green, #1a7f4b); color: #fff; }
+.badge-inferred { background: #fdf1de; color: var(--amber); border: 1.5px dashed #e3b96a; }
+.badge-pending { background: #e6edf6; color: var(--navy); }
+.confidence-basis { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
