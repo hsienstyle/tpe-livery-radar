@@ -816,7 +816,11 @@ async function main() {
       const prev = JSON.parse(fs.readFileSync(LIVE_OUT_PATH, "utf8"));
       if (Array.isArray(prev.events)) {
         retainedPrevious = prev.events.filter(
-          (e) => e.sort_epoch && e.sort_epoch >= nowEpoch - 2 * 3600 && e.sort_epoch <= nowEpoch + 24 * 3600
+          (e) =>
+            e.sort_epoch &&
+            e.sort_epoch >= nowEpoch - 2 * 3600 &&
+            e.sort_epoch <= nowEpoch + 24 * 3600 &&
+            (e.livery?.auto_detected || curatedMap.has(normalizeReg(e.reg)))
         );
       }
     } catch {

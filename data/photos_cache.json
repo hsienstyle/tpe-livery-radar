@@ -257,5 +257,19 @@
     "photographer": "RXY",
     "source": "planespotters",
     "fetched_at": "2026-12-16T01:33:36.936Z"
+  },
+  "B-KQU": {
+    "url": "https://t.plnspttrs.net/17920/2018123_2c974c0380_280.jpg",
+    "link": "https://www.planespotters.net/photo/2018123/b-kqu-cathay-pacific-boeing-777-367er?utm_source=api",
+    "photographer": "Bo Luan",
+    "source": "planespotters",
+    "fetched_at": "2026-12-16T01:55:22.310Z"
+  },
+  "HS-THQ": {
+    "url": "https://t.plnspttrs.net/08158/1983057_f04573cf18_280.jpg",
+    "link": "https://www.planespotters.net/photo/1983057/hs-thq-thai-airways-airbus-a350-941?utm_source=api",
+    "photographer": "Ikmal Shahrin",
+    "source": "planespotters",
+    "fetched_at": "2026-12-16T01:55:23.219Z"
   }
 }

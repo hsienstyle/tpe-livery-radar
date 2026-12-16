@@ -29,7 +29,7 @@ function test(name, fn) {
 
 // 1. liveries.json Schema & Uniqueness
 test("liveries.json schema 完整性與機號無重複", () => {
-  assert.ok(Array.isArray(db.aircraft) && db.aircraft.length >= 30, "應至少包含 30 架彩繪機");
+  assert.ok(Array.isArray(db.aircraft) && db.aircraft.length >= 20, "應至少包含 20 架現役驗證彩繪機");
   const seen = new Set();
   for (const ac of db.aircraft) {
     const reg = normalizeReg(ac.reg);

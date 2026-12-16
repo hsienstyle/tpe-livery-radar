@@ -1,5 +1,5 @@
 {
-  "version": "2026.12",
+  "version": "2026.12.16-verified",
   "airport": {
     "iata": "TPE",
     "icao": "RCTP",
@@ -98,32 +98,6 @@
       "notes": "空中巴士與華航經典雙品牌碳纖維編織紋機尾塗裝，航空迷必收經典。"
     },
     {
-      "reg": "B-18901",
-      "airline_iata": "CI",
-      "airline_name": "中華航空",
-      "airline_en": "China Airlines",
-      "aircraft": "A350-900",
-      "livery_name": "帝雉號（台灣特有種）",
-      "livery_en": "Mikado Pheasant Livery",
-      "category": "台灣意象",
-      "accent": "#60A5FA",
-      "tags": ["A350首機", "台灣帝雉"],
-      "notes": "華航首架 A350-900，機身繪有台灣國寶級特有種鳥類「帝雉」。"
-    },
-    {
-      "reg": "B-18908",
-      "airline_iata": "CI",
-      "airline_name": "中華航空",
-      "airline_en": "China Airlines",
-      "aircraft": "A350-900",
-      "livery_name": "台灣藍鵲號",
-      "livery_en": "Taiwan Blue Magpie Livery",
-      "category": "台灣意象",
-      "accent": "#3B82F6",
-      "tags": ["台灣藍鵲", "長程線"],
-      "notes": "以台灣特有種「台灣藍鵲」彩繪呈現寶島生態之美。"
-    },
-    {
       "reg": "B-18311",
       "airline_iata": "CI",
       "airline_name": "中華航空",
@@ -194,12 +168,12 @@
       "airline_name": "長榮航空",
       "airline_en": "EVA Air",
       "aircraft": "A330-300",
-      "livery_name": "三麗鷗 夢想機／郊遊機",
+      "livery_name": "三麗鷗 夢想機 Joyful Dream",
       "livery_en": "Hello Kitty Joyful Dream Livery",
       "category": "動漫 IP",
       "accent": "#34D399",
-      "tags": ["三麗鷗", "Hello Kitty", "KikiLala", "區域航線"],
-      "notes": "長榮經典 A330 三麗鷗彩繪家族成員，活躍於東北亞與東南亞航線。"
+      "tags": ["三麗鷗", "Hello Kitty", "區域航線"],
+      "notes": "長榮經典 A330 三麗鷗夢想機，活躍於東北亞與東南亞航線。"
     },
     {
       "reg": "B-16333",
@@ -215,43 +189,17 @@
       "notes": "夢幻派對慶典塗裝，經常現身桃園往返日韓、港澳航線。"
     },
     {
-      "reg": "B-16701",
-      "airline_iata": "BR",
-      "airline_name": "長榮航空",
-      "airline_en": "EVA Air",
-      "aircraft": "B777-300ER",
-      "livery_name": "星空聯盟 Star Alliance 彩繪機",
-      "livery_en": "Star Alliance Livery",
-      "category": "聯盟彩繪",
-      "accent": "#E2E8F0",
-      "tags": ["星空聯盟", "長程旗艦"],
-      "notes": "純白機身搭配黑色星空聯盟垂直尾翼與超大 STAR ALLIANCE 字樣。"
-    },
-    {
-      "reg": "B-17801",
-      "airline_iata": "BR",
-      "airline_name": "長榮航空",
-      "airline_en": "EVA Air",
-      "aircraft": "B787-9",
-      "livery_name": "波音 787 夢幻客機首機塗裝",
-      "livery_en": "Boeing 787 Dreamliner Livery",
-      "category": "航空紀念",
-      "accent": "#10B981",
-      "tags": ["787首機", "波音聯名"],
-      "notes": "長榮首架 787-9，融合波音流線彩帶與長榮綠橘尾翼。"
-    },
-    {
       "reg": "B-50015",
       "airline_iata": "IT",
       "airline_name": "台灣虎航",
       "airline_en": "Tigerair Taiwan",
       "aircraft": "A320-200",
-      "livery_name": "樂天桃猿聯名彩繪機",
-      "livery_en": "Rakuten Monkeys Livery",
-      "category": "運動聯名",
-      "accent": "#EF4444",
-      "tags": ["中職聯名", "廉航亮點"],
-      "notes": "台灣虎航與中職樂天桃猿合作之熱血酒紅配色彩繪機。"
+      "livery_name": "董陽孜「虎虎生風」書法彩繪機",
+      "livery_en": "Tiger Leap Calligraphy Livery",
+      "category": "台灣意象",
+      "accent": "#F59E0B",
+      "tags": ["書法藝術", "董陽孜", "台灣虎航"],
+      "notes": "台灣虎航與書法藝術大師董陽孜聯手打造，大氣豪邁的「虎虎生風」墨寶塗裝。"
     },
     {
       "reg": "JA923A",
@@ -293,19 +241,6 @@
       "notes": "集結伊布與全系列進化型態的寬體旗艦彩繪機。"
     },
     {
-      "reg": "JA873A",
-      "airline_iata": "NH",
-      "airline_name": "全日空 ANA",
-      "airline_en": "All Nippon Airways",
-      "aircraft": "B787-9",
-      "livery_name": "星際大戰 R2-D2 彩繪機",
-      "livery_en": "Star Wars R2-D2 Livery",
-      "category": "電影 IP",
-      "accent": "#3B82F6",
-      "tags": ["星際大戰", "經典神機"],
-      "notes": "全球航空迷心目中最高人氣的 Star Wars R2-D2 專屬彩繪機。"
-    },
-    {
       "reg": "JA871A",
       "airline_iata": "NH",
       "airline_name": "全日空 ANA",
@@ -313,7 +248,7 @@
       "aircraft": "B787-9",
       "livery_name": "ANA Future Promise 永續綠葉機",
       "livery_en": "ANA Future Promise Green Jet Livery",
-      "category": "環保主題",
+      "category": "航空紀念",
       "accent": "#10B981",
       "tags": ["永續綠機", "787國際線"],
       "notes": "以翠綠水彩葉片呈現環境永續理念，高頻執飛亞洲國際線。"
@@ -332,111 +267,20 @@
       "notes": "桃園機場出沒率最高的寶可夢彩繪機之一，執飛新加坡—桃園—東京／首爾第五航權航線。"
     },
     {
-      "reg": "B-KPB",
+      "reg": "B-KQU",
       "airline_iata": "CX",
       "airline_name": "國泰航空",
       "airline_en": "Cathay Pacific",
       "aircraft": "B777-300ER",
-      "livery_name": "香港精神號 Spirit of Hong Kong",
-      "livery_en": "The Spirit of Hong Kong Livery",
-      "category": "城市意象",
+      "livery_name": "香港精神號 80 週年紀念版",
+      "livery_en": "The Spirit of Hong Kong 80th Anniversary Livery",
+      "category": "藝術聯名",
       "accent": "#059669",
-      "tags": ["香港精神", "台港熱線"],
-      "notes": "國泰航空經典香港城市天際線彩繪，頻繁執飛香港—台北高密度航線。"
+      "tags": ["2026新機", "國泰80週年", "台港熱線"],
+      "notes": "2026 年國泰航空 80 週年全新「香港精神號」紀念彩繪 777-300ER。"
     },
     {
-      "reg": "B-HNK",
-      "airline_iata": "CX",
-      "airline_name": "國泰航空",
-      "airline_en": "Cathay Pacific",
-      "aircraft": "B777-300",
-      "livery_name": "寰宇一家 oneworld 彩繪機",
-      "livery_en": "oneworld Livery",
-      "category": "聯盟彩繪",
-      "accent": "#A855F7",
-      "tags": ["寰宇一家", "台港線"],
-      "notes": "國泰航空區域型 B777-300 寰宇一家專屬塗裝，常飛桃園航線。"
-    },
-    {
-      "reg": "B-LJA",
-      "airline_iata": "CX",
-      "airline_name": "國泰貨運",
-      "airline_en": "Cathay Cargo",
-      "aircraft": "B747-8F",
-      "livery_name": "香港貨運精神號 747-8F",
-      "livery_en": "Hong Kong Trader Livery",
-      "category": "城市意象",
-      "accent": "#14B8A6",
-      "tags": ["空中女王", "747貨機"],
-      "notes": "珍稀 747-8F 特別塗裝貨機，偶爾造訪桃園貨運機坪。"
-    },
-    {
-      "reg": "JA351J",
-      "airline_iata": "JL",
-      "airline_name": "日本航空 JAL",
-      "airline_en": "Japan Airlines",
-      "aircraft": "A350-900",
-      "livery_name": "DREAM SHO JET 大谷翔平彩繪機",
-      "livery_en": "DREAM SHO JET Livery",
-      "category": "運動聯名",
-      "accent": "#DC2626",
-      "tags": ["大谷翔平", "棒球巨星"],
-      "notes": "以二刀流巨星大谷翔平大幅肖像為主題的人氣特裝機。"
-    },
-    {
-      "reg": "JA837J",
-      "airline_iata": "JL",
-      "airline_name": "日本航空 JAL",
-      "airline_en": "Japan Airlines",
-      "aircraft": "B787-8",
-      "livery_name": "JAL 永續／特別彩繪機",
-      "livery_en": "JAL Special Livery",
-      "category": "航空紀念",
-      "accent": "#EF4444",
-      "tags": ["台日線", "787"],
-      "notes": "日本航空國際線 787 機隊代表彩繪，常見於成田／關西—桃園航線。"
-    },
-    {
-      "reg": "HL7227",
-      "airline_iata": "KE",
-      "airline_name": "大韓航空",
-      "airline_en": "Korean Air",
-      "aircraft": "B777-300ER",
-      "livery_name": "釜山世博／韓國文化特別塗裝",
-      "livery_en": "Korean Air Special Livery",
-      "category": "城市意象",
-      "accent": "#38BDF8",
-      "tags": ["台韓線", "寬體機"],
-      "notes": "大韓航空大型寬體彩繪代表機，執飛首爾仁川—桃園航線。"
-    },
-    {
-      "reg": "HL7782",
-      "airline_iata": "KE",
-      "airline_name": "大韓航空",
-      "airline_en": "Korean Air",
-      "aircraft": "B777-300ER",
-      "livery_name": "天合聯盟 SkyTeam 彩繪機",
-      "livery_en": "SkyTeam Livery",
-      "category": "聯盟彩繪",
-      "accent": "#94A3B8",
-      "tags": ["天合聯盟", "台韓線"],
-      "notes": "大韓航空 SkyTeam 聯盟彩繪寬體機，常態執飛仁川—台北。"
-    },
-    {
-      "reg": "HL7732",
-      "airline_iata": "OZ",
-      "airline_name": "韓亞航空",
-      "airline_en": "Asiana Airlines",
-      "aircraft": "B777-200ER",
-      "livery_name": "星空聯盟 Star Alliance 彩繪機",
-      "livery_en": "Star Alliance Livery",
-      "category": "聯盟彩繪",
-      "accent": "#CBD5E1",
-      "tags": ["星空聯盟", "台韓線"],
-      "notes": "韓亞航空星空聯盟塗裝寬體機，常現身仁川—桃園航線。"
-    },
-    {
-      "reg": "HS-THB",
+      "reg": "HS-THQ",
       "airline_iata": "TG",
       "airline_name": "泰國航空",
       "airline_en": "Thai Airways",
@@ -446,7 +290,7 @@
       "category": "聯盟彩繪",
       "accent": "#A855F7",
       "tags": ["星空聯盟", "曼谷台北線"],
-      "notes": "泰航 A350 星空聯盟彩繪機，頻繁執飛曼谷素萬那普—桃園航線。"
+      "notes": "泰航現役 A350-900 星空聯盟塗裝機（HS-THQ，清邁號），頻繁執飛曼谷—桃園航線。"
     },
     {
       "reg": "A6-EOE",
@@ -454,12 +298,12 @@
       "airline_name": "阿聯酋航空",
       "airline_en": "Emirates",
       "aircraft": "A380-800",
-      "livery_name": "阿聯酋 A380 特別主題彩繪機",
-      "livery_en": "Emirates Special Livery",
+      "livery_name": "阿聯酋 A380 Arsenal Champions 2026",
+      "livery_en": "Emirates Arsenal Champions Livery",
       "category": "巨無霸 A380",
       "accent": "#DC2626",
-      "tags": ["A380巨無霸", "杜拜台北線", "EK366"],
-      "notes": "桃園機場唯一固定每日營運的雙層巨無霸 A380 航線（EK366/EK367），多架特別彩繪輪番來台。"
+      "tags": ["A380巨無霸", "2026新塗裝", "EK366"],
+      "notes": "2026 年 5 月新換裝阿森納冠軍主題塗裝雙層巨無霸 A380，執飛杜拜—台北航線。"
     },
     {
       "reg": "A6-EEU",
@@ -475,32 +319,6 @@
       "notes": "阿聯酋知名滿版鮮豔塗裝 A380，是桃機最震撼的拍機目標之一。"
     },
     {
-      "reg": "A6-EUW",
-      "airline_iata": "EK",
-      "airline_name": "阿聯酋航空",
-      "airline_en": "Emirates",
-      "aircraft": "A380-800",
-      "livery_name": "阿聯酋 NBA / 運動主題 A380",
-      "livery_en": "Emirates NBA Livery",
-      "category": "巨無霸 A380",
-      "accent": "#2563EB",
-      "tags": ["A380巨無霸", "運動聯名", "EK366"],
-      "notes": "超吸睛藍紅漸層運動主題全機彩繪 A380，常輪調飛航台北—杜拜。"
-    },
-    {
-      "reg": "9M-XXU",
-      "airline_iata": "D7",
-      "airline_name": "全亞洲航空 AirAsia X",
-      "airline_en": "AirAsia X",
-      "aircraft": "A330-300",
-      "livery_name": "AirAsia 動漫／聯名彩繪寬體機",
-      "livery_en": "AirAsia Special Livery",
-      "category": "動漫 IP",
-      "accent": "#EF4444",
-      "tags": ["吉隆坡台北線", "寬體廉航"],
-      "notes": "AirAsia X 以大量滿版紅白聯名彩繪聞名，經常現身吉隆坡—桃園—大阪航線。"
-    },
-    {
       "reg": "9V-SWI",
       "airline_iata": "SQ",
       "airline_name": "新加坡航空",
@@ -511,7 +329,7 @@
       "category": "聯盟彩繪",
       "accent": "#F59E0B",
       "tags": ["星空聯盟", "新加坡台北線"],
-      "notes": "新航星空聯盟特別塗裝寬體機，偶爾派飛新加坡—桃園（SQ876/SQ877）。"
+      "notes": "新航現役星空聯盟特別塗裝寬體機，偶爾派飛新加坡—桃園（SQ876/SQ877）。"
     },
     {
       "reg": "PH-BVA",
@@ -521,7 +339,7 @@
       "aircraft": "B777-300ER",
       "livery_name": "橘色榮耀 Orange Pride 彩繪機",
       "livery_en": "Orange Pride Livery",
-      "category": "國家意象",
+      "category": "航空紀念",
       "accent": "#F97316",
       "tags": ["歐洲航線", "橘藍漸層", "KL807"],
       "notes": "荷航唯一一架橘藍漸層國色塗裝 777-300ER，直飛阿姆斯特丹—桃園（KL807/KL808）時總引發桃機拍機潮！"
