@@ -463,4 +463,19 @@ test("FlightAware 快照新鮮度判定與 AeroDataBox 4 小時智慧節流", ()
   assert.equal(shouldFetchAeroDataBox("2026-12-15T23:30:00.000Z", now, 4), true, "4.5 小時前抓過應放行更新");
 });
 
+// 21. Overflight & non-TPE regression guard: NH829 (NRT->BOM) / IT262 (KHH->JPN) must NEVER be fabricated as TPE ARR
+test("過境防誤判：未命中桃機班表之高空過境班機 (NH829 / IT262) 不得誤列為桃機即將抵達", () => {
+  const now = Math.floor(Date.parse("2026-12-16T13:15:00+08:00") / 1000);
+  const liveByReg = new Map([
+    ["JA894A", { reg: "JA894A", callsign: "ANA829", alt_ft: 34000, gs_kt: 442, distance_km: 477, on_ground: false, heading_toward_tpe: true, at_tpe_ground: false }],
+    ["B-50021", { reg: "B-50021", callsign: "TTW262", alt_ft: 32975, gs_kt: 450, distance_km: 75, on_ground: false, heading_toward_tpe: true, at_tpe_ground: false }],
+    ["9V-OJJ", { reg: "9V-OJJ", callsign: "", alt_ft: 0, gs_kt: 0, distance_km: 1, on_ground: true, heading_toward_tpe: false, at_tpe_ground: true }],
+  ]);
+  const merged = mergeAndSortEvents([], liveByReg, curatedMap, now);
+  assert.equal(merged.find((e) => e.reg === "JA894A"), undefined, "NH829 高空過境不得誤列為抵達桃機");
+  assert.equal(merged.find((e) => e.reg === "B-50021"), undefined, "IT262 飛越台灣不得誤列為抵達桃機");
+  const groundDep = merged.find((e) => e.reg === "9V-OJJ");
+  assert.ok(groundDep && groundDep.direction === "DEP", "真正停在桃機地面開機的彩繪機仍應保留顯示");
+});
+
 console.log(`\n🎉 全部 ${passed} 項單元測試通過！`);

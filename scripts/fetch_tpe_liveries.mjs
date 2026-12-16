@@ -1243,25 +1243,19 @@ export function mergeAndSortEvents(scheduleFlights, liveByReg, curatedMap, nowEp
     }
   }
 
-  // 若有正在飛向桃機（1,800 km 內）或正停在桃機地面開機的彩繪機，但未命中 FIDS 班號，主動由 ADS-B 補位！
+  // 僅針對「已停在桃園機場地面開機」但尚未命中 FIDS 班號的彩繪機由 ADS-B 補位；
+  // 嚴禁將高空過境台灣（如 NRT→BOM 的 NH829）或飛往高雄／松山等其他機場之空中班機誤判為即將抵達桃機！
   const scheduledRegs = new Set([...dedup.values()].map((x) => x.reg).filter(Boolean));
   for (const [reg, live] of liveByReg.entries()) {
     const curated = curatedMap.get(reg);
     if (!isRegistryActive(curated) || scheduledRegs.has(reg)) continue;
+    if (!live.at_tpe_ground) continue;
 
-    const nearIncoming =
-      !live.on_ground && live.distance_km !== null && live.distance_km <= 1800 && live.heading_toward_tpe;
-    if (!nearIncoming && !live.at_tpe_ground) continue;
-
-    const estMinutes =
-      nearIncoming && live.gs_kt && live.gs_kt > 100
-        ? Math.round((live.distance_km / (live.gs_kt * 1.852)) * 60)
-        : 20;
-    const estEpoch = nowEpoch + estMinutes * 60;
+    const estEpoch = nowEpoch + 20 * 60;
 
     dedup.set(`ADSB_${reg}`, {
       id: `ADSB_${reg}_${nowEpoch}`,
-      direction: live.at_tpe_ground ? "DEP" : "ARR",
+      direction: "DEP",
       flight_no: callsignToFlightKey(live.callsign, curated.airline_iata) || live.callsign || reg,
       callsign: live.callsign || "",
       reg,
@@ -1270,7 +1264,7 @@ export function mergeAndSortEvents(scheduleFlights, liveByReg, curatedMap, nowEp
       aircraft_code: live.aircraft_type || curated.aircraft,
       aircraft_text: curated.aircraft,
       remote_iata: "",
-      remote_city: live.at_tpe_ground ? "桃園機場地面開機滑行" : `距桃機 ${live.distance_km} km 進場中`,
+      remote_city: "桃園機場地面開機滑行",
       remote_country: "",
       terminal: "",
       gate: "",
@@ -1281,7 +1275,7 @@ export function mergeAndSortEvents(scheduleFlights, liveByReg, curatedMap, nowEp
       sort_epoch: estEpoch,
       scheduled_tpe: null,
       estimated_tpe: formatTaipeiISO(estEpoch),
-      status_text: live.at_tpe_ground ? "桃機地面開機中" : `ADS-B 偵測進場（約 ${estMinutes} 分）`,
+      status_text: "桃機地面開機中",
       status_live: true,
       source: "adsb_lol_radar",
       livery: liveryFromRegistry(curated),
@@ -1409,6 +1403,7 @@ async function main() {
     retainedPrevious = prevSnapshot.events
       .filter(
         (e) =>
+          e.source !== "adsb_lol_radar" &&
           e.sort_epoch &&
           e.sort_epoch >= nowEpoch - 2 * 3600 &&
           e.sort_epoch <= nowEpoch + 48 * 3600 &&
