@@ -1,11 +1,11 @@
 {
-  "name": "桃園機場彩繪機預告雷達",
+  "name": "桃園機場彩繪機儀表板",
   "short_name": "桃機彩繪機",
-  "description": "提前掌握桃園國際機場 (TPE) 即將抵達與出發的全球彩繪機，支援 Livery 自動偵測與 ADS-B 即時追蹤。",
+  "description": "桃園國際機場 (TPE) 即將抵達與出發彩繪機：精選核實名單、FlightAware 預派機號、官方班表與 ADS-B 即時追蹤。",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#111113",
-  "theme_color": "#111113",
+  "background_color": "#f4f6f8",
+  "theme_color": "#162a44",
   "icons": [
     {
       "src": "assets/icon.svg",

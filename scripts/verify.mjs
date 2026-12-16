@@ -10,13 +10,19 @@ import {
   analyzeRctpMetar,
   callsignToFlightKey,
   detectSpecialLivery,
+  eventDedupeKey,
   haversineKm,
+  isRegistryActive,
+  loadFlightAwareSnapshot,
   matchAdsbWithTaoyuanFids,
   mergeAndSortEvents,
+  mergeDuplicateEvents,
+  normalizeFlightNo,
   normalizeReg,
   parseTaoyuanFidsText,
   predictTurnaroundArrivals,
 } from "./fetch_tpe_liveries.mjs";
+import { snapshotFromFlightAware } from "./make_flightaware_snapshot.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -207,6 +213,121 @@ test("RCTP METAR 風向自動預判 05 / 23 跑道與拍機點", () => {
 test("Haversine 距離計算精準度 (TPE -> NRT)", () => {
   const km = haversineKm(25.0777, 121.2328, 35.7647, 140.3864);
   assert.ok(km > 2100 && km < 2250);
+});
+
+
+// 11. Tiered registry schema: tier/kind/status, excluded tombstones
+test("分層名單 schema：tier/kind/status 合法、排除清單完整", () => {
+  for (const ac of db.aircraft) {
+    assert.ok([1, 2].includes(ac.tier), `${ac.reg} tier 不合法`);
+    assert.ok(["theme", "alliance", "sticker"].includes(ac.kind), `${ac.reg} kind 不合法`);
+    assert.ok(["active", "unverified", "removed"].includes(ac.status), `${ac.reg} status 不合法`);
+    if (ac.tier === 1 && ac.status === "active") {
+      assert.ok(ac.last_verified, `${ac.reg} 精選核實應有 last_verified`);
+    }
+    if (ac.status === "unverified") {
+      assert.equal(ac.last_verified, null, `${ac.reg} 待核實不得假裝已核實`);
+    }
+  }
+  assert.ok(Array.isArray(db.excluded_liveries) && db.excluded_liveries.length >= 2);
+  for (const ex of db.excluded_liveries) {
+    for (const f of ["reg", "livery", "removed_date", "reason", "source_url"]) assert.ok(ex[f], `excluded 缺 ${f}`);
+    const tomb = curatedMap.get(normalizeReg(ex.reg));
+    assert.ok(tomb && tomb.status === "removed" && tomb.enabled === false, `${ex.reg} 應為停用墓碑紀錄`);
+    assert.equal(isRegistryActive(tomb), false);
+  }
+});
+
+// 12. Removed liveries never match (B-18055 Zootopia 2, B-16331 retired)
+test("已移除塗裝永遠不命中（B-18055 動物方城市2、B-16331 退役）", () => {
+  for (const reg of ["B-18055", "B-16331"]) {
+    const res = detectSpecialLivery(
+      { reg, airline_name: "China Airlines (Zootopia 2 Livery)", airline_iata: "CI", aircraft_code: "B77W" },
+      curatedMap, keywords
+    );
+    assert.equal(res, null, `${reg} 不得被自動偵測重新加入`);
+  }
+  const snap = loadFlightAwareSnapshot(
+    { flights: [{ direction: "ARR", flight_no: "CI52", registration: "B-18055", sort_epoch: 1797300000 }] },
+    curatedMap, []
+  );
+  assert.equal(snap.length, 0, "FlightAware 快照不得產生 B-18055 事件");
+});
+
+// 13. FlightAware snapshot conversion + official FIDS enrichment
+test("FlightAware 快照轉換與官方 FIDS 登機門補齊", () => {
+  const epoch = Math.floor(Date.parse("2026-12-16T13:35:00+08:00") / 1000);
+  const fidsRows = parseTaoyuanFidsText(
+    "2,D,CI,中華航空              , 783, A4,2026/12/16,13:35:00,2026/12/16,13:35:00,SGN,Ho Chi Minh,胡志明市,準時ON TIME            ,B777-300ER,,,,    ,    ",
+    false
+  );
+  const events = loadFlightAwareSnapshot(
+    { flights: [{ direction: "DEP", flight_no: "CI0783", registration: "B-18007", gate: "ZZ", sort_epoch: epoch, scheduled_epoch: epoch, estimated_epoch: epoch, remote_iata: "SGN" }] },
+    curatedMap, fidsRows
+  );
+  assert.equal(events.length, 1);
+  assert.equal(events[0].flight_no, "CI783");
+  assert.equal(events[0].gate, "A4", "官方 FIDS 登機門優先於 FlightAware");
+  assert.equal(events[0].terminal, "2");
+  assert.deepEqual(events[0].sources.sort(), ["flightaware", "taoyuan_fids"]);
+  assert.equal(events[0].livery.tier, 1);
+  assert.equal(events[0].livery.kind, "theme");
+});
+
+// 14. Duplicate merge: confirmed source supersedes turnaround prediction, sources union
+test("同班次多來源去重：確認來源取代折返預告、來源聯集、官方 gate 優先", () => {
+  const epoch = Math.floor(Date.parse("2026-12-16T16:50:00+08:00") / 1000);
+  const predicted = {
+    direction: "ARR", flight_no: "JX801", reg: "B-58553", gate: "B4", terminal: "1",
+    sort_epoch: epoch, predicted_turnaround: true, turnaround_from: "JX800",
+    source: "taoyuan_turnaround_predict", status_text: "準時 · 原機折返 (JX800)",
+    livery: { tier: 1, kind: "theme", auto_detected: false },
+  };
+  const confirmed = {
+    direction: "ARR", flight_no: "JX801", reg: "B-58553", gate: "", terminal: "",
+    sort_epoch: epoch + 600, predicted_turnaround: false,
+    source: "flightaware", status_text: "預派機號已確認",
+    livery: { tier: 1, kind: "theme", auto_detected: false },
+  };
+  assert.equal(eventDedupeKey(predicted), eventDedupeKey(confirmed));
+  const merged = mergeDuplicateEvents([predicted, confirmed]);
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].predicted_turnaround, false);
+  assert.equal(merged[0].gate, "B4");
+  assert.ok(merged[0].sources.includes("flightaware") && merged[0].sources.includes("turnaround"));
+});
+
+// 15. Snapshot builder matches registry and drops removed/unregistered
+test("快照產生器：比對名單、排除已移除與未登錄機號", () => {
+  const nowEpoch = Math.floor(Date.parse("2026-12-16T11:00:00+08:00") / 1000);
+  const mk = (ident, reg, iso) => ({
+    ident_iata: ident, registration: reg, cancelled: false,
+    scheduled_gate_arrival_at: { user_local: iso }, estimated_gate_arrival_at: { user_local: iso },
+    origin: { code_iata: "SGN", city: "Ho Chi Minh" }, gate_destination: "A9",
+  });
+  const snap = snapshotFromFlightAware(
+    { body: { scheduled_arrivals: [
+      mk("CI784", "B-18007", "2026-12-16T21:40:00+08:00"),
+      mk("CI52", "B-18055", "2026-12-17T04:20:00+08:00"),
+      mk("CI999", "B-99999", "2026-12-16T20:00:00+08:00"),
+    ] } },
+    { body: { scheduled_departures: [] } },
+    db, nowEpoch
+  );
+  assert.equal(snap.matched_count, 1);
+  assert.equal(snap.flights[0].registration, "B-18007");
+  assert.equal(normalizeFlightNo("CI0783"), "CI783");
+});
+
+// 16. Tier 2 entries are unverified by default (UI default-hides them)
+test("擴充名單預設待核實（主時間軸預設隱藏的資料基礎）", () => {
+  const tier2 = db.aircraft.filter((a) => a.tier === 2);
+  assert.ok(tier2.length > 400);
+  const unverified = tier2.filter((a) => a.status === "unverified");
+  assert.ok(unverified.length > 400, "絕大多數擴充名單應為待核實");
+  for (const ac of tier2.filter((a) => a.status === "active")) {
+    assert.ok(ac.last_verified && ac.source_url, `${ac.reg} 已核實擴充條目須附來源與日期`);
+  }
 });
 
 console.log(`\n🎉 全部 ${passed} 項單元測試通過！`);

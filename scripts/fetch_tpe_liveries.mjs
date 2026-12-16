@@ -88,6 +88,46 @@ export function normalizeReg(reg) {
 /**
  * 將 ADS-B ICAO 呼號（如 "CAL0101", "SJX001", "EVA198", "TGW898"）轉成桃機標準鍵 "CI101", "JX1", "BR198", "TR898"
  */
+
+export function normalizeFlightNo(flightNo) {
+  if (!flightNo || typeof flightNo !== "string") return "";
+  const clean = flightNo.trim().toUpperCase().replace(/[\s-]/g, "");
+  const m = clean.match(/^([A-Z0-9]{2})0*([1-9][0-9]{0,3}[A-Z]?)$/);
+  return m ? `${m[1]}${m[2]}` : clean;
+}
+
+export function isRegistryActive(entry) {
+  return Boolean(entry) && entry.enabled !== false && !["removed", "expired", "retired"].includes(entry.status);
+}
+
+export function liveryFromRegistry(entry, matchMode = "curated") {
+  if (!entry) return null;
+  const tier = entry.tier ?? 1;
+  return {
+    reg: normalizeReg(entry.reg),
+    match_mode: matchMode,
+    auto_detected: false,
+    is_curated: tier === 1,
+    tier,
+    tier_label: entry.tier_label || (tier === 2 ? "擴充名單" : "精選核實"),
+    kind: entry.kind || "theme",
+    source_url: entry.source_url || null,
+    last_verified: entry.last_verified || null,
+    status: entry.status || (tier === 2 ? "unverified" : "active"),
+    valid_from: entry.valid_from || null,
+    valid_to: entry.valid_to || null,
+    airline_iata: entry.airline_iata || "",
+    airline_name: entry.airline_name || "",
+    aircraft: entry.aircraft || "",
+    livery_name: entry.livery_name,
+    livery_en: entry.livery_en || "",
+    category: entry.category,
+    accent: entry.accent,
+    tags: entry.tags || [],
+    notes: entry.notes || "",
+  };
+}
+
 export function callsignToFlightKey(callsign, fallbackIata = "") {
   if (!callsign || typeof callsign !== "string") return "";
   const clean = callsign.trim().toUpperCase().replace(/\s+/g, "");
@@ -156,7 +196,9 @@ export function parseTaoyuanDateTime(dateStr, timeStr) {
  */
 export function detectSpecialLivery(candidate, curatedMap, keywords) {
   const reg = normalizeReg(candidate.reg);
-  const curated = reg ? curatedMap.get(reg) || null : null;
+  const curatedEntry = reg ? curatedMap.get(reg) || null : null;
+  if (curatedEntry && !isRegistryActive(curatedEntry)) return null;
+  const curated = curatedEntry;
 
   const textPool = [
     candidate.owner_name || "",
@@ -212,6 +254,13 @@ export function detectSpecialLivery(candidate, curatedMap, keywords) {
     reg: reg || "UNKNOWN",
     match_mode: curated && autoDetected ? "both" : curated ? "curated" : "auto_livery",
     auto_detected: !curated,
+    is_curated: curated ? (curated.tier ?? 1) === 1 : false,
+    tier: curated ? curated.tier ?? 1 : 2,
+    tier_label: curated ? curated.tier_label || ((curated.tier ?? 1) === 2 ? "擴充名單" : "精選核實") : "自動偵測",
+    kind: curated?.kind || (/alliance|skyteam|oneworld/i.test(textPool) ? "alliance" : "theme"),
+    source_url: curated?.source_url || null,
+    last_verified: curated?.last_verified || null,
+    status: curated?.status || "unverified",
     airline_iata: curated?.airline_iata || candidate.airline_iata || "",
     airline_name: curated?.airline_name || cleanAirlineBase || candidate.airline_iata || "未知航空",
     aircraft: curated?.aircraft || candidate.aircraft_code || candidate.aircraft_text || "未知機型",
@@ -556,7 +605,7 @@ export function matchAdsbWithTaoyuanFids(liveByReg, fidsByFlightKey, curatedMap,
 
   for (const [reg, live] of liveByReg.entries()) {
     const curated = curatedMap.get(reg);
-    if (!curated) continue;
+    if (!isRegistryActive(curated)) continue;
 
     const flightKey = callsignToFlightKey(live.callsign, curated.airline_iata);
     if (!flightKey || !fidsByFlightKey.has(flightKey)) continue;
@@ -612,20 +661,7 @@ export function matchAdsbWithTaoyuanFids(liveByReg, fidsByFlightKey, curatedMap,
       status_text: best.status_text,
       status_live: true,
       source: "taoyuan_fids_adsb",
-      livery: {
-        reg,
-        match_mode: "curated",
-        auto_detected: false,
-        airline_iata: curated.airline_iata,
-        airline_name: curated.airline_name,
-        aircraft: curated.aircraft,
-        livery_name: curated.livery_name,
-        livery_en: curated.livery_en || "",
-        category: curated.category,
-        accent: curated.accent,
-        tags: curated.tags || [],
-        notes: curated.notes || "",
-      },
+      livery: liveryFromRegistry(curated),
     });
   }
 
@@ -645,7 +681,7 @@ export function predictTurnaroundArrivals(liveByReg, fidsByFlightKey, curatedMap
 
   for (const [reg, live] of liveByReg.entries()) {
     const curated = curatedMap.get(reg);
-    if (!curated || !TPE_HOME_CARRIERS.has(curated.airline_iata)) continue;
+    if (!isRegistryActive(curated) || !TPE_HOME_CARRIERS.has(curated.airline_iata)) continue;
     // 僅針對短中程亞洲線（<= 5,000 km），排除跨洋長程班機誤配
     if (live.distance_km !== null && live.distance_km > 5000) continue;
 
@@ -715,20 +751,7 @@ export function predictTurnaroundArrivals(liveByReg, fidsByFlightKey, curatedMap
       predicted_turnaround: true,
       turnaround_from: dep.flight_no,
       source: "taoyuan_turnaround_predict",
-      livery: {
-        reg,
-        match_mode: "curated",
-        auto_detected: false,
-        airline_iata: curated.airline_iata,
-        airline_name: curated.airline_name,
-        aircraft: curated.aircraft,
-        livery_name: curated.livery_name,
-        livery_en: curated.livery_en || "",
-        category: curated.category,
-        accent: curated.accent,
-        tags: [...(curated.tags || []).slice(0, 3), `折返預告(${dep.flight_no})`],
-        notes: curated.notes || "",
-      },
+      livery: liveryFromRegistry(curated),
     });
   }
 
@@ -845,11 +868,151 @@ async function syncPhotosCache(regs) {
 /**
  * 合併排班與即時 ADS-B 資訊、去重與時間軸排序
  */
+
+
+export const SOURCE_LABELS = {
+  flightaware: "預派機號 FlightAware",
+  taoyuan_fids: "官方班表",
+  adsb: "ADS-B",
+  turnaround: "折返預告",
+  aerodatabox: "AeroDataBox",
+  airlabs: "AirLabs",
+};
+
+export function eventSources(event) {
+  const set = new Set(event?.sources || []);
+  const src = event?.source || "";
+  if (src.includes("flightaware")) set.add("flightaware");
+  if (src.includes("taoyuan_fids")) set.add("taoyuan_fids");
+  if (src.includes("adsb")) set.add("adsb");
+  if (src.includes("turnaround") || event?.predicted_turnaround) set.add("turnaround");
+  if (src === "aerodatabox") set.add("aerodatabox");
+  if (src === "airlabs") set.add("airlabs");
+  if (event?.live_adsb) set.add("adsb");
+  return [...set].filter(Boolean);
+}
+
+function epochFromIso(iso) {
+  if (!iso) return null;
+  const ms = Date.parse(iso);
+  return Number.isNaN(ms) ? null : Math.floor(ms / 1000);
+}
+
+/**
+ * 讀取 data/flightaware_snapshot.json（由 Muse 排程或 scripts/make_flightaware_snapshot.mjs 產生）：
+ * FlightAware 預派機號比對分層名單，並以桃園官方 FIDS 補齊航廈／登機門／行李轉盤。
+ */
+export function loadFlightAwareSnapshot(snapshot, curatedMap, fidsRows = []) {
+  if (!snapshot || !Array.isArray(snapshot.flights)) return [];
+  const fidsByKey = new Map();
+  for (const row of fidsRows || []) {
+    if (!row?.flight_no) continue;
+    const key = `${row.direction}|${normalizeFlightNo(row.flight_no)}`;
+    if (!fidsByKey.has(key)) fidsByKey.set(key, []);
+    fidsByKey.get(key).push(row);
+  }
+  const events = [];
+  for (const flight of snapshot.flights) {
+    const reg = normalizeReg(flight.registration || flight.reg || "");
+    if (!reg || flight.cancelled) continue;
+    const entry = curatedMap?.get(reg);
+    if (!isRegistryActive(entry)) continue;
+    const direction = flight.direction === "DEP" ? "DEP" : "ARR";
+    const flightNo = normalizeFlightNo(flight.flight_no || "");
+    const scheduledEpoch = flight.scheduled_epoch || epochFromIso(flight.scheduled_at);
+    const estimatedEpoch = flight.estimated_epoch || epochFromIso(flight.estimated_at) || scheduledEpoch;
+    const sortEpoch = flight.sort_epoch || estimatedEpoch || scheduledEpoch;
+    if (!sortEpoch) continue;
+    let official = null;
+    for (const cand of fidsByKey.get(`${direction}|${flightNo}`) || []) {
+      if (cand.sort_epoch && Math.abs(cand.sort_epoch - sortEpoch) <= 6 * 3600) { official = cand; break; }
+    }
+    events.push({
+      id: `FA_${direction}_${flightNo}_${reg}_${sortEpoch}`,
+      direction,
+      flight_no: flightNo,
+      callsign: flight.callsign || "",
+      reg,
+      airline_iata: entry.airline_iata || flight.airline_iata || "",
+      airline_name: entry.airline_name || flight.airline_name || "",
+      aircraft_code: entry.aircraft || flight.aircraft_type || "",
+      aircraft_text: entry.aircraft || flight.aircraft_type || "",
+      remote_iata: official?.remote_iata || flight.remote_iata || "",
+      remote_city: official?.remote_city || flight.remote_city || flight.remote_iata || "",
+      remote_country: "",
+      terminal: official?.terminal || flight.terminal || "",
+      gate: official?.gate || flight.gate || "",
+      baggage: official?.baggage || "",
+      scheduled_epoch: official?.scheduled_epoch || scheduledEpoch,
+      estimated_epoch: estimatedEpoch,
+      actual_epoch: flight.actual_epoch || official?.actual_epoch || null,
+      sort_epoch: sortEpoch,
+      scheduled_tpe: formatTaipeiISO(official?.scheduled_epoch || scheduledEpoch),
+      estimated_tpe: formatTaipeiISO(estimatedEpoch),
+      status_text: official?.status_text || flight.status_text || "預派機號已確認",
+      status_live: Boolean(flight.status_live),
+      predicted_turnaround: false,
+      turnaround_from: null,
+      source: "flightaware",
+      sources: official ? ["flightaware", "taoyuan_fids"] : ["flightaware"],
+      fa_flight_id: flight.fa_flight_id || null,
+      livery: liveryFromRegistry(entry),
+    });
+  }
+  return events;
+}
+
+function taipeiDateKey(epoch) {
+  if (!epoch) return "";
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(epoch * 1000));
+}
+
+export function eventDedupeKey(event) {
+  const flightNo = normalizeFlightNo(event?.flight_no || "");
+  const epoch = event?.sort_epoch || event?.estimated_epoch || event?.scheduled_epoch;
+  if (flightNo) return `${event.direction}|${flightNo}|${taipeiDateKey(epoch)}`;
+  return `${event.direction}|REG|${normalizeReg(event?.reg || "")}|${Math.floor((epoch || 0) / 3600)}`;
+}
+
+const SOURCE_PRIORITY = { taoyuan_fids: 5, flightaware: 4, aerodatabox: 3, airlabs: 3, adsb: 2, turnaround: 1 };
+
+/** 同一班次（航班號＋方向＋台北日期）多來源合併：官方 gate/terminal 優先，來源徽章聯集，確認來源取代純折返預告。 */
+export function mergeDuplicateEvents(events) {
+  const byKey = new Map();
+  for (const event of events || []) {
+    const key = eventDedupeKey(event);
+    const existing = byKey.get(key);
+    if (!existing) { byKey.set(key, { ...event, sources: eventSources(event) }); continue; }
+    const rank = (e) => Math.max(0, ...eventSources(e).map((src) => SOURCE_PRIORITY[src] ?? 0));
+    const [base, extra] = rank(event) > rank(existing) ? [event, existing] : [existing, event];
+    const merged = { ...extra, ...base };
+    const official = [existing, event].find((e) => eventSources(e).includes("taoyuan_fids"));
+    if (official) {
+      for (const field of ["terminal", "gate", "baggage"]) {
+        if (official[field]) merged[field] = official[field];
+      }
+    }
+    for (const field of ["reg", "callsign", "aircraft_code", "remote_iata", "remote_city", "gate", "terminal", "baggage", "status_text", "scheduled_epoch", "estimated_epoch", "actual_epoch", "fa_flight_id", "turnaround_from"]) {
+      if (!merged[field] && extra[field]) merged[field] = extra[field];
+    }
+    merged.predicted_turnaround = Boolean(existing.predicted_turnaround && event.predicted_turnaround);
+    if (!merged.predicted_turnaround && /原機折返/.test(merged.status_text || "") && extra.status_text && !/原機折返/.test(extra.status_text)) {
+      merged.status_text = extra.status_text;
+    }
+    merged.sources = [...new Set([...eventSources(existing), ...eventSources(event)])];
+    merged.source = merged.sources.includes("flightaware") ? "flightaware" : base.source;
+    const liveries = [existing.livery, event.livery].filter(Boolean);
+    merged.livery = liveries.find((l) => !l.auto_detected) || liveries[0] || null;
+    byKey.set(key, merged);
+  }
+  return [...byKey.values()];
+}
+
 export function mergeAndSortEvents(scheduleFlights, liveByReg, curatedMap, nowEpoch = Math.floor(Date.now() / 1000)) {
   const dedup = new Map();
   const minEpoch = nowEpoch - 2 * 3600;
 
-  for (const f of scheduleFlights) {
+  for (const f of mergeDuplicateEvents(scheduleFlights)) {
     if (f.sort_epoch && f.sort_epoch < minEpoch) continue;
     const key = `${f.direction}_${f.reg || f.flight_no}_${Math.floor((f.sort_epoch || nowEpoch) / 3600)}`;
     const liveRaw = f.reg ? liveByReg.get(f.reg) || null : null;
@@ -886,7 +1049,7 @@ export function mergeAndSortEvents(scheduleFlights, liveByReg, curatedMap, nowEp
   const scheduledRegs = new Set([...dedup.values()].map((x) => x.reg).filter(Boolean));
   for (const [reg, live] of liveByReg.entries()) {
     const curated = curatedMap.get(reg);
-    if (!curated || scheduledRegs.has(reg)) continue;
+    if (!isRegistryActive(curated) || scheduledRegs.has(reg)) continue;
 
     const nearIncoming =
       !live.on_ground && live.distance_km !== null && live.distance_km <= 1800 && live.heading_toward_tpe;
@@ -923,20 +1086,7 @@ export function mergeAndSortEvents(scheduleFlights, liveByReg, curatedMap, nowEp
       status_text: live.at_tpe_ground ? "桃機地面開機中" : `ADS-B 偵測進場（約 ${estMinutes} 分）`,
       status_live: true,
       source: "adsb_lol_radar",
-      livery: {
-        reg,
-        match_mode: "curated",
-        auto_detected: false,
-        airline_iata: curated.airline_iata,
-        airline_name: curated.airline_name,
-        aircraft: curated.aircraft,
-        livery_name: curated.livery_name,
-        livery_en: curated.livery_en || "",
-        category: curated.category,
-        accent: curated.accent,
-        tags: curated.tags || [],
-        notes: curated.notes || "",
-      },
+      livery: liveryFromRegistry(curated),
       live_adsb: live,
       fr24_url: `https://www.flightradar24.com/data/aircraft/${reg.toLowerCase()}`,
       planespotters_url: `https://www.planespotters.net/search?q=${encodeURIComponent(reg)}`,
@@ -949,6 +1099,9 @@ export function mergeAndSortEvents(scheduleFlights, liveByReg, curatedMap, nowEp
 async function main() {
   const db = JSON.parse(fs.readFileSync(LIVERIES_PATH, "utf8"));
   const curatedMap = new Map(db.aircraft.map((a) => [normalizeReg(a.reg), a]));
+  const activeList = db.aircraft.filter(isRegistryActive);
+  const tier1List = activeList.filter((a) => (a.tier ?? 1) === 1);
+  const tier2List = activeList.filter((a) => a.tier === 2);
   const keywords = (db.auto_detect_keywords || ["livery", "special"]).map((k) => k.toLowerCase());
 
   const nowEpoch = Math.floor(Date.now() / 1000);
@@ -960,7 +1113,8 @@ async function main() {
   // 1. 永遠並行抓取：桃園機場官方客貨運即時排班 (4,100+ 班) ＋ 雙網免費 ADS-B 雷達 ＋ RCTP 即時 METAR 天氣風向
   const [fidsResult, adsbResult, metarInfo] = await Promise.all([
     fetchTaoyuanOfficialFids(),
-    fetchAdsbLive([...curatedMap.keys()]),
+    // ADS-B 即時查詢僅限 Tier 1 精選核實，避免對 466 架擴充名單大量查詢；Tier 2 靠 FIDS／FlightAware 預派機號命中。
+    fetchAdsbLive(tier1List.map((a) => a.reg)),
     fetchRctpMetar(),
   ]);
   totalScanned = fidsResult.totalFlights;
@@ -1005,6 +1159,23 @@ async function main() {
     nowEpoch
   );
 
+  // 3b. FlightAware 預派機號快照（可選）：GitHub Actions 無法呼叫 Muse 的 FlightAware connector，
+  // 快照由 Muse 排程更新並 push，或改用 AeroDataBox/AirLabs key；檔案不存在時自動跳過。
+  let flightAwareSnapshot = null;
+  let flightAwareEvents = [];
+  const snapshotPath = path.join(DATA_DIR, "flightaware_snapshot.json");
+  if (fs.existsSync(snapshotPath)) {
+    try {
+      flightAwareSnapshot = JSON.parse(fs.readFileSync(snapshotPath, "utf8"));
+      flightAwareEvents = loadFlightAwareSnapshot(flightAwareSnapshot, curatedMap, fidsResult.rows)
+        .filter((e) => e.sort_epoch >= nowEpoch - 2 * 3600 && e.sort_epoch <= nowEpoch + 48 * 3600);
+      if (flightAwareEvents.length) scheduleSource += "+flightaware_snapshot";
+      console.log(`[flightaware-snapshot] ${flightAwareEvents.length} events (generated ${flightAwareSnapshot.generated_at || "unknown"})`);
+    } catch (err) {
+      console.warn(`[flightaware-snapshot] failed: ${err.message}`);
+    }
+  }
+
   // 4. 合併官方 FIDS 串接 ＋ 原機折返抵達預告 ＋ 選配外部預告 ＋ 先前未過期有效紀錄（並同步套用官方 FIDS 最新預計時間與登機門！）
   let retainedPrevious = [];
   if (fs.existsSync(LIVE_OUT_PATH)) {
@@ -1017,7 +1188,7 @@ async function main() {
               e.sort_epoch &&
               e.sort_epoch >= nowEpoch - 2 * 3600 &&
               e.sort_epoch <= nowEpoch + 24 * 3600 &&
-              (e.livery?.auto_detected || curatedMap.has(normalizeReg(e.reg)))
+              (e.livery?.auto_detected || isRegistryActive(curatedMap.get(normalizeReg(e.reg))))
           )
           .map((e) => {
             // 若桃機官方 FIDS 有該班次更新狀態／登機門／預計時間，自動刷新保留項目
@@ -1025,9 +1196,11 @@ async function main() {
             const match = fidsList.find(
               (r) => r.direction === e.direction && r.sort_epoch && Math.abs(r.sort_epoch - e.sort_epoch) < 6 * 3600
             );
-            if (!match) return e;
+            const registryEntry = curatedMap.get(normalizeReg(e.reg));
+            const refreshed = isRegistryActive(registryEntry) ? { ...e, livery: liveryFromRegistry(registryEntry) } : e;
+            if (!match) return refreshed;
             return {
-              ...e,
+              ...refreshed,
               terminal: match.terminal || e.terminal,
               gate: match.gate || e.gate,
               baggage: match.baggage || e.baggage,
@@ -1035,8 +1208,8 @@ async function main() {
               actual_epoch: match.actual_epoch || e.actual_epoch,
               sort_epoch: match.sort_epoch || e.sort_epoch,
               estimated_tpe: formatTaipeiISO(match.estimated_epoch || e.estimated_epoch),
-              status_text: e.predicted_turnaround
-                ? `${match.status_text} · 原機折返 (${e.turnaround_from || ""})`
+              status_text: refreshed.predicted_turnaround
+                ? `${match.status_text} · 原機折返 (${refreshed.turnaround_from || ""})`
                 : match.status_text,
             };
           });
@@ -1046,11 +1219,12 @@ async function main() {
     }
   }
 
-  const combinedSchedule = [...fidsMatched, ...turnaroundArrivals, ...externalScheduleFlights, ...retainedPrevious];
+  const combinedSchedule = [...fidsMatched, ...turnaroundArrivals, ...flightAwareEvents, ...externalScheduleFlights, ...retainedPrevious];
 
   // 5. 增量快取 Planespotters.net 真實照片
+  // 照片快取僅處理 Tier 1 ＋ 實際命中班次，避免數百次 Planespotters 請求。
   const allRegs = [
-    ...curatedMap.keys(),
+    ...tier1List.map((a) => a.reg),
     ...combinedSchedule.map((f) => f.reg).filter(Boolean),
   ];
   const { cache: photosCache, fetchedCount } = await syncPhotosCache(allRegs);
@@ -1076,6 +1250,8 @@ async function main() {
         airline_iata: curated?.airline_iata || "",
         aircraft: curated?.aircraft || live.aircraft_type || "",
         category: curated?.category || "特別彩繪",
+        tier: curated?.tier ?? 1,
+        kind: curated?.kind || "theme",
         accent: curated?.accent || "#38BDF8",
         photo: photosCache[live.reg] || null,
         fr24_url: `https://www.flightradar24.com/data/aircraft/${live.reg.toLowerCase()}`,
@@ -1098,7 +1274,21 @@ async function main() {
       departures: depCount,
       auto_detected_count: autoCount,
       live_adsb_count: liveWorldwide.length,
-      tracked_curated_count: curatedMap.size,
+      tracked_curated_count: activeList.length,
+      registry_total_count: db.aircraft.length,
+      tier1_count: tier1List.length,
+      tier2_count: tier2List.length,
+      active_verified_count: db.aircraft.filter((a) => a.status === "active").length,
+      unverified_count: db.aircraft.filter((a) => a.status === "unverified").length,
+      excluded_count: (db.excluded_liveries || []).length,
+      kind_counts: {
+        theme: activeList.filter((a) => (a.kind || "theme") === "theme").length,
+        alliance: activeList.filter((a) => a.kind === "alliance").length,
+        sticker: activeList.filter((a) => a.kind === "sticker").length,
+      },
+      tier1_event_count: events.filter((e) => e.livery?.tier === 1).length,
+      tier2_event_count: events.filter((e) => e.livery?.tier === 2 && !e.livery?.auto_detected).length,
+      flightaware_snapshot_events: flightAwareEvents.length,
       flights_scanned: totalScanned,
     },
     health: {
@@ -1108,6 +1298,13 @@ async function main() {
       used_cached_fallback: false,
       adsb_source: adsbResult.source,
       adsb_ok: adsbResult.ok,
+      flightaware_snapshot: {
+        present: Boolean(flightAwareSnapshot),
+        generated_at: flightAwareSnapshot?.generated_at || null,
+        scanned_arrivals: flightAwareSnapshot?.scanned?.arrivals ?? null,
+        scanned_departures: flightAwareSnapshot?.scanned?.departures ?? null,
+        matched_events: flightAwareEvents.length,
+      },
       photos_cached_count: Object.keys(photosCache).length,
       photos_new_fetched: fetchedCount,
     },

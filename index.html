@@ -3,67 +3,83 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#111113" />
+  <meta name="theme-color" content="#162a44" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="桃機彩繪機" />
-  <meta name="description" content="桃園國際機場 (TPE/RCTP) 即將抵達與出發彩繪機提前預告雷達，自動偵測全球 Livery 塗裝、倒數計時、航廈資訊與即時 ADS-B 飛行狀態。" />
-  <title>桃園機場彩繪機預告雷達｜TPE Livery Radar</title>
+  <meta name="description" content="桃園國際機場 (TPE/RCTP) 即將抵達與出發彩繪機預告：精選核實＋擴充名單分層、FlightAware 預派機號、桃園官方班表、ADS-B 即時雷達、原機折返預告與 METAR 拍機建議。" />
+  <title>桃園機場彩繪機儀表板｜TPE Livery Radar</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="apple-touch-icon" href="assets/icon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="assets/styles.css?v=9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css?v=11" />
 </head>
 <body>
-  <div class="radar-bg" aria-hidden="true"></div>
-
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <div class="brand-badge" aria-hidden="true">TPE</div>
-        <div>
-          <h1 class="brand-title">桃園機場彩繪機<span class="brand-accent">24</span></h1>
-          <p class="brand-sub">TPE / RCTP · LIVE LIVERY TRAFFIC · 官方班表 ＋ ADS-B 雙通道</p>
-        </div>
-      </div>
-
-      <div class="topbar-actions">
-        <div class="clock-pill" title="台北時間與世界協調時間 (UTC)">
-          <span class="pulse-dot"></span>
-          <span id="tpe-clock" class="mono">--:--:--</span>
-          <span class="clock-tz">TWN</span>
-          <span class="clock-divider">|</span>
-          <span id="utc-clock" class="mono clock-utc">--:--</span>
-          <span class="clock-tz">UTC</span>
-        </div>
-        <button id="btn-refresh" class="btn-refresh" type="button" title="重新載入最新資料">
-          <span class="refresh-icon" aria-hidden="true">↻</span>
-          <span>刷新</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
   <main class="container main-content">
+    <!-- Muse 儀表板風格 Hero：下一班彩繪機倒數 -->
+    <header class="hero">
+      <div class="hero-top">
+        <div class="hero-brand">
+          <div class="brand-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M21.5 12.6 12 3.4l-1.5 1.2 2.1 5.2-5.9 1.4-2-1.7-1.6.5 1.3 3.9-1.3 3.9 1.6.5 2-1.7 5.9 1.4-2.1 5.2L12 20.6l9.5-8Z" fill="#fff"/></svg>
+          </div>
+          <div>
+            <p class="hero-eyebrow">TPE / RCTP · SPECIAL LIVERY DASHBOARD</p>
+            <h1 class="hero-title">桃園機場彩繪機儀表板</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="clock-pill" title="台北時間與世界協調時間 (UTC)">
+            <span class="pulse-dot"></span>
+            <span id="tpe-clock" class="mono">--:--:--</span>
+            <span class="clock-tz">TWN</span>
+            <span class="clock-divider">|</span>
+            <span id="utc-clock" class="mono clock-utc">--:--</span>
+            <span class="clock-tz">UTC</span>
+          </div>
+          <button id="btn-refresh" class="btn-refresh" type="button" title="重新載入最新資料">
+            <svg class="refresh-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>刷新</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="hero-next" class="hero-next" aria-live="polite">
+        <p class="hero-next-label">下一班彩繪機</p>
+        <p class="hero-next-main">載入中…</p>
+      </div>
+
+      <div class="hero-pills" aria-label="資料來源">
+        <span class="hero-pill">桃園官方班表 FIDS</span>
+        <span class="hero-pill">ADS-B 雙網雷達</span>
+        <span class="hero-pill">預派機號 FlightAware</span>
+        <span class="hero-pill">原機折返預告</span>
+        <span class="hero-pill">METAR 跑道／光線</span>
+      </div>
+    </header>
+
     <!-- 摘要儀表列（皆可點擊快速篩選） -->
     <section class="stats-grid" aria-label="今日彩繪機概況">
       <button type="button" class="stat-card stat-arr stat-clickable" data-quick="ARR" title="點擊檢視即將抵達桃園之彩繪機">
-        <div class="stat-label">🛬 即將抵達 ARR</div>
+        <div class="stat-label"><span class="stat-icon icon-arr" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M3 17.5 17.5 7l3.5-1-1 3.5L9.5 20l-1.6.4.7-2.9-3.2.5L3 17.5Z" fill="currentColor"/><path d="M3 21h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>即將抵達 ARR</div>
         <div id="stat-arrivals" class="stat-value mono">--</div>
         <div class="stat-hint">預計降落桃園 · 點擊查看</div>
       </button>
       <button type="button" class="stat-card stat-dep stat-clickable" data-quick="DEP" title="點擊檢視即將自桃園出發之彩繪機">
-        <div class="stat-label">🛫 即將出發 DEP</div>
+        <div class="stat-label"><span class="stat-icon icon-dep" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M3 14.5 17.5 4l3.5-1-1 3.5L9.5 17l-1.6.4.7-2.9-3.2.5L3 14.5Z" fill="currentColor"/><path d="M3 21h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>即將出發 DEP</div>
         <div id="stat-departures" class="stat-value mono">--</div>
         <div class="stat-hint">預計自桃園起飛 · 點擊查看</div>
       </button>
-      <button type="button" class="stat-card stat-auto stat-clickable" data-quick="AUTO" title="點擊檢視自動偵測之全球 Livery 彩繪機">
-        <div class="stat-label">✨ 自動偵測 Livery</div>
-        <div id="stat-auto" class="stat-value mono">--</div>
-        <div class="stat-hint">全球塗裝標籤捕獲 · 點擊查看</div>
+      <button type="button" class="stat-card stat-registry stat-clickable" data-quick="CATALOG" title="點擊檢視分層彩繪機名單">
+        <div class="stat-label"><span class="stat-icon icon-registry" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><rect x="4" y="3" width="16" height="18" rx="2.5" fill="currentColor" opacity=".22"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>追蹤名單</div>
+        <div id="stat-registry" class="stat-value mono">--</div>
+        <div id="stat-registry-hint" class="stat-hint">精選核實＋擴充名單 · 點擊查看</div>
       </button>
       <button type="button" class="stat-card stat-live stat-clickable" data-quick="LIVE_CATALOG" title="點擊檢視全部空中即時執飛中的彩繪機">
-        <div class="stat-label">📡 空中即時 ADS-B</div>
+        <div class="stat-label"><span class="stat-icon icon-live" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M7.5 16.5a6.4 6.4 0 0 1 0-9M16.5 7.5a6.4 6.4 0 0 1 0 9M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>空中即時 ADS-B</div>
         <div id="stat-live" class="stat-value mono">--</div>
         <div class="stat-hint">目前開機／飛行中 · 點擊查看</div>
       </button>
@@ -71,24 +87,25 @@
 
     <!-- 桃機拍機戰情條 (METAR 跑道風向 ＋ 光線 ＋ 順光卡位建議) -->
     <section id="spotting-brief" class="spotting-brief hidden" aria-label="桃園機場即時拍機情報">
+      <div class="route-bar"><span>拍機戰情</span><span class="route-bar-sub">RCTP METAR · 跑道 · 光線 · 卡位</span></div>
       <div class="spotting-grid">
         <div class="spot-item">
-          <div class="spot-k">🛣️ 預估使用跑道</div>
+          <div class="spot-k">預估使用跑道</div>
           <div id="spot-runway" class="spot-v mono">--</div>
           <div id="spot-wind" class="spot-sub mono">--</div>
         </div>
         <div class="spot-item">
-          <div class="spot-k">☀️ 今日日照與黃金光線</div>
+          <div class="spot-k">今日日照與黃金光線</div>
           <div id="spot-sun" class="spot-v mono">--</div>
           <div id="spot-light-tip" class="spot-sub">--</div>
         </div>
         <div class="spot-item">
-          <div class="spot-k">🌤️ 桃機天氣與能見度</div>
+          <div class="spot-k">桃機天氣與能見度</div>
           <div id="spot-weather" class="spot-v mono">--</div>
           <div id="spot-clouds" class="spot-sub mono">--</div>
         </div>
         <div class="spot-item">
-          <div class="spot-k">📸 建議卡位點</div>
+          <div class="spot-k">建議卡位點</div>
           <div id="spot-places" class="spot-v spot-places-text">--</div>
           <div id="spot-metar-raw" class="spot-sub mono spot-metar-raw">--</div>
         </div>
@@ -107,21 +124,21 @@
     <!-- 主頁籤切換 -->
     <nav class="view-tabs" role="tablist" aria-label="檢視模式">
       <button id="tab-timeline" class="tab-btn active" role="tab" aria-selected="true" data-tab="timeline">
-        ⏱️ 桃機即將到離場 <span id="tab-timeline-count" class="tab-badge mono">0</span>
+        桃機即將到離場 <span id="tab-timeline-count" class="tab-badge mono">0</span>
       </button>
       <button id="tab-catalog" class="tab-btn" role="tab" aria-selected="false" data-tab="catalog">
-        ✈️ 彩繪機圖鑑 <span id="tab-catalog-count" class="tab-badge mono">0</span>
+        彩繪機名單 <span id="tab-catalog-count" class="tab-badge mono">0</span>
       </button>
     </nav>
 
     <!-- 篩選列 -->
     <section class="filter-panel" aria-label="航班篩選工具">
       <div class="search-wrap">
-        <span class="search-icon" aria-hidden="true">🔍</span>
+        <svg class="search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         <input
           id="search-input"
           type="search"
-          placeholder="搜尋航班號、機號 (如 B-58554)、皮卡丘、空山金、Kitty、星宇..."
+          placeholder="搜尋航班號、機號 (如 B-18007)、大藍鯨、動物方城市、皮卡丘、星宇..."
           autocomplete="off"
         />
       </div>
@@ -129,10 +146,18 @@
       <div id="timeline-filters" class="filter-groups">
         <div class="pill-row" role="group" aria-label="方向篩選">
           <button class="pill active" data-dir="ALL">全部待拍</button>
-          <button class="pill" data-dir="ARR">🛬 即將抵達</button>
-          <button class="pill" data-dir="DEP">🛫 即將出發</button>
-          <button class="pill" data-dir="STARRED">⭐ 我的必拍</button>
-          <button class="pill" data-dir="LIVE">📡 飛行中／開機</button>
+          <button class="pill" data-dir="ARR">即將抵達</button>
+          <button class="pill" data-dir="DEP">即將出發</button>
+          <button class="pill" data-dir="STARRED">我的必拍</button>
+          <button class="pill" data-dir="LIVE">飛行中／開機</button>
+        </div>
+
+        <div class="pill-row" role="group" aria-label="塗裝種類開關">
+          <span class="pill-group-label">塗裝種類</span>
+          <button class="pill pill-kind active" data-kind="theme" aria-pressed="true">主題彩繪</button>
+          <button class="pill pill-kind active" data-kind="alliance" aria-pressed="true">聯盟塗裝</button>
+          <button class="pill pill-kind active" data-kind="sticker" aria-pressed="true">小貼紙</button>
+          <button class="pill pill-tier2" id="btn-tier2" aria-pressed="false" title="擴充名單未逐架核實，預設隱藏以免白跑一趟">顯示擴充名單（待核實）</button>
         </div>
 
         <div class="pill-row" role="group" aria-label="航空公司篩選">
@@ -145,16 +170,30 @@
       </div>
 
       <div id="catalog-filters" class="filter-groups hidden">
+        <div class="pill-row" role="group" aria-label="名單分層篩選">
+          <span class="pill-group-label">分層</span>
+          <button class="pill pill-tier active" data-tier="ALL">全部名單</button>
+          <button class="pill pill-tier" data-tier="1">精選核實</button>
+          <button class="pill pill-tier" data-tier="2">擴充名單（未逐架核實）</button>
+        </div>
+        <div class="pill-row" role="group" aria-label="名單塗裝種類篩選">
+          <span class="pill-group-label">種類</span>
+          <button class="pill pill-cat-kind active" data-cat-kind="ALL">全部種類</button>
+          <button class="pill pill-cat-kind" data-cat-kind="theme">主題彩繪</button>
+          <button class="pill pill-cat-kind" data-cat-kind="alliance">聯盟塗裝</button>
+          <button class="pill pill-cat-kind" data-cat-kind="sticker">小貼紙</button>
+        </div>
         <div class="pill-row" role="group" aria-label="圖鑑分類篩選">
           <button class="pill pill-cat active" data-cat="ALL">全部圖鑑</button>
-          <button class="pill pill-cat" data-cat="STARRED">⭐ 我的必拍</button>
-          <button class="pill pill-cat" data-cat="LIVE_ONLY">📡 目前飛行中</button>
+          <button class="pill pill-cat" data-cat="STARRED">我的必拍</button>
+          <button class="pill pill-cat" data-cat="LIVE_ONLY">目前飛行中</button>
           <button class="pill pill-cat" data-cat="動漫 IP">動漫 IP</button>
           <button class="pill pill-cat" data-cat="藝術聯名">藝術聯名</button>
-          <button class="pill pill-cat" data-cat="聯盟彩繪">聯盟彩繪</button>
+          <button class="pill pill-cat" data-cat="聯盟塗裝">聯盟塗裝</button>
           <button class="pill pill-cat" data-cat="巨無霸 A380">巨無霸 A380</button>
           <button class="pill pill-cat" data-cat="台灣意象">台灣意象</button>
         </div>
+        <p id="catalog-note" class="catalog-note"></p>
       </div>
     </section>
 
@@ -165,14 +204,14 @@
       <!-- 全球飛行中明星彩繪機補充區塊 -->
       <section id="worldwide-section" class="worldwide-section hidden">
         <div class="section-head">
-          <h2>🌍 目前正在世界各地執飛的桃機明星彩繪機（ADS-B 即時）</h2>
+          <h2>目前正在世界各地執飛的精選彩繪機（ADS-B 即時）</h2>
           <p class="section-sub">依距離桃園機場由近到遠排序，方便提前觀察哪架彩繪機正準備返航台灣</p>
         </div>
         <div id="worldwide-list" class="mini-grid"></div>
       </section>
     </section>
 
-    <!-- 視圖二：彩繪機圖鑑 -->
+    <!-- 視圖二：彩繪機名單 -->
     <section id="view-catalog" class="view-section hidden">
       <div id="catalog-grid" class="cards-grid"></div>
     </section>
@@ -181,17 +220,17 @@
   <footer class="footer">
     <div class="container footer-inner">
       <p>
-        <strong>桃園機場彩繪機預告雷達（TPE Livery Radar）</strong> · 零月費雲端每 20 分鐘自動巡檢
+        <strong>桃園機場彩繪機儀表板（TPE Livery Radar）</strong> · 官方班表每 20 分鐘自動巡檢
       </p>
       <p class="footer-note">
-        資料融合公開排班 `Livery` 自動偵測、
-        <a href="https://airplanes.live/" target="_blank" rel="noopener noreferrer">airplanes.live</a> 即時 ADS-B，
-        機身實拍照片由
-        <a href="https://www.planespotters.net/" target="_blank" rel="noopener noreferrer">Planespotters.net</a> / JetPhotos 攝影師授權提供。實際起降與登機門仍以桃園機場官方公告為準。
+        名單分兩層：<strong>精選核實</strong>為人工查證（含來源與最後核實日期）；<strong>擴充名單</strong>由航迷／機隊資料彙整，
+        <strong>未逐架核實</strong>，不保證現役或塗裝仍存續，拍攝前請再確認。預派機號來自 FlightAware 快照與官方班表／ADS-B／折返預告合併去重；
+        機身實拍照片由 <a href="https://www.planespotters.net/" target="_blank" rel="noopener noreferrer">Planespotters.net</a> 攝影師授權提供。
+        實際起降與登機門仍以桃園機場官方公告為準。
       </p>
     </div>
   </footer>
 
-  <script src="assets/app.js?v=10" type="module"></script>
+  <script src="assets/app.js?v=11" type="module"></script>
 </body>
 </html>
