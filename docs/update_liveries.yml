@@ -1,0 +1,45 @@
+name: Update TPE Livery Radar
+
+on:
+  schedule:
+    # 每 20 分鐘自動巡檢桃園機場即將到離場彩繪機與即時 ADS-B 狀態
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tpe-livery-radar-update
+  cancel-in-progress: true
+
+jobs:
+  fetch-liveries:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch TPE upcoming liveries, ADS-B & photos
+        env:
+          AERODATABOX_API_KEY: ${{ secrets.AERODATABOX_API_KEY }}
+          AIRLABS_API_KEY: ${{ secrets.AIRLABS_API_KEY }}
+        run: node scripts/fetch_tpe_liveries.mjs
+
+      - name: Commit & push updated snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tpe_live.json data/photos_cache.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update TPE livery radar snapshot"
+            git pull --rebase origin main || true
+            git push origin main
+          fi

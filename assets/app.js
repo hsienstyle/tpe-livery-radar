@@ -1,0 +1,605 @@
+/**
+ * 桃園機場彩繪機預告雷達 (TPE Livery Radar) — 前端時間軸與圖鑑控制器
+ */
+
+const state = {
+  liveData: null,
+  liveriesDb: null,
+  photosCache: {},
+  activeTab: "timeline",
+  dirFilter: "ALL",
+  airlineFilter: "ALL",
+  catalogCat: "ALL",
+  searchQuery: "",
+};
+
+const el = {
+  clock: document.getElementById("tpe-clock"),
+  btnRefresh: document.getElementById("btn-refresh"),
+  statArr: document.getElementById("stat-arrivals"),
+  statDep: document.getElementById("stat-departures"),
+  statAuto: document.getElementById("stat-auto"),
+  statLive: document.getElementById("stat-live"),
+  healthDot: document.getElementById("health-dot"),
+  healthText: document.getElementById("health-text"),
+  updatedAt: document.getElementById("updated-at-label"),
+  tabTimelineCount: document.getElementById("tab-timeline-count"),
+  tabCatalogCount: document.getElementById("tab-catalog-count"),
+  searchInput: document.getElementById("search-input"),
+  timelineFilters: document.getElementById("timeline-filters"),
+  catalogFilters: document.getElementById("catalog-filters"),
+  viewTimeline: document.getElementById("view-timeline"),
+  viewCatalog: document.getElementById("view-catalog"),
+  timelineList: document.getElementById("timeline-list"),
+  worldwideSection: document.getElementById("worldwide-section"),
+  worldwideList: document.getElementById("worldwide-list"),
+  catalogGrid: document.getElementById("catalog-grid"),
+};
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatTpeTime(epochSec) {
+  if (!epochSec) return "--:--";
+  const d = new Date(epochSec * 1000);
+  return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: "Asia/Taipei",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(d);
+}
+
+function formatTpeDateShort(epochSec) {
+  if (!epochSec) return "";
+  const d = new Date(epochSec * 1000);
+  return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: "Asia/Taipei",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
+}
+
+function formatTpeFull(isoStr) {
+  if (!isoStr) return "--";
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return isoStr;
+  return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: "Asia/Taipei",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(d);
+}
+
+function formatCountdown(epochSec, direction, actualEpoch) {
+  if (!epochSec) {
+    return { text: direction === "ARR" ? "預計抵達時間待確認" : "預計出發時間待確認", cls: "countdown-past" };
+  }
+  const nowSec = Math.floor(Date.now() / 1000);
+  const diff = epochSec - nowSec;
+  const verb = direction === "ARR" ? "抵達桃園" : "自桃園出發";
+  const pastVerb = direction === "ARR" ? "已落地" : "已起飛";
+
+  if (actualEpoch && actualEpoch <= nowSec) {
+    const agoMin = Math.max(1, Math.round((nowSec - actualEpoch) / 60));
+    const agoStr = agoMin >= 60 ? `${Math.floor(agoMin / 60)} 小時 ${agoMin % 60} 分` : `${agoMin} 分鐘`;
+    return { text: `✓ ${pastVerb} ${agoStr}`, cls: "countdown-past" };
+  }
+
+  if (diff <= 0) {
+    const agoMin = Math.round(Math.abs(diff) / 60);
+    if (agoMin <= 5) {
+      return {
+        text: direction === "ARR" ? "🛬 即刻進場降落中！" : "🛫 即刻準備起飛！",
+        cls: direction === "ARR" ? "countdown-arr" : "countdown-dep",
+      };
+    }
+    return { text: `約 ${agoMin} 分前（${verb}）`, cls: "countdown-past" };
+  }
+
+  const hrs = Math.floor(diff / 3600);
+  const mins = Math.floor((diff % 3600) / 60);
+  const secs = diff % 60;
+  let timeText = "";
+  if (hrs >= 24) {
+    const days = Math.floor(hrs / 24);
+    timeText = `${days} 天 ${hrs % 24} 小時 ${mins} 分`;
+  } else if (hrs > 0) {
+    timeText = `${hrs} 小時 ${String(mins).padStart(2, "0")} 分`;
+  } else {
+    timeText = `${mins} 分 ${String(secs).padStart(2, "0")} 秒`;
+  }
+
+  return {
+    text: `⏱️ 還有 ${timeText} ${verb}`,
+    cls: direction === "ARR" ? "countdown-arr" : "countdown-dep",
+  };
+}
+
+function renderPhotoBlock(reg, liveryName, accent, photo, badgesHtml) {
+  const safeReg = escapeHtml(reg);
+  const safeName = escapeHtml(liveryName);
+  const safeAccent = escapeHtml(accent || "#38BDF8");
+
+  if (photo?.url) {
+    const credit = escapeHtml(photo.photographer || "Aviation Spotter");
+    const creditLink = escapeHtml(photo.link || "#");
+    return `
+      <div class="card-media">
+        <img
+          src="${escapeHtml(photo.url)}"
+          alt="${safeName} (${safeReg})"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+        />
+        <div class="media-fallback hidden" style="border-bottom: 2px solid ${safeAccent};">
+          <div class="media-fallback-icon">✈️</div>
+          <div class="media-fallback-reg mono">${safeReg}</div>
+          <div class="airline-meta">${safeName}</div>
+        </div>
+        <div class="media-overlay-top">${badgesHtml}</div>
+        <a class="photo-credit" href="${creditLink}" target="_blank" rel="noopener noreferrer">© ${credit}</a>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="card-media">
+      <div class="media-fallback" style="background: linear-gradient(135deg, rgba(15,23,42,0.95), ${safeAccent}33);">
+        <div class="media-fallback-icon">✈️</div>
+        <div class="media-fallback-reg mono">${safeReg}</div>
+        <div class="airline-meta">${safeName}</div>
+      </div>
+      <div class="media-overlay-top">${badgesHtml}</div>
+    </div>
+  `;
+}
+
+function renderEventCard(ev) {
+  const livery = ev.livery || {};
+  const isArr = ev.direction === "ARR";
+  const targetEpoch = ev.actual_epoch || ev.estimated_epoch || ev.scheduled_epoch;
+  const cd = formatCountdown(targetEpoch, ev.direction, ev.actual_epoch);
+  const photo = ev.photo || (ev.reg ? state.photosCache[ev.reg] : null);
+
+  const leftBadges = [
+    `<span class="badge ${isArr ? "badge-arr" : "badge-dep"}">${isArr ? "🛬 抵達 ARR" : "🛫 出發 DEP"}</span>`,
+    ev.status_live || ev.live_adsb ? `<span class="badge badge-live">📡 LIVE</span>` : "",
+    livery.auto_detected ? `<span class="badge badge-auto">✨ 自動偵測</span>` : "",
+  ]
+    .filter(Boolean)
+    .join("");
+
+  const badgesHtml = `
+    <div class="badge-row">${leftBadges}</div>
+    <span class="badge badge-reg mono">${escapeHtml(ev.reg || "TBD")}</span>
+  `;
+
+  const originIata = isArr ? ev.remote_iata || "---" : "TPE";
+  const originCity = isArr ? ev.remote_city || "起飛機場" : "桃園國際機場";
+  const destIata = isArr ? "TPE" : ev.remote_iata || "---";
+  const destCity = isArr ? "桃園國際機場" : ev.remote_city || "目的機場";
+
+  const schedStr = ev.scheduled_epoch
+    ? `${formatTpeDateShort(ev.scheduled_epoch)} ${formatTpeTime(ev.scheduled_epoch)}`
+    : "--:--";
+  const estEpoch = ev.actual_epoch || ev.estimated_epoch;
+  const estStr = estEpoch ? formatTpeTime(estEpoch) : formatTpeTime(ev.scheduled_epoch);
+  const termGate = [ev.terminal ? `T${String(ev.terminal).replace(/^T/i, "")}` : "", ev.gate ? `Gate ${ev.gate}` : ""]
+    .filter(Boolean)
+    .join(" · ") || "待公告";
+
+  const telemetryHtml = ev.live_adsb
+    ? `<div class="telemetry-strip mono">
+        <span>📡 ADS-B 即時：</span>
+        <span>${ev.live_adsb.on_ground ? "地面開機" : `高度 ${(ev.live_adsb.alt_ft ?? 0).toLocaleString()} ft`}</span>
+        ${ev.live_adsb.gs_kt !== null ? `<span>· ${ev.live_adsb.gs_kt} kt</span>` : ""}
+        ${ev.live_adsb.distance_km !== null ? `<span>· 距桃機 ${ev.live_adsb.distance_km.toLocaleString()} km</span>` : ""}
+      </div>`
+    : "";
+
+  const tagsHtml = (livery.tags || [])
+    .slice(0, 4)
+    .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
+    .join("");
+
+  return `
+    <article class="flight-card" data-epoch="${targetEpoch || ""}" data-dir="${ev.direction}" data-actual="${ev.actual_epoch || ""}">
+      ${renderPhotoBlock(ev.reg || ev.flight_no, livery.livery_name || ev.flight_no, livery.accent, photo, badgesHtml)}
+
+      <div class="countdown-bar ${cd.cls}">
+        <span class="countdown-text mono">${escapeHtml(cd.text)}</span>
+        <span class="countdown-status">${escapeHtml(ev.status_text || "")}</span>
+      </div>
+
+      <div class="card-body">
+        <div class="livery-header">
+          <div>
+            <h3 class="livery-title">${escapeHtml(livery.livery_name || "特別彩繪機")}</h3>
+            ${livery.livery_en ? `<div class="livery-en mono">${escapeHtml(livery.livery_en)}</div>` : ""}
+            <div class="airline-meta">${escapeHtml(livery.airline_name || ev.airline_name || "")} · ${escapeHtml(livery.category || "特別彩繪")}</div>
+          </div>
+          <div class="flight-no-box">
+            <div class="flight-no mono">${escapeHtml(ev.flight_no || "--")}</div>
+            <div class="aircraft-chip mono">${escapeHtml(livery.aircraft || ev.aircraft_code || "")}</div>
+          </div>
+        </div>
+
+        <div class="route-box">
+          <div class="route-side">
+            <div class="route-iata mono">${escapeHtml(originIata)}</div>
+            <div class="route-city">${escapeHtml(originCity)}</div>
+          </div>
+          <div class="route-arrow">
+            <span>✈️</span>
+            <span>───▶</span>
+          </div>
+          <div class="route-side right">
+            <div class="route-iata mono">${escapeHtml(destIata)}</div>
+            <div class="route-city">${escapeHtml(destCity)}</div>
+          </div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-cell">
+            <div class="meta-k">表定時間 (TWN)</div>
+            <div class="meta-v mono">${escapeHtml(schedStr)}</div>
+          </div>
+          <div class="meta-cell">
+            <div class="meta-k">預計／實際</div>
+            <div class="meta-v mono">${escapeHtml(estStr)}</div>
+          </div>
+          <div class="meta-cell">
+            <div class="meta-k">桃園航廈／登機門</div>
+            <div class="meta-v mono">${escapeHtml(termGate)}</div>
+          </div>
+        </div>
+
+        ${telemetryHtml}
+        ${tagsHtml ? `<div class="tags-row">${tagsHtml}</div>` : ""}
+
+        <div class="card-actions">
+          <a class="action-link primary" href="${escapeHtml(ev.fr24_url)}" target="_blank" rel="noopener noreferrer">📡 FR24 即時位置</a>
+          <a class="action-link" href="${escapeHtml(ev.planespotters_url)}" target="_blank" rel="noopener noreferrer">📸 機身照片檔案</a>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderCatalogCard(ac, liveMap) {
+  const reg = ac.reg.toUpperCase();
+  const live = liveMap.get(reg) || null;
+  const photo = state.photosCache[reg] || null;
+
+  const badgesHtml = `
+    <div class="badge-row">
+      <span class="badge ${live ? "badge-live" : "badge-reg"}">${live ? (live.on_ground ? "🟡 地面開機" : "📡 空中執飛") : ac.category}</span>
+    </div>
+    <span class="badge badge-reg mono">${escapeHtml(reg)}</span>
+  `;
+
+  const telemetryHtml = live
+    ? `<div class="telemetry-strip mono">
+        <span>📡 ${escapeHtml(live.callsign || reg)}</span>
+        <span>· ${live.on_ground ? "地面" : `${(live.alt_ft ?? 0).toLocaleString()} ft`}</span>
+        ${live.distance_km !== null ? `<span>· 距桃機 ${live.distance_km.toLocaleString()} km</span>` : ""}
+      </div>`
+    : "";
+
+  const tagsHtml = (ac.tags || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("");
+
+  return `
+    <article class="flight-card">
+      ${renderPhotoBlock(reg, ac.livery_name, ac.accent, photo, badgesHtml)}
+      <div class="card-body">
+        <div class="livery-header">
+          <div>
+            <h3 class="livery-title">${escapeHtml(ac.livery_name)}</h3>
+            ${ac.livery_en ? `<div class="livery-en mono">${escapeHtml(ac.livery_en)}</div>` : ""}
+            <div class="airline-meta">${escapeHtml(ac.airline_name)} (${escapeHtml(ac.airline_iata)})</div>
+          </div>
+          <div class="flight-no-box">
+            <div class="flight-no mono">${escapeHtml(ac.aircraft)}</div>
+            <div class="aircraft-chip">${escapeHtml(ac.category)}</div>
+          </div>
+        </div>
+
+        ${telemetryHtml}
+        <p class="card-notes">${escapeHtml(ac.notes || "")}</p>
+        ${tagsHtml ? `<div class="tags-row">${tagsHtml}</div>` : ""}
+
+        <div class="card-actions">
+          <a class="action-link primary" href="https://www.flightradar24.com/data/aircraft/${encodeURIComponent(reg.toLowerCase())}" target="_blank" rel="noopener noreferrer">📡 查 FR24 排班與位置</a>
+          <a class="action-link" href="https://www.planespotters.net/search?q=${encodeURIComponent(reg)}" target="_blank" rel="noopener noreferrer">📸 機身照片檔案</a>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function matchesSearch(haystack, query) {
+  if (!query) return true;
+  return haystack.toLowerCase().includes(query.toLowerCase());
+}
+
+function renderTimeline() {
+  const events = state.liveData?.events || [];
+  const q = state.searchQuery.trim();
+
+  const filtered = events.filter((ev) => {
+    if (state.dirFilter === "ARR" && ev.direction !== "ARR") return false;
+    if (state.dirFilter === "DEP" && ev.direction !== "DEP") return false;
+    if (state.dirFilter === "LIVE" && !ev.status_live && !ev.live_adsb) return false;
+    if (state.dirFilter === "AUTO" && !ev.livery?.auto_detected) return false;
+
+    const iata = (ev.livery?.airline_iata || ev.airline_iata || "").toUpperCase();
+    if (state.airlineFilter === "JX" && iata !== "JX") return false;
+    if (state.airlineFilter === "CI" && iata !== "CI") return false;
+    if (state.airlineFilter === "BR" && iata !== "BR") return false;
+    if (state.airlineFilter === "INTL" && ["JX", "CI", "BR", "IT"].includes(iata)) return false;
+
+    const searchable = [
+      ev.flight_no,
+      ev.reg,
+      ev.remote_iata,
+      ev.remote_city,
+      ev.livery?.livery_name,
+      ev.livery?.livery_en,
+      ev.livery?.airline_name,
+      ev.livery?.aircraft,
+      ...(ev.livery?.tags || []),
+    ].join(" ");
+    return matchesSearch(searchable, q);
+  });
+
+  if (filtered.length === 0) {
+    const scanned = state.liveData?.summary?.flights_scanned || 0;
+    const isFilterEmpty = events.length > 0;
+    el.timelineList.innerHTML = `
+      <div class="empty-state">
+        <div style="font-size: 34px;">🛫</div>
+        <h3>${isFilterEmpty ? "沒有符合目前篩選條件的彩繪機" : "未來排班窗口暫無彩繪機動態"}</h3>
+        <p>
+          ${
+            isFilterEmpty
+              ? "請試著切回「全部動態」或清除搜尋關鍵字。"
+              : `本次雲端已掃描 ${scanned} 班桃園機場航班；下方已列出目前全球空中開機的明星彩繪機即時動向，也可切換「彩繪機圖鑑」查詢各機最新排班。`
+          }
+        </p>
+      </div>
+    `;
+  } else {
+    el.timelineList.innerHTML = filtered.map(renderEventCard).join("");
+  }
+
+  // 全球飛行中 ADS-B 補充區塊
+  const liveWorldwide = state.liveData?.live_worldwide || [];
+  if (liveWorldwide.length > 0) {
+    el.worldwideSection.classList.remove("hidden");
+    el.worldwideList.innerHTML = liveWorldwide
+      .slice(0, 9)
+      .map(
+        (ac) => `
+        <a class="mini-card" href="${escapeHtml(ac.fr24_url)}" target="_blank" rel="noopener noreferrer">
+          <div class="mini-top">
+            <span class="badge badge-live mono">${escapeHtml(ac.reg)}</span>
+            <span class="mini-meta mono">${ac.distance_km !== null ? `距桃機 ${ac.distance_km.toLocaleString()} km` : "偵測中"}</span>
+          </div>
+          <div class="mini-name">${escapeHtml(ac.livery_name)}</div>
+          <div class="mini-meta mono">
+            ${escapeHtml(ac.callsign || ac.airline_name || "--")} ·
+            ${ac.on_ground ? "地面開機" : `${(ac.alt_ft ?? 0).toLocaleString()} ft · ${ac.gs_kt ?? 0} kt`}
+          </div>
+        </a>
+      `
+      )
+      .join("");
+  } else {
+    el.worldwideSection.classList.add("hidden");
+  }
+}
+
+function renderCatalog() {
+  const list = state.liveriesDb?.aircraft || [];
+  const liveMap = new Map((state.liveData?.live_worldwide || []).map((a) => [a.reg.toUpperCase(), a]));
+  const q = state.searchQuery.trim();
+
+  const filtered = list.filter((ac) => {
+    const reg = ac.reg.toUpperCase();
+    if (state.catalogCat === "LIVE_ONLY" && !liveMap.has(reg)) return false;
+    if (state.catalogCat !== "ALL" && state.catalogCat !== "LIVE_ONLY" && ac.category !== state.catalogCat) {
+      return false;
+    }
+    const searchable = [
+      ac.reg,
+      ac.airline_iata,
+      ac.airline_name,
+      ac.airline_en,
+      ac.aircraft,
+      ac.livery_name,
+      ac.livery_en,
+      ac.category,
+      ac.notes,
+      ...(ac.tags || []),
+    ].join(" ");
+    return matchesSearch(searchable, q);
+  });
+
+  // 讓正在空中飛行的優先排前面
+  filtered.sort((a, b) => {
+    const la = liveMap.has(a.reg.toUpperCase()) ? 0 : 1;
+    const lb = liveMap.has(b.reg.toUpperCase()) ? 0 : 1;
+    return la - lb;
+  });
+
+  if (filtered.length === 0) {
+    el.catalogGrid.innerHTML = `
+      <div class="empty-state">
+        <div style="font-size: 32px;">🔍</div>
+        <h3>查無符合條件的彩繪機</h3>
+        <p>可嘗試搜尋「皮卡丘」、「空山」、「Kitty」、「A380」或機號如「B-58554」。</p>
+      </div>
+    `;
+  } else {
+    el.catalogGrid.innerHTML = filtered.map((ac) => renderCatalogCard(ac, liveMap)).join("");
+  }
+}
+
+function renderStatsAndHealth() {
+  const summary = state.liveData?.summary || {};
+  const health = state.liveData?.health || {};
+
+  el.statArr.textContent = summary.arrivals ?? 0;
+  el.statDep.textContent = summary.departures ?? 0;
+  el.statAuto.textContent = summary.auto_detected_count ?? 0;
+  el.statLive.textContent = summary.live_adsb_count ?? 0;
+
+  el.tabTimelineCount.textContent = summary.total_events ?? 0;
+  el.tabCatalogCount.textContent = state.liveriesDb?.aircraft?.length ?? 0;
+
+  const sourceLabels = {
+    taoyuan_fids_adsb: "桃園機場官方班表 ＋ adsb.lol 即時雷達",
+    "aerodatabox+taoyuan_fids": "AeroDataBox 預告 ＋ 桃機官方班表",
+    "airlabs+taoyuan_fids": "AirLabs 預告 ＋ 桃機官方班表",
+    fr24_public: "FR24 公開排班",
+  };
+  const srcName = sourceLabels[health.schedule_source] || health.schedule_source || "雙通道雷達";
+  const scanned = summary.flights_scanned ?? 0;
+
+  if (health.schedule_ok) {
+    el.healthDot.className = "status-dot dot-ok";
+    el.healthText.textContent = `雲端雙通道正常｜已比對桃機官方 ${scanned.toLocaleString()} 班（${srcName}）`;
+  } else {
+    el.healthDot.className = "status-dot dot-warn";
+    el.healthText.textContent = `排班通道暫時降級（${health.used_cached_fallback ? "已保留前次快取" : "僅啟用 ADS-B 即時雷達"}）`;
+  }
+
+  el.updatedAt.textContent = `更新時間：${formatTpeFull(state.liveData?.updated_at_tpe || state.liveData?.updated_at_utc)} TWN`;
+}
+
+function tickClockAndCountdowns() {
+  if (el.clock) {
+    el.clock.textContent = new Intl.DateTimeFormat("zh-TW", {
+      timeZone: "Asia/Taipei",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    }).format(new Date());
+  }
+
+  document.querySelectorAll("#timeline-list .flight-card").forEach((card) => {
+    const epoch = Number(card.dataset.epoch || 0);
+    const dir = card.dataset.dir || "ARR";
+    const actual = Number(card.dataset.actual || 0) || null;
+    if (!epoch) return;
+    const cd = formatCountdown(epoch, dir, actual);
+    const bar = card.querySelector(".countdown-bar");
+    const txt = card.querySelector(".countdown-text");
+    if (bar && txt) {
+      bar.className = `countdown-bar ${cd.cls}`;
+      txt.textContent = cd.text;
+    }
+  });
+}
+
+async function loadAllData() {
+  el.btnRefresh.classList.add("loading");
+  const bust = `?t=${Date.now()}`;
+  try {
+    const [liveRes, dbRes, photoRes] = await Promise.all([
+      fetch(`data/tpe_live.json${bust}`),
+      fetch(`data/liveries.json${bust}`),
+      fetch(`data/photos_cache.json${bust}`).catch(() => null),
+    ]);
+
+    if (!liveRes.ok) throw new Error(`tpe_live.json HTTP ${liveRes.status}`);
+    if (!dbRes.ok) throw new Error(`liveries.json HTTP ${dbRes.status}`);
+
+    state.liveData = await liveRes.json();
+    state.liveriesDb = await dbRes.json();
+    state.photosCache = photoRes && photoRes.ok ? await photoRes.json() : {};
+
+    renderStatsAndHealth();
+    renderTimeline();
+    renderCatalog();
+  } catch (err) {
+    el.healthDot.className = "status-dot dot-warn";
+    el.healthText.textContent = `資料讀取失敗：${err.message}`;
+  } finally {
+    el.btnRefresh.classList.remove("loading");
+  }
+}
+
+function bindEvents() {
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      state.activeTab = target;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        const active = b.dataset.tab === target;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      el.viewTimeline.classList.toggle("hidden", target !== "timeline");
+      el.viewCatalog.classList.toggle("hidden", target !== "catalog");
+      el.timelineFilters.classList.toggle("hidden", target !== "timeline");
+      el.catalogFilters.classList.toggle("hidden", target !== "catalog");
+    });
+  });
+
+  document.querySelectorAll("[data-dir]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.dirFilter = btn.dataset.dir;
+      document.querySelectorAll("[data-dir]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderTimeline();
+    });
+  });
+
+  document.querySelectorAll("[data-airline]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.airlineFilter = btn.dataset.airline;
+      document.querySelectorAll("[data-airline]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderTimeline();
+    });
+  });
+
+  document.querySelectorAll("[data-cat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.catalogCat = btn.dataset.cat;
+      document.querySelectorAll("[data-cat]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderCatalog();
+    });
+  });
+
+  el.searchInput.addEventListener("input", (e) => {
+    state.searchQuery = e.target.value;
+    renderTimeline();
+    renderCatalog();
+  });
+
+  el.btnRefresh.addEventListener("click", () => loadAllData());
+}
+
+// 註冊 PWA Service Worker
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+
+bindEvents();
+loadAllData();
+tickClockAndCountdowns();
+setInterval(tickClockAndCountdowns, 1000);

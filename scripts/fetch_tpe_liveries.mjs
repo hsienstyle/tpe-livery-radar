@@ -1,0 +1,909 @@
+#!/usr/bin/env node
+/**
+ * 桃園機場彩繪機預告雷達 (TPE Livery Radar) — 零月費雙通道雲端採集引擎 (v2)
+ *
+ * 100% 合法公開、零 API Key 預設即可完整運作：
+ * 1. 桃園機場官方即時客貨運排班 (taoyuan-airport.com a_flight_v4.txt + af_flight_v4.txt)
+ *    → 官方最準確航廈 (T1/T2)、登機門、行李轉盤、中文城市名、表定/預計時間與航班狀態
+ * 2. 免 Key 全球即時 ADS-B 雷達 (api.adsb.lol/v2/reg/...，備援 opendata.adsb.fi)
+ *    → 追蹤全艦隊彩繪機即時呼號 (Callsign)、高度、航速、距桃機公里數，透過 ICAO→IATA 精準串接桃機官方班表！
+ * 3. 選配官方預告升級插槽（GitHub Secrets，未設定自動跳過）：
+ *    - AERODATABOX_API_KEY (RapidAPI)
+ *    - AIRLABS_API_KEY
+ *    → 啟用後可提前 24 小時取得尚未起飛之預派機號，並啟動全球 Livery 關鍵字自動偵測！
+ * 4. 免 Key 真實機照增量快取 (api.planespotters.net)
+ *    → 自動快取每架彩繪機高解析度實拍照片與攝影師署名
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, "..");
+const DATA_DIR = path.join(ROOT_DIR, "data");
+const LIVERIES_PATH = path.join(DATA_DIR, "liveries.json");
+const LIVE_OUT_PATH = path.join(DATA_DIR, "tpe_live.json");
+const PHOTOS_CACHE_PATH = path.join(DATA_DIR, "photos_cache.json");
+
+const TPE = { lat: 25.0777, lon: 121.2328, iata: "TPE", icao: "RCTP" };
+const UA_BOT = "TPE-Livery-Radar/2.0 (+https://github.com/hsienstyle/tpe-livery-radar)";
+
+// 常見執飛桃園機場航空公司 ICAO 3 碼呼號 -> IATA 2 碼對照表
+const ICAO_TO_IATA = {
+  CAL: "CI",
+  EVA: "BR",
+  SJX: "JX",
+  TTW: "IT",
+  UIA: "B7",
+  MDA: "AE",
+  ANA: "NH",
+  AJX: "NQ",
+  JAL: "JL",
+  APJ: "MM",
+  CPA: "CX",
+  HKE: "UO",
+  CRK: "HX",
+  TGW: "TR",
+  SIA: "SQ",
+  UAE: "EK",
+  KAL: "KE",
+  AAR: "OZ",
+  JJA: "7C",
+  JNA: "LJ",
+  TWB: "TW",
+  ABL: "BX",
+  THA: "TG",
+  XAX: "D7",
+  AXM: "AK",
+  MAS: "MH",
+  KLM: "KL",
+  THY: "TK",
+  UAL: "UA",
+  DAL: "DL",
+  PAL: "PR",
+  CEB: "5J",
+  HVN: "VN",
+  VJC: "VJ",
+  CES: "MU",
+  CSN: "CZ",
+  CCA: "CA",
+  DKH: "HO",
+  CQH: "9C",
+  AMU: "NX",
+  FDX: "FX",
+  UPS: "5X",
+  CLX: "CV",
+  GTI: "5Y",
+};
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export function normalizeReg(reg) {
+  if (!reg || typeof reg !== "string") return "";
+  return reg.trim().toUpperCase().replace(/\s+/g, "");
+}
+
+/**
+ * 將 ADS-B ICAO 呼號（如 "CAL0101", "SJX001", "EVA198", "TGW898"）轉成桃機標準鍵 "CI101", "JX1", "BR198", "TR898"
+ */
+export function callsignToFlightKey(callsign, fallbackIata = "") {
+  if (!callsign || typeof callsign !== "string") return "";
+  const clean = callsign.trim().toUpperCase().replace(/\s+/g, "");
+  // 格式 1：3 碼 ICAO + 數字（如 SJX001 / CAL164 / TGW898）
+  const m3 = clean.match(/^([A-Z]{3})0*([1-9][0-9]{0,3}[A-Z]?)$/);
+  if (m3) {
+    const iata = ICAO_TO_IATA[m3[1]] || fallbackIata.toUpperCase();
+    if (iata) return `${iata}${m3[2]}`;
+  }
+  // 格式 2：2 碼 IATA + 數字（如 CI101 / 7C2678）
+  const m2 = clean.match(/^([A-Z0-9]{2})0*([1-9][0-9]{0,3}[A-Z]?)$/);
+  if (m2) {
+    return `${m2[1]}${m2[2]}`;
+  }
+  return "";
+}
+
+export function haversineKm(lat1, lon1, lat2, lon2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function bearingDeg(lat1, lon1, lat2, lon2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const toDeg = (rad) => (rad * 180) / Math.PI;
+  const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
+  const x =
+    Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+    Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
+  return (toDeg(Math.atan2(y, x)) + 360) % 360;
+}
+
+export function angleDiffDeg(a, b) {
+  return Math.abs(((a - b + 540) % 360) - 180);
+}
+
+export function formatTaipeiISO(epochSec) {
+  if (!epochSec || !Number.isFinite(epochSec)) return null;
+  const dt = new Date(epochSec * 1000);
+  const tpe = new Date(dt.getTime() + 8 * 3600 * 1000);
+  return tpe.toISOString().replace("Z", "+08:00");
+}
+
+/**
+ * 解析桃園機場官方日期時間字串 ("2026/12/16", "14:25:00") 為 Unix Epoch (秒，基準 UTC+8)
+ */
+export function parseTaoyuanDateTime(dateStr, timeStr) {
+  const d = (dateStr || "").trim();
+  const t = (timeStr || "").trim();
+  if (!d || !t || !/^\d{4}\/\d{2}\/\d{2}$/.test(d) || !/^\d{2}:\d{2}:\d{2}$/.test(t)) {
+    return null;
+  }
+  const iso = `${d.replace(/\//g, "-")}T${t}+08:00`;
+  const ms = Date.parse(iso);
+  return Number.isNaN(ms) ? null : Math.floor(ms / 1000);
+}
+
+/**
+ * 核心雙引擎判斷：是否為彩繪機（精選中文圖鑑 OR 自動 Livery 關鍵字偵測）
+ */
+export function detectSpecialLivery(candidate, curatedMap, keywords) {
+  const reg = normalizeReg(candidate.reg);
+  const curated = reg ? curatedMap.get(reg) || null : null;
+
+  const textPool = [
+    candidate.owner_name || "",
+    candidate.airline_name || "",
+    candidate.aircraft_text || "",
+    candidate.livery_hint || "",
+  ]
+    .filter(Boolean)
+    .join(" | ");
+
+  const lowerPool = textPool.toLowerCase();
+
+  let extractedLiveryTag = "";
+  const parenMatches = [...textPool.matchAll(/\(([^()]{3,80})\)/g)];
+  for (const m of parenMatches) {
+    const inner = m[1].trim();
+    const innerLower = inner.toLowerCase();
+    if (keywords.some((kw) => innerLower.includes(kw))) {
+      extractedLiveryTag = inner;
+      break;
+    }
+  }
+
+  const matchedKeyword = keywords.find((kw) => lowerPool.includes(kw)) || null;
+  const autoDetected = Boolean(extractedLiveryTag || matchedKeyword);
+
+  if (!curated && !autoDetected) {
+    return null;
+  }
+
+  const fallbackAccent =
+    matchedKeyword?.includes("star") || matchedKeyword?.includes("skyteam")
+      ? "#94A3B8"
+      : matchedKeyword?.includes("pikachu") || matchedKeyword?.includes("pokemon")
+        ? "#FACC15"
+        : "#38BDF8";
+
+  const inferredCategory = curated
+    ? curated.category
+    : /alliance|skyteam|oneworld/i.test(textPool)
+      ? "聯盟彩繪"
+      : /pikachu|pokemon|kitty|sanrio|disney|snoopy|peanuts|star wars/i.test(textPool)
+        ? "動漫 IP"
+        : /retro|anniversary|years/i.test(textPool)
+          ? "復古紀念"
+          : "特別彩繪";
+
+  const cleanAirlineBase = (candidate.airline_name || candidate.owner_name || "")
+    .replace(/\s*\([^)]*\)\s*/g, "")
+    .trim();
+
+  return {
+    reg: reg || "UNKNOWN",
+    match_mode: curated && autoDetected ? "both" : curated ? "curated" : "auto_livery",
+    auto_detected: !curated,
+    airline_iata: curated?.airline_iata || candidate.airline_iata || "",
+    airline_name: curated?.airline_name || cleanAirlineBase || candidate.airline_iata || "未知航空",
+    aircraft: curated?.aircraft || candidate.aircraft_code || candidate.aircraft_text || "未知機型",
+    livery_name:
+      curated?.livery_name ||
+      extractedLiveryTag ||
+      `${cleanAirlineBase || "特別"} 彩繪機 (${matchedKeyword})`,
+    livery_en: extractedLiveryTag || curated?.livery_en || "",
+    category: inferredCategory,
+    accent: curated?.accent || fallbackAccent,
+    tags: curated?.tags || ["✨ 自動偵測彩繪"],
+    notes:
+      curated?.notes ||
+      `系統於桃園機場航班調度中自動偵測到「${extractedLiveryTag || matchedKeyword}」塗裝標記。`,
+  };
+}
+
+async function fetchJsonWithTimeout(url, headers = {}, timeoutMs = 15000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { headers, signal: controller.signal });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} ${res.statusText}`);
+    }
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * 桃園機場官方即時客貨運排班解析器 (Big5 CSV -> 索引 Map)
+ */
+export function parseTaoyuanFidsText(text, isCargo = false) {
+  const rows = [];
+  const lines = text.split(/\r?\n/);
+  for (const rawLine of lines) {
+    if (!rawLine.trim()) continue;
+    const cols = rawLine.split(",");
+    if (cols.length < 15) continue;
+
+    const terminal = cols[0].trim();
+    const dirRaw = cols[1].trim().toUpperCase();
+    if (dirRaw !== "A" && dirRaw !== "D") continue;
+
+    const airlineIata = cols[2].trim().toUpperCase();
+    const airlineZh = cols[3].trim();
+    const numRaw = cols[4].trim().replace(/^0+/, "");
+    if (!airlineIata || !numRaw) continue;
+
+    const flightKey = `${airlineIata}${numRaw}`;
+    const gate = cols[5].trim();
+    const schedEpoch = parseTaoyuanDateTime(cols[6], cols[7]);
+    const estEpoch = parseTaoyuanDateTime(cols[8], cols[9]);
+    const remoteIata = cols[10].trim().toUpperCase();
+    const remoteEn = cols[11].trim();
+    const remoteZh = cols[12].trim();
+    const statusRaw = cols[13].trim();
+    const aircraft = cols[14].trim();
+    const baggage = (cols[18] || "").trim();
+
+    const isActual = /已到|ARRIVED|出發|DEPARTED/i.test(statusRaw);
+
+    rows.push({
+      flight_key: flightKey,
+      flight_no: flightKey,
+      direction: dirRaw === "A" ? "ARR" : "DEP",
+      airline_iata: airlineIata,
+      airline_zh: airlineZh,
+      terminal,
+      gate,
+      baggage,
+      remote_iata: remoteIata,
+      remote_city: remoteZh || remoteEn || remoteIata,
+      remote_city_en: remoteEn,
+      aircraft,
+      status_text: statusRaw || "已排班",
+      scheduled_epoch: schedEpoch,
+      estimated_epoch: estEpoch || schedEpoch,
+      actual_epoch: isActual ? estEpoch || schedEpoch : null,
+      sort_epoch: estEpoch || schedEpoch,
+      is_cargo: isCargo,
+    });
+  }
+  return rows;
+}
+
+async function fetchTaoyuanOfficialFids() {
+  const endpoints = [
+    { url: "https://www.taoyuan-airport.com/uploads/flightx/a_flight_v4.txt", cargo: false },
+    { url: "https://www.taoyuan-airport.com/uploads/flightx/af_flight_v4.txt", cargo: true },
+  ];
+  const allRows = [];
+  const decoder = new TextDecoder("big5");
+
+  for (const ep of endpoints) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      const res = await fetch(ep.url, { headers: { "User-Agent": UA_BOT }, signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const buf = await res.arrayBuffer();
+      const text = decoder.decode(buf);
+      allRows.push(...parseTaoyuanFidsText(text, ep.cargo));
+    } catch (err) {
+      console.warn(`[taoyuan-fids] ${ep.url} failed: ${err.message}`);
+    }
+  }
+
+  // 以 flight_key 建索引（同一航班號可能出現昨日/今日/明日共 2~3 筆）
+  const byFlightKey = new Map();
+  for (const row of allRows) {
+    if (!byFlightKey.has(row.flight_key)) byFlightKey.set(row.flight_key, []);
+    byFlightKey.get(row.flight_key).push(row);
+  }
+  return { rows: allRows, byFlightKey, totalFlights: allRows.length };
+}
+
+/**
+ * 選配升級插槽 A：AeroDataBox (RapidAPI)
+ */
+async function fetchAeroDataBoxSchedules(apiKey, curatedMap, keywords) {
+  const now = new Date();
+  const fmt = (d) => d.toISOString().slice(0, 16);
+  const windows = [
+    [new Date(now.getTime() - 1 * 3600 * 1000), new Date(now.getTime() + 11 * 3600 * 1000)],
+    [new Date(now.getTime() + 11 * 3600 * 1000), new Date(now.getTime() + 23 * 3600 * 1000)],
+  ];
+
+  const matched = [];
+  let totalScanned = 0;
+
+  for (const [start, end] of windows) {
+    const url = `https://aerodatabox.p.rapidapi.com/flights/airports/iata/TPE/${fmt(start)}/${fmt(end)}?withLeg=true&direction=Both&withCancelled=false&withCodeshared=false&withCargo=true`;
+    const json = await fetchJsonWithTimeout(url, {
+      "x-rapidapi-key": apiKey,
+      "x-rapidapi-host": "aerodatabox.p.rapidapi.com",
+      Accept: "application/json",
+    });
+
+    for (const [key, direction] of [
+      ["arrivals", "ARR"],
+      ["departures", "DEP"],
+    ]) {
+      const list = json?.[key] || [];
+      totalScanned += list.length;
+      for (const f of list) {
+        const reg = normalizeReg(f.aircraft?.reg || "");
+        const movement = direction === "ARR" ? f.arrival : f.departure;
+        const remote = direction === "ARR" ? f.departure : f.arrival;
+        const schedIso = movement?.scheduledTime?.utc;
+        const estIso = movement?.revisedTime?.utc || movement?.predictedTime?.utc;
+        const schedSec = schedIso ? Math.floor(Date.parse(schedIso) / 1000) : null;
+        const estSec = estIso ? Math.floor(Date.parse(estIso) / 1000) : null;
+
+        const norm = {
+          id: `${direction}_${(f.number || reg).replace(/\s+/g, "")}_${schedSec || "tbd"}`,
+          direction,
+          flight_no: (f.number || "").replace(/\s+/g, ""),
+          callsign: f.callSign || "",
+          reg,
+          airline_iata: f.airline?.iata || "",
+          airline_name: f.airline?.name || "",
+          owner_name: "",
+          aircraft_code: f.aircraft?.model || "",
+          aircraft_text: f.aircraft?.model || "",
+          remote_iata: remote?.airport?.iata || "",
+          remote_city: remote?.airport?.municipalityName || remote?.airport?.name || "",
+          remote_country: remote?.airport?.countryCode || "",
+          terminal: movement?.terminal || "",
+          gate: movement?.gate || "",
+          baggage: movement?.baggageBelt || "",
+          scheduled_epoch: schedSec,
+          estimated_epoch: estSec,
+          actual_epoch: null,
+          sort_epoch: estSec || schedSec,
+          scheduled_tpe: formatTaipeiISO(schedSec),
+          estimated_tpe: formatTaipeiISO(estSec),
+          status_text: f.status || "Scheduled",
+          status_live: /enroute|approaching|departed/i.test(f.status || ""),
+          source: "aerodatabox",
+        };
+        const livery = detectSpecialLivery(norm, curatedMap, keywords);
+        if (livery) matched.push({ ...norm, livery });
+      }
+    }
+    await sleep(400);
+  }
+  return { flights: matched, totalScanned, source: "aerodatabox" };
+}
+
+/**
+ * 選配升級插槽 B：AirLabs Schedules
+ */
+async function fetchAirLabsSchedules(apiKey, curatedMap, keywords) {
+  const matched = [];
+  let totalScanned = 0;
+
+  for (const [param, direction] of [
+    ["arr_iata=TPE", "ARR"],
+    ["dep_iata=TPE", "DEP"],
+  ]) {
+    const url = `https://airlabs.co/api/v9/schedules?${param}&api_key=${encodeURIComponent(apiKey)}`;
+    const json = await fetchJsonWithTimeout(url, { Accept: "application/json" });
+    const list = json?.response || [];
+    totalScanned += list.length;
+
+    for (const f of list) {
+      const reg = normalizeReg(f.reg_number || "");
+      const schedSec = direction === "ARR" ? f.arr_time_ts : f.dep_time_ts;
+      const estSec = direction === "ARR" ? f.arr_estimated_ts : f.dep_estimated_ts;
+      const norm = {
+        id: `${direction}_${f.flight_iata || reg}_${schedSec || "tbd"}`,
+        direction,
+        flight_no: f.flight_iata || f.flight_icao || "",
+        callsign: f.flight_icao || "",
+        reg,
+        airline_iata: f.airline_iata || "",
+        airline_name: f.airline_iata || "",
+        owner_name: "",
+        aircraft_code: f.aircraft_icao || "",
+        aircraft_text: f.aircraft_icao || "",
+        remote_iata: direction === "ARR" ? f.dep_iata || "" : f.arr_iata || "",
+        remote_city: direction === "ARR" ? f.dep_iata || "" : f.arr_iata || "",
+        remote_country: "",
+        terminal: (direction === "ARR" ? f.arr_terminal : f.dep_terminal) || "",
+        gate: (direction === "ARR" ? f.arr_gate : f.dep_gate) || "",
+        baggage: f.arr_baggage || "",
+        scheduled_epoch: schedSec || null,
+        estimated_epoch: estSec || null,
+        actual_epoch: null,
+        sort_epoch: estSec || schedSec || null,
+        scheduled_tpe: formatTaipeiISO(schedSec),
+        estimated_tpe: formatTaipeiISO(estSec),
+        status_text: f.status || "scheduled",
+        status_live: f.status === "active",
+        source: "airlabs",
+      };
+      const livery = detectSpecialLivery(norm, curatedMap, keywords);
+      if (livery) matched.push({ ...norm, livery });
+    }
+    await sleep(300);
+  }
+  return { flights: matched, totalScanned, source: "airlabs" };
+}
+
+/**
+ * 100% 免費免 Key 全球即時 ADS-B 雷達：api.adsb.lol/v2/reg/（主）＋ opendata.adsb.fi（備）
+ */
+async function fetchAdsbLive(regs) {
+  const uniqueRegs = [...new Set(regs.map(normalizeReg).filter(Boolean))];
+  const liveByReg = new Map();
+  let usedSource = "adsb.lol";
+  const batchSize = 20;
+
+  const parseAc = (ac) => {
+    const reg = normalizeReg(ac.r || "");
+    if (!reg) return;
+    const lat = typeof ac.lat === "number" ? ac.lat : null;
+    const lon = typeof ac.lon === "number" ? ac.lon : null;
+    const distKm = lat !== null && lon !== null ? Math.round(haversineKm(lat, lon, TPE.lat, TPE.lon)) : null;
+    const track = typeof ac.track === "number" ? Math.round(ac.track) : null;
+    const bearingToTpe = lat !== null && lon !== null ? bearingDeg(lat, lon, TPE.lat, TPE.lon) : null;
+    const headingTowardTpe =
+      track !== null && bearingToTpe !== null && angleDiffDeg(track, bearingToTpe) <= 42;
+    const onGround =
+      ac.alt_baro === "ground" ||
+      (typeof ac.alt_baro === "number" && ac.alt_baro < 300 && (ac.gs || 0) < 60);
+
+    liveByReg.set(reg, {
+      reg,
+      hex: ac.hex || "",
+      callsign: (ac.flight || "").trim(),
+      aircraft_type: ac.t || "",
+      lat,
+      lon,
+      alt_ft: typeof ac.alt_baro === "number" ? Math.round(ac.alt_baro) : onGround ? 0 : null,
+      gs_kt: typeof ac.gs === "number" ? Math.round(ac.gs) : null,
+      track,
+      on_ground: onGround,
+      distance_km: distKm,
+      heading_toward_tpe: headingTowardTpe,
+      at_tpe_ground: onGround && distKm !== null && distKm <= 8,
+      seen_sec: typeof ac.seen === "number" ? Math.round(ac.seen) : 0,
+    });
+  };
+
+  let adsbLolOk = false;
+  for (let i = 0; i < uniqueRegs.length; i += batchSize) {
+    const batch = uniqueRegs.slice(i, i + batchSize);
+    const url = `https://api.adsb.lol/v2/reg/${batch.map(encodeURIComponent).join(",")}`;
+    try {
+      const json = await fetchJsonWithTimeout(url, { Accept: "application/json" }, 12000);
+      adsbLolOk = true;
+      for (const ac of json?.ac || []) parseAc(ac);
+    } catch (err) {
+      console.warn(`[adsb.lol] batch ${i / batchSize + 1} failed: ${err.message}`);
+    }
+    if (i + batchSize < uniqueRegs.length) await sleep(600);
+  }
+
+  // 若 adsb.lol 異常，降級改用 opendata.adsb.fi
+  if (!adsbLolOk) {
+    usedSource = "adsb.fi";
+    for (const reg of uniqueRegs.slice(0, 15)) {
+      try {
+        const url = `https://opendata.adsb.fi/api/v2/registration/${encodeURIComponent(reg)}`;
+        const json = await fetchJsonWithTimeout(url, { Accept: "application/json" }, 8000);
+        for (const ac of json?.ac || []) parseAc(ac);
+      } catch {
+        // continue
+      }
+      await sleep(1050);
+    }
+  }
+
+  return { liveByReg, source: usedSource, ok: adsbLolOk || liveByReg.size > 0 };
+}
+
+/**
+ * 核心創新：將 ADS-B 即時偵測到的彩繪機呼號，精準串接「桃園機場官方客貨運班表 (a_flight_v4.txt)」
+ */
+export function matchAdsbWithTaoyuanFids(liveByReg, fidsByFlightKey, curatedMap, nowEpoch = Math.floor(Date.now() / 1000)) {
+  const matchedEvents = [];
+
+  for (const [reg, live] of liveByReg.entries()) {
+    const curated = curatedMap.get(reg);
+    if (!curated) continue;
+
+    const flightKey = callsignToFlightKey(live.callsign, curated.airline_iata);
+    if (!flightKey || !fidsByFlightKey.has(flightKey)) continue;
+
+    // 找出距離「現在」物理合理且最接近的官方桃機班次（防昨日長程班機誤配今日同班號）
+    const candidates = fidsByFlightKey.get(flightKey).filter((row) => {
+      const ep = row.sort_epoch;
+      if (!ep) return false;
+      const diffHours = (ep - nowEpoch) / 3600;
+      const dist = live.distance_km;
+
+      if (row.direction === "DEP") {
+        // 剛起飛（2 小時內）或即將起飛（2 小時內且飛機必須位於桃機周邊 <= 80 km）
+        if (diffHours < -2 || diffHours > 2.5) return false;
+        if (diffHours > 0.25 && dist !== null && dist > 80) return false;
+        if (dist !== null && dist > 2200) return false;
+        return true;
+      }
+
+      // ARR（抵達桃園）：允許剛落地 2 小時內 ～ 未來 17 小時內（涵蓋歐美長程剛起飛！）
+      if (diffHours < -2 || diffHours > 17) return false;
+      // 若飛機還在 3,000 km 以外，不可能在 2 小時內落地
+      if (dist !== null && dist > 3000 && diffHours < 2) return false;
+      return true;
+    });
+    if (candidates.length === 0) continue;
+
+    candidates.sort((a, b) => Math.abs(a.sort_epoch - nowEpoch) - Math.abs(b.sort_epoch - nowEpoch));
+    const best = candidates[0];
+
+    matchedEvents.push({
+      id: `TPEFIDS_${best.direction}_${reg}_${best.scheduled_epoch || best.sort_epoch}`,
+      direction: best.direction,
+      flight_no: best.flight_no,
+      callsign: live.callsign,
+      reg,
+      airline_iata: curated.airline_iata,
+      airline_name: curated.airline_name,
+      aircraft_code: curated.aircraft,
+      aircraft_text: curated.aircraft,
+      remote_iata: best.remote_iata,
+      remote_city: best.remote_city,
+      remote_country: "",
+      terminal: best.terminal,
+      gate: best.gate,
+      baggage: best.baggage,
+      scheduled_epoch: best.scheduled_epoch,
+      estimated_epoch: best.estimated_epoch,
+      actual_epoch: best.actual_epoch,
+      sort_epoch: best.sort_epoch,
+      scheduled_tpe: formatTaipeiISO(best.scheduled_epoch),
+      estimated_tpe: formatTaipeiISO(best.estimated_epoch),
+      status_text: best.status_text,
+      status_live: true,
+      source: "taoyuan_fids_adsb",
+      livery: {
+        reg,
+        match_mode: "curated",
+        auto_detected: false,
+        airline_iata: curated.airline_iata,
+        airline_name: curated.airline_name,
+        aircraft: curated.aircraft,
+        livery_name: curated.livery_name,
+        livery_en: curated.livery_en || "",
+        category: curated.category,
+        accent: curated.accent,
+        tags: curated.tags || [],
+        notes: curated.notes || "",
+      },
+    });
+  }
+
+  return matchedEvents;
+}
+
+/**
+ * 免 Key Planespotters.net 真實機照增量快取
+ */
+async function syncPhotosCache(regs) {
+  let cache = {};
+  if (fs.existsSync(PHOTOS_CACHE_PATH)) {
+    try {
+      cache = JSON.parse(fs.readFileSync(PHOTOS_CACHE_PATH, "utf8"));
+    } catch {
+      cache = {};
+    }
+  }
+
+  const nowMs = Date.now();
+  const maxAgeMs = 30 * 24 * 3600 * 1000;
+  const uniqueRegs = [...new Set(regs.map(normalizeReg).filter(Boolean))];
+  let fetchedCount = 0;
+
+  for (const reg of uniqueRegs) {
+    const existing = cache[reg];
+    if (existing?.url && existing?.fetched_at && nowMs - Date.parse(existing.fetched_at) < maxAgeMs) {
+      continue;
+    }
+
+    try {
+      const url = `https://api.planespotters.net/pub/photos/reg/${encodeURIComponent(reg)}`;
+      const json = await fetchJsonWithTimeout(url, { "User-Agent": UA_BOT, Accept: "application/json" }, 10000);
+      const photo = json?.photos?.[0];
+      if (photo?.thumbnail_large?.src || photo?.thumbnail?.src) {
+        cache[reg] = {
+          url: photo.thumbnail_large?.src || photo.thumbnail?.src,
+          link: photo.link || `https://www.planespotters.net/search?q=${encodeURIComponent(reg)}`,
+          photographer: photo.photographer || "Planespotters.net",
+          source: "planespotters",
+          fetched_at: new Date().toISOString(),
+        };
+        fetchedCount++;
+      }
+      await sleep(250);
+    } catch (err) {
+      console.warn(`[planespotters] ${reg}: ${err.message}`);
+    }
+  }
+
+  fs.writeFileSync(PHOTOS_CACHE_PATH, JSON.stringify(cache, null, 2) + "\n", "utf8");
+  return { cache, fetchedCount };
+}
+
+/**
+ * 合併排班與即時 ADS-B 資訊、去重與時間軸排序
+ */
+export function mergeAndSortEvents(scheduleFlights, liveByReg, curatedMap, nowEpoch = Math.floor(Date.now() / 1000)) {
+  const dedup = new Map();
+  const minEpoch = nowEpoch - 2 * 3600;
+
+  for (const f of scheduleFlights) {
+    if (f.sort_epoch && f.sort_epoch < minEpoch) continue;
+    const key = `${f.direction}_${f.reg || f.flight_no}_${Math.floor((f.sort_epoch || nowEpoch) / 3600)}`;
+    const live = f.reg ? liveByReg.get(f.reg) || null : null;
+
+    const merged = {
+      ...f,
+      live_adsb: live,
+      fr24_url: f.reg
+        ? `https://www.flightradar24.com/data/aircraft/${f.reg.toLowerCase()}`
+        : `https://www.flightradar24.com/data/flights/${(f.flight_no || "").toLowerCase()}`,
+      planespotters_url: f.reg
+        ? `https://www.planespotters.net/search?q=${encodeURIComponent(f.reg)}`
+        : "https://www.planespotters.net/",
+    };
+
+    if (!dedup.has(key) || (merged.terminal && !dedup.get(key).terminal)) {
+      dedup.set(key, merged);
+    }
+  }
+
+  // 若有正在飛向桃機（1,800 km 內）或正停在桃機地面開機的彩繪機，但未命中 FIDS 班號，主動由 ADS-B 補位！
+  const scheduledRegs = new Set([...dedup.values()].map((x) => x.reg).filter(Boolean));
+  for (const [reg, live] of liveByReg.entries()) {
+    const curated = curatedMap.get(reg);
+    if (!curated || scheduledRegs.has(reg)) continue;
+
+    const nearIncoming =
+      !live.on_ground && live.distance_km !== null && live.distance_km <= 1800 && live.heading_toward_tpe;
+    if (!nearIncoming && !live.at_tpe_ground) continue;
+
+    const estMinutes =
+      nearIncoming && live.gs_kt && live.gs_kt > 100
+        ? Math.round((live.distance_km / (live.gs_kt * 1.852)) * 60)
+        : 20;
+    const estEpoch = nowEpoch + estMinutes * 60;
+
+    dedup.set(`ADSB_${reg}`, {
+      id: `ADSB_${reg}_${nowEpoch}`,
+      direction: live.at_tpe_ground ? "DEP" : "ARR",
+      flight_no: callsignToFlightKey(live.callsign, curated.airline_iata) || live.callsign || reg,
+      callsign: live.callsign || "",
+      reg,
+      airline_iata: curated.airline_iata,
+      airline_name: curated.airline_name,
+      aircraft_code: live.aircraft_type || curated.aircraft,
+      aircraft_text: curated.aircraft,
+      remote_iata: "",
+      remote_city: live.at_tpe_ground ? "桃園機場地面開機滑行" : `距桃機 ${live.distance_km} km 進場中`,
+      remote_country: "",
+      terminal: "",
+      gate: "",
+      baggage: "",
+      scheduled_epoch: null,
+      estimated_epoch: estEpoch,
+      actual_epoch: null,
+      sort_epoch: estEpoch,
+      scheduled_tpe: null,
+      estimated_tpe: formatTaipeiISO(estEpoch),
+      status_text: live.at_tpe_ground ? "桃機地面開機中" : `ADS-B 偵測進場（約 ${estMinutes} 分）`,
+      status_live: true,
+      source: "adsb_lol_radar",
+      livery: {
+        reg,
+        match_mode: "curated",
+        auto_detected: false,
+        airline_iata: curated.airline_iata,
+        airline_name: curated.airline_name,
+        aircraft: curated.aircraft,
+        livery_name: curated.livery_name,
+        livery_en: curated.livery_en || "",
+        category: curated.category,
+        accent: curated.accent,
+        tags: curated.tags || [],
+        notes: curated.notes || "",
+      },
+      live_adsb: live,
+      fr24_url: `https://www.flightradar24.com/data/aircraft/${reg.toLowerCase()}`,
+      planespotters_url: `https://www.planespotters.net/search?q=${encodeURIComponent(reg)}`,
+    });
+  }
+
+  return [...dedup.values()].sort((a, b) => (a.sort_epoch || 9e12) - (b.sort_epoch || 9e12));
+}
+
+async function main() {
+  const db = JSON.parse(fs.readFileSync(LIVERIES_PATH, "utf8"));
+  const curatedMap = new Map(db.aircraft.map((a) => [normalizeReg(a.reg), a]));
+  const keywords = (db.auto_detect_keywords || ["livery", "special"]).map((k) => k.toLowerCase());
+
+  const nowEpoch = Math.floor(Date.now() / 1000);
+  let externalScheduleFlights = [];
+  let scheduleSource = "taoyuan_fids_adsb";
+  let scheduleError = null;
+  let totalScanned = 0;
+
+  // 1. 永遠並行抓取：桃園機場官方客貨運即時排班 (3,800+ 班) ＋ 免費 ADS-B 全球彩繪機雷達
+  const [fidsResult, adsbResult] = await Promise.all([
+    fetchTaoyuanOfficialFids(),
+    fetchAdsbLive([...curatedMap.keys()]),
+  ]);
+  totalScanned = fidsResult.totalFlights;
+
+  // 2. 若有設定選配官方 API Key（AeroDataBox / AirLabs），自動疊加 24 小時預派機號與全球 Livery 自動發現！
+  const adbKey = process.env.AERODATABOX_API_KEY?.trim();
+  const airlabsKey = process.env.AIRLABS_API_KEY?.trim();
+
+  if (adbKey) {
+    try {
+      const res = await fetchAeroDataBoxSchedules(adbKey, curatedMap, keywords);
+      externalScheduleFlights = res.flights;
+      scheduleSource = "aerodatabox+taoyuan_fids";
+      totalScanned = Math.max(totalScanned, res.totalScanned);
+    } catch (err) {
+      scheduleError = err.message;
+      console.warn(`[aerodatabox] failed: ${err.message}`);
+    }
+  } else if (airlabsKey) {
+    try {
+      const res = await fetchAirLabsSchedules(airlabsKey, curatedMap, keywords);
+      externalScheduleFlights = res.flights;
+      scheduleSource = "airlabs+taoyuan_fids";
+      totalScanned = Math.max(totalScanned, res.totalScanned);
+    } catch (err) {
+      scheduleError = err.message;
+      console.warn(`[airlabs] failed: ${err.message}`);
+    }
+  }
+
+  // 3. 將 ADS-B 即時偵測到的彩繪機，以呼號精準串接桃園機場官方 FIDS（含航廈、登機門、表定/預計時間）
+  const fidsMatched = matchAdsbWithTaoyuanFids(
+    adsbResult.liveByReg,
+    fidsResult.byFlightKey,
+    curatedMap,
+    nowEpoch
+  );
+
+  // 4. 合併官方 FIDS 串接 ＋ 選配外部預告 ＋ 先前未過期有效紀錄（保留近 2 小時內已捕獲到的彩繪機，避免關機後瞬間消失！）
+  let retainedPrevious = [];
+  if (fs.existsSync(LIVE_OUT_PATH)) {
+    try {
+      const prev = JSON.parse(fs.readFileSync(LIVE_OUT_PATH, "utf8"));
+      if (Array.isArray(prev.events)) {
+        retainedPrevious = prev.events.filter(
+          (e) => e.sort_epoch && e.sort_epoch >= nowEpoch - 2 * 3600 && e.sort_epoch <= nowEpoch + 24 * 3600
+        );
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  const combinedSchedule = [...fidsMatched, ...externalScheduleFlights, ...retainedPrevious];
+
+  // 5. 增量快取 Planespotters.net 真實照片
+  const allRegs = [
+    ...curatedMap.keys(),
+    ...combinedSchedule.map((f) => f.reg).filter(Boolean),
+  ];
+  const { cache: photosCache, fetchedCount } = await syncPhotosCache(allRegs);
+
+  // 6. 合併去重排序
+  const events = mergeAndSortEvents(combinedSchedule, adsbResult.liveByReg, curatedMap, nowEpoch);
+  for (const ev of events) {
+    if (ev.reg && photosCache[ev.reg]) {
+      ev.photo = photosCache[ev.reg];
+    }
+  }
+
+  const liveWorldwide = [...adsbResult.liveByReg.values()]
+    .map((live) => {
+      const curated = curatedMap.get(live.reg);
+      const flightNo = callsignToFlightKey(live.callsign, curated?.airline_iata || "") || live.callsign;
+      return {
+        ...live,
+        flight_no: flightNo,
+        livery_name: curated?.livery_name || live.reg,
+        livery_en: curated?.livery_en || "",
+        airline_name: curated?.airline_name || "",
+        airline_iata: curated?.airline_iata || "",
+        aircraft: curated?.aircraft || live.aircraft_type || "",
+        category: curated?.category || "特別彩繪",
+        accent: curated?.accent || "#38BDF8",
+        photo: photosCache[live.reg] || null,
+        fr24_url: `https://www.flightradar24.com/data/aircraft/${live.reg.toLowerCase()}`,
+      };
+    })
+    .sort((a, b) => (a.distance_km ?? 99999) - (b.distance_km ?? 99999));
+
+  const arrCount = events.filter((e) => e.direction === "ARR").length;
+  const depCount = events.filter((e) => e.direction === "DEP").length;
+  const autoCount = events.filter((e) => e.livery?.auto_detected).length;
+
+  const output = {
+    updated_at_utc: new Date(nowEpoch * 1000).toISOString(),
+    updated_at_tpe: formatTaipeiISO(nowEpoch),
+    airport: db.airport,
+    summary: {
+      total_events: events.length,
+      arrivals: arrCount,
+      departures: depCount,
+      auto_detected_count: autoCount,
+      live_adsb_count: liveWorldwide.length,
+      tracked_curated_count: curatedMap.size,
+      flights_scanned: totalScanned,
+    },
+    health: {
+      schedule_source: scheduleSource,
+      schedule_ok: totalScanned > 0,
+      schedule_error: scheduleError,
+      used_cached_fallback: false,
+      adsb_source: adsbResult.source,
+      adsb_ok: adsbResult.ok,
+      photos_cached_count: Object.keys(photosCache).length,
+      photos_new_fetched: fetchedCount,
+    },
+    events,
+    live_worldwide: liveWorldwide,
+  };
+
+  fs.writeFileSync(LIVE_OUT_PATH, JSON.stringify(output, null, 2) + "\n", "utf8");
+
+  console.log(
+    `[TPE Livery Radar] Done! FIDS=${totalScanned} (${scheduleSource}) | Events=${events.length} (ARR=${arrCount}, DEP=${depCount}, AutoLivery=${autoCount}) | LiveADSB=${liveWorldwide.length} (${adsbResult.source}) | Photos=${Object.keys(photosCache).length} (+${fetchedCount})`
+  );
+}
+
+const isDirectRun =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
+if (isDirectRun) {
+  main().catch((err) => {
+    console.error("[TPE Livery Radar] Fatal:", err);
+    process.exit(1);
+  });
+}

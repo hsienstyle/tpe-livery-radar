@@ -1,0 +1,12 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Local secrets & env (never commit API keys)
+.env
+.env.local
+
+# Python cache
+__pycache__/
+*.pyc

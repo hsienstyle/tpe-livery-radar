@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070D19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="桃機彩繪機" />
+  <meta name="description" content="桃園國際機場 (TPE/RCTP) 即將抵達與出發彩繪機提前預告雷達，自動偵測全球 Livery 塗裝、倒數計時、航廈資訊與即時 ADS-B 飛行狀態。" />
+  <title>桃園機場彩繪機預告雷達｜TPE Livery Radar</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <div class="radar-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">TPE</div>
+        <div>
+          <h1 class="brand-title">桃園機場彩繪機預告雷達</h1>
+          <p class="brand-sub">RCTP · 自動偵測全球 Livery ＋ 即時 ADS-B 雙通道</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="clock-pill" title="台北當地時間 (UTC+8)">
+          <span class="pulse-dot"></span>
+          <span id="tpe-clock" class="mono">--:--:--</span>
+          <span class="clock-tz">TWN</span>
+        </div>
+        <button id="btn-refresh" class="btn-refresh" type="button" title="重新載入最新資料">
+          <span class="refresh-icon" aria-hidden="true">↻</span>
+          <span>刷新</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- 摘要儀表列 -->
+    <section class="stats-grid" aria-label="今日彩繪機概況">
+      <div class="stat-card stat-arr">
+        <div class="stat-label">🛬 即將抵達 ARR</div>
+        <div id="stat-arrivals" class="stat-value mono">--</div>
+        <div class="stat-hint">預計降落桃園</div>
+      </div>
+      <div class="stat-card stat-dep">
+        <div class="stat-label">🛫 即將出發 DEP</div>
+        <div id="stat-departures" class="stat-value mono">--</div>
+        <div class="stat-hint">預計自桃園起飛</div>
+      </div>
+      <div class="stat-card stat-auto">
+        <div class="stat-label">✨ 自動偵測 Livery</div>
+        <div id="stat-auto" class="stat-value mono">--</div>
+        <div class="stat-hint">全球塗裝標籤捕獲</div>
+      </div>
+      <div class="stat-card stat-live">
+        <div class="stat-label">📡 空中即時 ADS-B</div>
+        <div id="stat-live" class="stat-value mono">--</div>
+        <div class="stat-hint">目前開機／飛行中</div>
+      </div>
+    </section>
+
+    <!-- 資料健康與更新時間條 -->
+    <section class="health-bar" aria-live="polite">
+      <div class="health-left">
+        <span id="health-dot" class="status-dot dot-ok"></span>
+        <span id="health-text">正在載入最新桃機彩繪機情報...</span>
+      </div>
+      <div class="health-right mono" id="updated-at-label">更新時間：--</div>
+    </section>
+
+    <!-- 主頁籤切換 -->
+    <nav class="view-tabs" role="tablist" aria-label="檢視模式">
+      <button id="tab-timeline" class="tab-btn active" role="tab" aria-selected="true" data-tab="timeline">
+        ⏱️ 桃機即將到離場 <span id="tab-timeline-count" class="tab-badge mono">0</span>
+      </button>
+      <button id="tab-catalog" class="tab-btn" role="tab" aria-selected="false" data-tab="catalog">
+        ✈️ 彩繪機圖鑑 <span id="tab-catalog-count" class="tab-badge mono">0</span>
+      </button>
+    </nav>
+
+    <!-- 篩選列 -->
+    <section class="filter-panel" aria-label="航班篩選工具">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="搜尋航班號、機號 (如 B-58554)、皮卡丘、空山金、Kitty、星宇..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div id="timeline-filters" class="filter-groups">
+        <div class="pill-row" role="group" aria-label="方向篩選">
+          <button class="pill active" data-dir="ALL">全部動態</button>
+          <button class="pill" data-dir="ARR">🛬 即將抵達</button>
+          <button class="pill" data-dir="DEP">🛫 即將出發</button>
+          <button class="pill" data-dir="LIVE">📡 飛行中／開機</button>
+          <button class="pill" data-dir="AUTO">✨ 自動偵測 Livery</button>
+        </div>
+
+        <div class="pill-row" role="group" aria-label="航空公司篩選">
+          <button class="pill pill-sub active" data-airline="ALL">全部航空</button>
+          <button class="pill pill-sub" data-airline="JX">星宇 JX</button>
+          <button class="pill pill-sub" data-airline="CI">華航 CI</button>
+          <button class="pill pill-sub" data-airline="BR">長榮 BR</button>
+          <button class="pill pill-sub" data-airline="INTL">日籍／外籍</button>
+        </div>
+      </div>
+
+      <div id="catalog-filters" class="filter-groups hidden">
+        <div class="pill-row" role="group" aria-label="圖鑑分類篩選">
+          <button class="pill pill-cat active" data-cat="ALL">全部圖鑑</button>
+          <button class="pill pill-cat" data-cat="LIVE_ONLY">📡 目前飛行中</button>
+          <button class="pill pill-cat" data-cat="動漫 IP">動漫 IP</button>
+          <button class="pill pill-cat" data-cat="藝術聯名">藝術聯名</button>
+          <button class="pill pill-cat" data-cat="聯盟彩繪">聯盟彩繪</button>
+          <button class="pill pill-cat" data-cat="巨無霸 A380">巨無霸 A380</button>
+          <button class="pill pill-cat" data-cat="台灣意象">台灣意象</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 視圖一：桃機即將到離場時間軸 -->
+    <section id="view-timeline" class="view-section">
+      <div id="timeline-list" class="cards-grid"></div>
+
+      <!-- 全球飛行中明星彩繪機補充區塊 -->
+      <section id="worldwide-section" class="worldwide-section hidden">
+        <div class="section-head">
+          <h2>🌍 目前正在世界各地執飛的桃機明星彩繪機（ADS-B 即時）</h2>
+          <p class="section-sub">依距離桃園機場由近到遠排序，方便提前觀察哪架彩繪機正準備返航台灣</p>
+        </div>
+        <div id="worldwide-list" class="mini-grid"></div>
+      </section>
+    </section>
+
+    <!-- 視圖二：彩繪機圖鑑 -->
+    <section id="view-catalog" class="view-section hidden">
+      <div id="catalog-grid" class="cards-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>桃園機場彩繪機預告雷達（TPE Livery Radar）</strong> · 零月費雲端每 20 分鐘自動巡檢
+      </p>
+      <p class="footer-note">
+        資料融合公開排班 `Livery` 自動偵測、
+        <a href="https://airplanes.live/" target="_blank" rel="noopener noreferrer">airplanes.live</a> 即時 ADS-B，
+        機身實拍照片由
+        <a href="https://www.planespotters.net/" target="_blank" rel="noopener noreferrer">Planespotters.net</a> / JetPhotos 攝影師授權提供。實際起降與登機門仍以桃園機場官方公告為準。
+      </p>
+    </div>
+  </footer>
+
+  <script src="assets/app.js" type="module"></script>
+</body>
+</html>
