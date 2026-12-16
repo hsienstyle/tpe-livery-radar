@@ -554,14 +554,14 @@ function renderTimeline() {
   const events = state.liveData?.events || [];
   const q = state.searchQuery.trim();
 
-  const filtered = events.filter((ev) => {
-    const completed = isEventCompleted(ev);
+  // 主時間軸只顯示「尚未起降」的待拍彩繪機（已離場／已落地不再干擾拍機視野）
+  const upcomingEvents = events.filter((ev) => !isEventCompleted(ev));
+
+  const filtered = upcomingEvents.filter((ev) => {
     const regKey = (ev.reg || "").toUpperCase();
-    if (state.dirFilter === "UPCOMING" && completed) return false;
-    if (state.dirFilter === "ARR" && (ev.direction !== "ARR" || completed)) return false;
-    if (state.dirFilter === "DEP" && (ev.direction !== "DEP" || completed)) return false;
+    if (state.dirFilter === "ARR" && ev.direction !== "ARR") return false;
+    if (state.dirFilter === "DEP" && ev.direction !== "DEP") return false;
     if (state.dirFilter === "STARRED" && !state.stars.has(regKey)) return false;
-    if (state.dirFilter === "RECENT" && !completed) return false;
     if (state.dirFilter === "LIVE" && !ev.status_live && !ev.live_adsb) return false;
     if (state.dirFilter === "AUTO" && !ev.livery?.auto_detected) return false;
 
@@ -595,16 +595,16 @@ function renderTimeline() {
 
   if (filtered.length === 0) {
     const scanned = state.liveData?.summary?.flights_scanned || 0;
-    const isFilterEmpty = events.length > 0;
+    const isFilterEmpty = upcomingEvents.length > 0;
     el.timelineList.innerHTML = `
       <div class="empty-state">
-        <div style="font-size: 34px;">🛫</div>
-        <h3>${isFilterEmpty ? "沒有符合目前篩選條件的彩繪機" : "未來排班窗口暫無彩繪機動態"}</h3>
+        <div style="font-size: 34px;">📸</div>
+        <h3>${isFilterEmpty ? "沒有符合目前篩選條件的待拍彩繪機" : "目前無即將到離場的彩繪機"}</h3>
         <p>
           ${
             isFilterEmpty
-              ? "請試著切回「全部動態」或清除搜尋關鍵字。"
-              : `本次雲端已掃描 ${scanned} 班桃園機場航班；下方已列出目前全球空中開機的明星彩繪機即時動向，也可切換「彩繪機圖鑑」查詢各機最新排班。`
+              ? "請試著切回「全部待拍」或清除搜尋關鍵字。"
+              : `本次雲端已比對桃園機場官方 ${scanned.toLocaleString()} 班；下方已列出目前全球空中開機的明星彩繪機即時動向，也可點右上角「📡 空中即時 ADS-B」查看。`
           }
         </p>
       </div>
@@ -748,7 +748,7 @@ function renderStatsAndHealth() {
   el.statAuto.textContent = summary.auto_detected_count ?? 0;
   el.statLive.textContent = summary.live_adsb_count ?? 0;
 
-  el.tabTimelineCount.textContent = summary.total_events ?? 0;
+  el.tabTimelineCount.textContent = upcomingArr + upcomingDep;
   el.tabCatalogCount.textContent = state.liveriesDb?.aircraft?.length ?? 0;
 
   const sourceLabels = {
