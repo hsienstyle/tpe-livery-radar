@@ -189,11 +189,12 @@ export function taipeiDateKey(epochSec) {
  */
 export function eventConfidence(event) {
   if (event?.predicted_turnaround) {
+    const legHint = event.direction === "DEP" ? "抵達外籍原機離場推估" : "去程原機折返推估";
     return {
       confidence: "inferred",
       confidence_label: "折返推估",
       confidence_basis: event.turnaround_from
-        ? `依 ${event.turnaround_from} 去程原機折返推估，機號尚未正式公布`
+        ? `依 ${event.turnaround_from} ${legHint}，機號尚未正式公布`
         : "依原機折返推估，機號尚未正式公布",
     };
   }
@@ -809,6 +810,162 @@ export function predictTurnaroundArrivals(liveByReg, fidsByFlightKey, curatedMap
 }
 
 /**
+ * 外籍彩繪機「原機離場（Outbound Turnaround）」智慧預告引擎：
+ * 當非台籍航空（如 EK / TG / TR / CX / NH / SQ / KL / MH / MU 等）確認飛來桃園（ARR），
+ * 自動在桃園機場官方班表尋找落地後 +1.0h ~ +5.5h 之配對離場班次（±1 班號、同航點），
+ * 零 API Key 提前 4~12 小時預告該外籍彩繪機的離場時間、航廈與登機門！
+ */
+export function predictForeignTurnaroundDepartures(inboundEvents, fidsByFlightKey, curatedMap, nowEpoch = Math.floor(Date.now() / 1000)) {
+  const predicted = [];
+  const seen = new Set();
+
+  for (const arr of inboundEvents || []) {
+    if (!arr || arr.direction !== "ARR" || !arr.sort_epoch) continue;
+    const reg = normalizeReg(arr.reg || "");
+    if (!reg) continue;
+    const curated = curatedMap.get(reg);
+    if (!isRegistryActive(curated)) continue;
+
+    const airlineIata = (curated.airline_iata || arr.airline_iata || "").toUpperCase();
+    // 台籍基地航空落地後常換班號或過夜，此引擎僅針對外籍航空原機折返離場
+    if (!airlineIata || TPE_HOME_CARRIERS.has(airlineIata)) continue;
+
+    const flightKey = normalizeFlightNo(arr.flight_no || "");
+    const m = flightKey.match(/^([A-Z0-9]{2})(\d+)$/);
+    if (!m) continue;
+    const [, airline, numStr] = m;
+    const num = Number(numStr);
+    const pairKeys = [`${airline}${num + 1}`, `${airline}${num - 1}`];
+
+    let bestDep = null;
+    for (const pk of pairKeys) {
+      const depCandidates = (fidsByFlightKey.get(pk) || []).filter((row) => {
+        if (row.direction !== "DEP" || !row.sort_epoch) return false;
+        if (row.remote_iata && arr.remote_iata && row.remote_iata !== arr.remote_iata) return false;
+        const turnH = (row.sort_epoch - arr.sort_epoch) / 3600;
+        if (turnH < 1.0 || turnH > 5.5) return false;
+        if (row.sort_epoch < nowEpoch - 3600) return false;
+        return true;
+      });
+      if (depCandidates.length > 0) {
+        depCandidates.sort((a, b) => a.sort_epoch - b.sort_epoch);
+        bestDep = depCandidates[0];
+        break;
+      }
+    }
+    if (!bestDep) continue;
+
+    const dedupe = `${reg}|${bestDep.flight_no}|${bestDep.scheduled_epoch || bestDep.sort_epoch}`;
+    if (seen.has(dedupe)) continue;
+    seen.add(dedupe);
+
+    predicted.push({
+      id: `TURNAROUND_DEP_${reg}_${bestDep.scheduled_epoch || bestDep.sort_epoch}`,
+      direction: "DEP",
+      flight_no: bestDep.flight_no,
+      callsign: "",
+      reg,
+      airline_iata: curated.airline_iata,
+      airline_name: curated.airline_name,
+      aircraft_code: curated.aircraft,
+      aircraft_text: curated.aircraft,
+      remote_iata: bestDep.remote_iata,
+      remote_city: bestDep.remote_city,
+      remote_country: "",
+      terminal: bestDep.terminal,
+      gate: bestDep.gate,
+      baggage: bestDep.baggage,
+      scheduled_epoch: bestDep.scheduled_epoch,
+      estimated_epoch: bestDep.estimated_epoch,
+      actual_epoch: bestDep.actual_epoch,
+      sort_epoch: bestDep.sort_epoch,
+      scheduled_tpe: formatTaipeiISO(bestDep.scheduled_epoch),
+      estimated_tpe: formatTaipeiISO(bestDep.estimated_epoch),
+      status_text: `${bestDep.status_text} · 外籍原機離場 (${arr.flight_no})`,
+      status_live: false,
+      predicted_turnaround: true,
+      turnaround_from: arr.flight_no,
+      source: "taoyuan_turnaround_predict",
+      livery: liveryFromRegistry(curated),
+    });
+  }
+
+  return predicted;
+}
+
+/**
+ * 嚴格判定即時 ADS-B 訊號是否確實屬於本班次，避免同一機身正在執飛今日航班時，
+ * 誤把目前空中高度／距離掛載到 FlightAware 預排的明日班次（例如 CI21 誤掛到明日 CI100）。
+ */
+export function shouldAttachLiveAdsb(event, liveRaw, nowEpoch = Math.floor(Date.now() / 1000)) {
+  if (!event || !liveRaw) return false;
+  const diffHours = event.sort_epoch ? (event.sort_epoch - nowEpoch) / 3600 : 0;
+  const liveKey = callsignToFlightKey(liveRaw.callsign, event.airline_iata || "");
+  const evKey = normalizeFlightNo(event.flight_no || "");
+
+  if (liveKey && evKey && liveKey === evKey) {
+    if (event.direction === "DEP") {
+      if (diffHours < -3 || diffHours > 3) return false;
+      if (diffHours > 0.5 && liveRaw.distance_km !== null && liveRaw.distance_km > 120) return false;
+      return true;
+    }
+    // ARR（含歐美長程提前 17 小時起飛）
+    return diffHours >= -3 && diffHours <= 18;
+  }
+
+  // 未廣播相符呼號時，僅允許「已停在桃機地面開電」且離場時間在 2.5 小時內的非推估離場班次掛載
+  if (
+    event.direction === "DEP" &&
+    !event.predicted_turnaround &&
+    liveRaw.at_tpe_ground &&
+    diffHours >= -0.5 &&
+    diffHours <= 2.5
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
+ * 評估 FlightAware 預派快照新鮮度（預設超過 6 小時標記 stale）
+ */
+export function evaluateFlightAwareSnapshotHealth(snapshot, matchedCount, nowEpoch = Math.floor(Date.now() / 1000), staleHours = 6) {
+  if (!snapshot) {
+    return {
+      present: false,
+      generated_at: null,
+      age_minutes: null,
+      stale: false,
+      scanned_arrivals: null,
+      scanned_departures: null,
+      matched_events: 0,
+    };
+  }
+  const genEpoch = epochFromIso(snapshot.generated_at_utc || snapshot.generated_at);
+  const ageMinutes = genEpoch !== null ? Math.max(0, Math.round((nowEpoch - genEpoch) / 60)) : null;
+  return {
+    present: true,
+    generated_at: snapshot.generated_at || null,
+    age_minutes: ageMinutes,
+    stale: ageMinutes !== null && ageMinutes >= staleHours * 60,
+    scanned_arrivals: snapshot.scanned?.arrivals ?? null,
+    scanned_departures: snapshot.scanned?.departures ?? null,
+    matched_events: matchedCount,
+  };
+}
+
+/**
+ * AeroDataBox 免費額度智慧節流（預設每 4 小時才重新呼叫一次，其餘每 20 分鐘沿用快取並同步桃機官方 FIDS）
+ */
+export function shouldFetchAeroDataBox(prevLastFetchedIso, nowEpoch = Math.floor(Date.now() / 1000), minIntervalHours = 4) {
+  if (!prevLastFetchedIso) return true;
+  const prevEpoch = epochFromIso(prevLastFetchedIso);
+  if (prevEpoch === null) return true;
+  return nowEpoch - prevEpoch >= minIntervalHours * 3600;
+}
+
+/**
  * 100% 免費免 Key：向官方 NOAA AviationWeather 取得桃園機場 (RCTP) 即時 METAR 天氣與跑道風向預判
  */
 export function analyzeRctpMetar(metar) {
@@ -1061,12 +1218,8 @@ export function mergeAndSortEvents(scheduleFlights, liveByReg, curatedMap, nowEp
     if (f.sort_epoch && f.sort_epoch < minEpoch) continue;
     const key = `${f.direction}_${f.reg || f.flight_no}_${Math.floor((f.sort_epoch || nowEpoch) / 3600)}`;
     const liveRaw = f.reg ? liveByReg.get(f.reg) || null : null;
-    // 僅當 ADS-B 呼號與本班次一致（或本班次非未來折返預告）時，才掛載即時遙測，避免把去程高度錯掛在未來回程卡上
-    const liveMatchesThisLeg =
-      liveRaw &&
-      (!f.predicted_turnaround ||
-        callsignToFlightKey(liveRaw.callsign, f.airline_iata) === f.flight_no);
-    const live = liveMatchesThisLeg ? liveRaw : null;
+    // 嚴格判定即時 ADS-B 是否確實屬於本班次（防今日空中訊號誤掛到明日 FlightAware 預排班次）
+    const live = shouldAttachLiveAdsb(f, liveRaw, nowEpoch) ? liveRaw : null;
 
     const merged = {
       ...f,
@@ -1164,19 +1317,40 @@ async function main() {
   ]);
   totalScanned = fidsResult.totalFlights;
 
+  // 先讀取既有快照以取得節流時間戳與前次未過期紀錄
+  let prevSnapshot = null;
+  if (fs.existsSync(LIVE_OUT_PATH)) {
+    try {
+      prevSnapshot = JSON.parse(fs.readFileSync(LIVE_OUT_PATH, "utf8"));
+    } catch {
+      prevSnapshot = null;
+    }
+  }
+
   // 2. 若有設定選配官方 API Key（AeroDataBox / AirLabs），自動疊加 24 小時預派機號與全球 Livery 自動發現！
+  // AeroDataBox 啟用智慧節流（預設每 4 小時呼叫一次，其餘巡檢沿用快取並同步桃機 FIDS，確保免費額度可跑整月）
   const adbKey = process.env.AERODATABOX_API_KEY?.trim();
   const airlabsKey = process.env.AIRLABS_API_KEY?.trim();
+  const adbIntervalHours = Number(process.env.AERODATABOX_MIN_INTERVAL_HOURS) || 4;
+  let adbLastFetchedUtc = prevSnapshot?.health?.aerodatabox_last_fetched_utc || null;
+  let adbThrottled = false;
 
   if (adbKey) {
-    try {
-      const res = await fetchAeroDataBoxSchedules(adbKey, curatedMap, keywords);
-      externalScheduleFlights = res.flights;
+    if (shouldFetchAeroDataBox(adbLastFetchedUtc, nowEpoch, adbIntervalHours)) {
+      try {
+        const res = await fetchAeroDataBoxSchedules(adbKey, curatedMap, keywords);
+        externalScheduleFlights = res.flights;
+        scheduleSource = "aerodatabox+taoyuan_fids";
+        totalScanned = Math.max(totalScanned, res.totalScanned);
+        adbLastFetchedUtc = new Date(nowEpoch * 1000).toISOString();
+      } catch (err) {
+        scheduleError = err.message;
+        console.warn(`[aerodatabox] failed: ${err.message}`);
+      }
+    } else {
+      adbThrottled = true;
       scheduleSource = "aerodatabox+taoyuan_fids";
-      totalScanned = Math.max(totalScanned, res.totalScanned);
-    } catch (err) {
-      scheduleError = err.message;
-      console.warn(`[aerodatabox] failed: ${err.message}`);
+      console.log(`[aerodatabox] throttled (last fetched ${adbLastFetchedUtc}, interval ${adbIntervalHours}h); reusing retained flights with fresh FIDS`);
     }
   } else if (airlabsKey) {
     try {
@@ -1221,50 +1395,59 @@ async function main() {
     }
   }
 
-  // 4. 合併官方 FIDS 串接 ＋ 原機折返抵達預告 ＋ 選配外部預告 ＋ 先前未過期有效紀錄（並同步套用官方 FIDS 最新預計時間與登機門！）
+  // 3c. 外籍彩繪機抵達桃園後自動推算原機離場（DEP）預告（落地後 1.0h ~ 5.5h ±1 班號）
+  const turnaroundForeignDepartures = predictForeignTurnaroundDepartures(
+    [...fidsMatched, ...flightAwareEvents, ...externalScheduleFlights],
+    fidsResult.byFlightKey,
+    curatedMap,
+    nowEpoch
+  );
+
+  // 4. 合併官方 FIDS 串接 ＋ 原機折返預告（ARR/DEP）＋ 選配外部預告 ＋ 先前未過期有效紀錄（並同步套用官方 FIDS 最新預計時間與登機門！）
   let retainedPrevious = [];
-  if (fs.existsSync(LIVE_OUT_PATH)) {
-    try {
-      const prev = JSON.parse(fs.readFileSync(LIVE_OUT_PATH, "utf8"));
-      if (Array.isArray(prev.events)) {
-        retainedPrevious = prev.events
-          .filter(
-            (e) =>
-              e.sort_epoch &&
-              e.sort_epoch >= nowEpoch - 2 * 3600 &&
-              e.sort_epoch <= nowEpoch + 48 * 3600 &&
-              (e.livery?.auto_detected || isRegistryActive(curatedMap.get(normalizeReg(e.reg))))
-          )
-          .map((e) => {
-            // 若桃機官方 FIDS 有該班次更新狀態／登機門／預計時間，自動刷新保留項目
-            const fidsList = fidsResult.byFlightKey.get(e.flight_no) || [];
-            const match = fidsList.find(
-              (r) => r.direction === e.direction && r.sort_epoch && Math.abs(r.sort_epoch - e.sort_epoch) < 6 * 3600
-            );
-            const registryEntry = curatedMap.get(normalizeReg(e.reg));
-            const refreshed = isRegistryActive(registryEntry) ? { ...e, livery: liveryFromRegistry(registryEntry) } : e;
-            if (!match) return refreshed;
-            return {
-              ...refreshed,
-              terminal: match.terminal || e.terminal,
-              gate: match.gate || e.gate,
-              baggage: match.baggage || e.baggage,
-              estimated_epoch: match.estimated_epoch || e.estimated_epoch,
-              actual_epoch: match.actual_epoch || e.actual_epoch,
-              sort_epoch: match.sort_epoch || e.sort_epoch,
-              estimated_tpe: formatTaipeiISO(match.estimated_epoch || e.estimated_epoch),
-              status_text: refreshed.predicted_turnaround
-                ? `${match.status_text} · 原機折返 (${refreshed.turnaround_from || ""})`
-                : match.status_text,
-            };
-          });
-      }
-    } catch {
-      // ignore
-    }
+  if (Array.isArray(prevSnapshot?.events)) {
+    retainedPrevious = prevSnapshot.events
+      .filter(
+        (e) =>
+          e.sort_epoch &&
+          e.sort_epoch >= nowEpoch - 2 * 3600 &&
+          e.sort_epoch <= nowEpoch + 48 * 3600 &&
+          (e.livery?.auto_detected || isRegistryActive(curatedMap.get(normalizeReg(e.reg))))
+      )
+      .map((e) => {
+        // 若桃機官方 FIDS 有該班次更新狀態／登機門／預計時間，自動刷新保留項目
+        const fidsList = fidsResult.byFlightKey.get(e.flight_no) || [];
+        const match = fidsList.find(
+          (r) => r.direction === e.direction && r.sort_epoch && Math.abs(r.sort_epoch - e.sort_epoch) < 6 * 3600
+        );
+        const registryEntry = curatedMap.get(normalizeReg(e.reg));
+        const refreshed = isRegistryActive(registryEntry) ? { ...e, livery: liveryFromRegistry(registryEntry) } : e;
+        if (!match) return refreshed;
+        const turnSuffix = refreshed.direction === "DEP" ? "外籍原機離場" : "原機折返";
+        return {
+          ...refreshed,
+          terminal: match.terminal || e.terminal,
+          gate: match.gate || e.gate,
+          baggage: match.baggage || e.baggage,
+          estimated_epoch: match.estimated_epoch || e.estimated_epoch,
+          actual_epoch: match.actual_epoch || e.actual_epoch,
+          sort_epoch: match.sort_epoch || e.sort_epoch,
+          estimated_tpe: formatTaipeiISO(match.estimated_epoch || e.estimated_epoch),
+          status_text: refreshed.predicted_turnaround
+            ? `${match.status_text} · ${turnSuffix} (${refreshed.turnaround_from || ""})`
+            : match.status_text,
+        };
+      });
   }
 
-  const combinedSchedule = [...fidsMatched, ...turnaroundArrivals, ...flightAwareEvents, ...externalScheduleFlights, ...retainedPrevious];
+  const combinedSchedule = [
+    ...fidsMatched,
+    ...turnaroundArrivals,
+    ...turnaroundForeignDepartures,
+    ...flightAwareEvents,
+    ...externalScheduleFlights,
+    ...retainedPrevious,
+  ];
 
   // 5. 增量快取 Planespotters.net 真實照片
   // 照片快取僅處理 Tier 1 ＋ 實際命中班次，避免數百次 Planespotters 請求。
@@ -1350,13 +1533,9 @@ async function main() {
       used_cached_fallback: false,
       adsb_source: adsbResult.source,
       adsb_ok: adsbResult.ok,
-      flightaware_snapshot: {
-        present: Boolean(flightAwareSnapshot),
-        generated_at: flightAwareSnapshot?.generated_at || null,
-        scanned_arrivals: flightAwareSnapshot?.scanned?.arrivals ?? null,
-        scanned_departures: flightAwareSnapshot?.scanned?.departures ?? null,
-        matched_events: flightAwareEvents.length,
-      },
+      flightaware_snapshot: evaluateFlightAwareSnapshotHealth(flightAwareSnapshot, flightAwareEvents.length, nowEpoch),
+      aerodatabox_last_fetched_utc: adbLastFetchedUtc,
+      aerodatabox_throttled: adbThrottled,
       photos_cached_count: Object.keys(photosCache).length,
       photos_new_fetched: fetchedCount,
     },

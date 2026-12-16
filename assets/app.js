@@ -3,6 +3,9 @@
  */
 
 const STAR_STORAGE_KEY = "tpe_livery_radar_stars_v1";
+const PREFS_STORAGE_KEY = "tpe_livery_radar_prefs_v1";
+const CATALOG_PAGE_SIZE = 72;
+const renderedEventsById = new Map();
 
 function loadStars() {
   try {
@@ -22,9 +25,45 @@ function saveStars(starSet) {
   }
 }
 
+function loadPrefs() {
+  const defaults = { kindFilters: ["theme", "alliance", "sticker"], showTier2: false, showCompleted: false };
+  try {
+    const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw);
+    const validKinds = Array.isArray(parsed.kindFilters)
+      ? parsed.kindFilters.filter((k) => ["theme", "alliance", "sticker"].includes(k))
+      : defaults.kindFilters;
+    return {
+      kindFilters: validKinds,
+      showTier2: Boolean(parsed.showTier2),
+      showCompleted: Boolean(parsed.showCompleted),
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+function savePrefs() {
+  try {
+    localStorage.setItem(
+      PREFS_STORAGE_KEY,
+      JSON.stringify({
+        kindFilters: [...state.kindFilters],
+        showTier2: state.showTier2,
+        showCompleted: state.showCompleted,
+      })
+    );
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+const initialPrefs = loadPrefs();
 const state = {
   liveData: null,
   liveriesDb: null,
+  liveriesPromise: null,
   photosCache: {},
   stars: loadStars(),
   activeTab: "timeline",
@@ -33,8 +72,10 @@ const state = {
   catalogCat: "ALL",
   catalogTier: "ALL",
   catalogKind: "ALL",
-  kindFilters: new Set(["theme", "alliance", "sticker"]),
-  showTier2: false,
+  catalogLimit: CATALOG_PAGE_SIZE,
+  kindFilters: new Set(initialPrefs.kindFilters),
+  showTier2: initialPrefs.showTier2,
+  showCompleted: initialPrefs.showCompleted,
   searchQuery: "",
 };
 
@@ -48,6 +89,8 @@ const el = {
   statRegistryHint: document.getElementById("stat-registry-hint"),
   heroNext: document.getElementById("hero-next"),
   catalogNote: document.getElementById("catalog-note"),
+  catalogMoreWrap: document.getElementById("catalog-more-wrap"),
+  btnCatalogMore: document.getElementById("btn-catalog-more"),
   statLive: document.getElementById("stat-live"),
   spottingBrief: document.getElementById("spotting-brief"),
   spotRunway: document.getElementById("spot-runway"),
@@ -415,11 +458,87 @@ function evaluateGateRunwaySpot(gate, spotting) {
   };
 }
 
+function formatIcsUtc(epochSec) {
+  return new Date(epochSec * 1000).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+}
+
+function escapeIcsText(str) {
+  return String(str ?? "")
+    .replace(/\\/g, "\\\\")
+    .replace(/\r?\n/g, "\\n")
+    .replace(/,/g, "\\,")
+    .replace(/;/g, "\\;");
+}
+
+function downloadEventIcs(ev) {
+  const targetEpoch = ev.actual_epoch || ev.estimated_epoch || ev.scheduled_epoch;
+  if (!targetEpoch) return;
+  const isArr = ev.direction === "ARR";
+  const livery = ev.livery || {};
+  const airline = livery.airline_name || ev.airline_name || "";
+  const liveryName = livery.livery_name || "特別彩繪機";
+  const flightNo = ev.flight_no || ev.reg || "LIVERY";
+  const reg = ev.reg || "TBD";
+  const termGate = [ev.terminal ? `T${String(ev.terminal).replace(/^T/i, "")}` : "", ev.gate ? `Gate ${ev.gate}` : ""]
+    .filter(Boolean)
+    .join(" ");
+  const rwySpot = evaluateGateRunwaySpot(ev.gate, state.liveData?.spotting);
+  const lightInfo = evaluateSpottingLight(targetEpoch);
+
+  const summary = `${isArr ? "🛬 抵達" : "🛫 出發"} ${flightNo} ${airline} ${liveryName} (${reg})`;
+  const location = `臺灣桃園國際機場 TPE${termGate ? ` ${termGate}` : ""} · ${rwySpot.spotHint}`;
+  const descLines = [
+    `航班：${flightNo}（${isArr ? `${ev.remote_iata || "---"} → TPE` : `TPE → ${ev.remote_iata || "---"}`}）`,
+    `機身：${reg} · ${livery.aircraft || ev.aircraft_code || ""}`,
+    `塗裝：${liveryName}${livery.livery_en ? ` (${livery.livery_en})` : ""}`,
+    `航廈登機門：${termGate || "待公告"}`,
+    `拍機建議：${rwySpot.runwayHint}｜${rwySpot.spotHint}${lightInfo ? `｜${lightInfo.label}` : ""}`,
+    ev.fr24_url ? `FR24：${ev.fr24_url}` : "",
+    "資料來源：桃園機場彩繪機儀表板（實際起降與登機門請以桃機公告為準）",
+  ].filter(Boolean);
+
+  const uid = `${(ev.id || `${flightNo}_${reg}_${targetEpoch}`).replace(/[^A-Za-z0-9_-]/g, "_")}@tpe-livery-radar`;
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//TPE Livery Radar//Plane Spotting Reminder//ZH",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:${uid}`,
+    `DTSTAMP:${formatIcsUtc(Math.floor(Date.now() / 1000))}`,
+    `DTSTART:${formatIcsUtc(targetEpoch)}`,
+    `DTEND:${formatIcsUtc(targetEpoch + 1800)}`,
+    `SUMMARY:${escapeIcsText(summary)}`,
+    `LOCATION:${escapeIcsText(location)}`,
+    `DESCRIPTION:${escapeIcsText(descLines.join("\n"))}`,
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${escapeIcsText(`${summary} 將於 45 分鐘後${isArr ? "抵達" : "起飛"}`)}`,
+    "TRIGGER:-PT45M",
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ];
+
+  const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${flightNo}_${reg}.ics`.replace(/[^A-Za-z0-9._-]/g, "_");
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function renderEventCard(ev, opts = {}) {
   const livery = ev.livery || {};
   const isArr = ev.direction === "ARR";
   const completed = isEventCompleted(ev);
   const targetEpoch = ev.actual_epoch || ev.estimated_epoch || ev.scheduled_epoch;
+  const evKey = ev.id || `${ev.direction}_${ev.flight_no || ""}_${ev.reg || ""}_${targetEpoch || ""}`;
+  renderedEventsById.set(evKey, ev);
   const cd = formatCountdown(targetEpoch, ev.direction, ev.actual_epoch);
   const photo = ev.photo || (ev.reg ? state.photosCache[ev.reg] : null);
   const maps = buildLiveMapUrls(ev.reg, ev.callsign, ev.live_adsb);
@@ -567,6 +686,7 @@ function renderEventCard(ev, opts = {}) {
               : ""
           }
           ${maps.isAirborne ? `<a class="action-link" href="${escapeHtml(maps.fr24HistoryUrl)}" target="_blank" rel="noopener noreferrer">歷史排班</a>` : ""}
+          ${!completed && targetEpoch ? `<button type="button" class="action-link action-btn-cal" data-ics="${escapeHtml(evKey)}" title="下載 .ics 行事曆提醒（起降前 45 分鐘通知）">加入行事曆</button>` : ""}
         </div>
       </div>
     </article>
@@ -645,44 +765,49 @@ function matchesSearch(haystack, query) {
   return haystack.toLowerCase().includes(query.toLowerCase());
 }
 
+function matchesTimelineEventFilters(ev, q) {
+  if (!isVisibleEvent(ev)) return false;
+  const regKey = (ev.reg || "").toUpperCase();
+  if (state.dirFilter === "ARR" && ev.direction !== "ARR") return false;
+  if (state.dirFilter === "DEP" && ev.direction !== "DEP") return false;
+  if (state.dirFilter === "STARRED" && !state.stars.has(regKey)) return false;
+  if (state.dirFilter === "LIVE" && !ev.status_live && !ev.live_adsb) return false;
+  if (state.dirFilter === "AUTO" && !ev.livery?.auto_detected) return false;
+
+  const iata = (ev.livery?.airline_iata || ev.airline_iata || "").toUpperCase();
+  if (state.airlineFilter === "JX" && iata !== "JX") return false;
+  if (state.airlineFilter === "CI" && iata !== "CI") return false;
+  if (state.airlineFilter === "BR" && iata !== "BR") return false;
+  if (state.airlineFilter === "INTL" && ["JX", "CI", "BR", "IT"].includes(iata)) return false;
+
+  const searchable = [
+    ev.flight_no,
+    ev.reg,
+    ev.remote_iata,
+    ev.remote_city,
+    ev.livery?.livery_name,
+    ev.livery?.livery_en,
+    ev.livery?.airline_name,
+    ev.livery?.aircraft,
+    ev.confidence_label,
+    KIND_LABELS[ev.livery?.kind || "theme"],
+    ev.livery?.status === "unverified" ? "待核實" : (ev.livery?.tier ?? 1) === 2 ? "擴充名單 已核實" : "精選核實",
+    ...(ev.livery?.tags || []),
+  ].join(" ");
+  return matchesSearch(searchable, q);
+}
+
 function renderTimeline() {
   const events = state.liveData?.events || [];
   const q = state.searchQuery.trim();
 
-  // 主時間軸只顯示今日「尚未起降」的待拍彩繪機；明日班次在「明日預告」頁籤
+  // 主時間軸預設只顯示今日「尚未起降」的待拍彩繪機；開啟「顯示近期已起降」可一併檢視近 2 小時已完成班次；明日班次在「明日預告」頁籤
   const todayKey = tpeDateKey(Math.floor(Date.now() / 1000));
-  const upcomingEvents = events.filter((ev) => !isEventCompleted(ev) && eventDateKey(ev) <= todayKey);
+  const todayEvents = events.filter(
+    (ev) => eventDateKey(ev) <= todayKey && (state.showCompleted || !isEventCompleted(ev))
+  );
 
-  const filtered = upcomingEvents.filter((ev) => {
-    if (!isVisibleEvent(ev)) return false;
-    const regKey = (ev.reg || "").toUpperCase();
-    if (state.dirFilter === "ARR" && ev.direction !== "ARR") return false;
-    if (state.dirFilter === "DEP" && ev.direction !== "DEP") return false;
-    if (state.dirFilter === "STARRED" && !state.stars.has(regKey)) return false;
-    if (state.dirFilter === "LIVE" && !ev.status_live && !ev.live_adsb) return false;
-    if (state.dirFilter === "AUTO" && !ev.livery?.auto_detected) return false;
-
-    const iata = (ev.livery?.airline_iata || ev.airline_iata || "").toUpperCase();
-    if (state.airlineFilter === "JX" && iata !== "JX") return false;
-    if (state.airlineFilter === "CI" && iata !== "CI") return false;
-    if (state.airlineFilter === "BR" && iata !== "BR") return false;
-    if (state.airlineFilter === "INTL" && ["JX", "CI", "BR", "IT"].includes(iata)) return false;
-
-    const searchable = [
-      ev.flight_no,
-      ev.reg,
-      ev.remote_iata,
-      ev.remote_city,
-      ev.livery?.livery_name,
-      ev.livery?.livery_en,
-      ev.livery?.airline_name,
-      ev.livery?.aircraft,
-      KIND_LABELS[ev.livery?.kind || "theme"],
-      ev.livery?.tier === 2 ? "擴充名單 待核實" : "精選核實",
-      ...(ev.livery?.tags || []),
-    ].join(" ");
-    return matchesSearch(searchable, q);
-  });
+  const filtered = todayEvents.filter((ev) => matchesTimelineEventFilters(ev, q));
 
   // 未起降的「即將到來／出發」一律排在最前面，剛完成起降的排在後面
   filtered.sort((a, b) => {
@@ -694,7 +819,7 @@ function renderTimeline() {
 
   if (filtered.length === 0) {
     const scanned = state.liveData?.summary?.flights_scanned || 0;
-    const isFilterEmpty = upcomingEvents.length > 0;
+    const isFilterEmpty = todayEvents.length > 0;
     el.timelineList.innerHTML = `
       <div class="empty-state">
         <div>${CAMERA_SVG}</div>
@@ -702,14 +827,14 @@ function renderTimeline() {
         <p>
           ${
             isFilterEmpty
-              ? "請試著切回「全部待拍」或清除搜尋關鍵字。"
-              : `本次已比對桃園機場官方 ${scanned.toLocaleString()} 班與 FlightAware 預派機號；擴充名單（待核實）預設隱藏，可開啟「顯示擴充名單」查看。`
+              ? "請試著切回「全部待拍」、調整塗裝種類開關或清除搜尋關鍵字。"
+              : `本次已比對桃園機場官方 ${scanned.toLocaleString()} 班與 FlightAware 預派機號；可開啟「顯示近期已起降」或「顯示待核實名單」查看更多班次。`
           }
         </p>
       </div>
     `;
   } else {
-    el.timelineList.innerHTML = filtered.map(renderEventCard).join("");
+    el.timelineList.innerHTML = filtered.map((ev) => renderEventCard(ev)).join("");
   }
 
   // 全球飛行中 ADS-B 補充區塊
@@ -746,22 +871,23 @@ function renderTomorrow() {
   const key = state.liveData?.tomorrow_date || tomorrowDateKey();
   const q = state.searchQuery.trim();
   const all = tomorrowEvents();
-  const visible = all.filter((ev) => {
-    if (!isVisibleEvent(ev)) return false;
-    const searchable = [ev.flight_no, ev.reg, ev.remote_iata, ev.remote_city, ev.livery?.livery_name, ev.livery?.livery_en, ev.livery?.airline_name, ev.confidence_label].join(" ");
-    return matchesSearch(searchable, q);
-  });
+  const visible = all.filter((ev) => matchesTimelineEventFilters(ev, q));
   const confirmed = visible.filter((e) => e.confidence === "confirmed").length;
   const inferred = visible.filter((e) => e.confidence === "inferred").length;
   if (el.tomorrowTitle) el.tomorrowTitle.textContent = `明日預告 · ${key.slice(5).replace("-", "/")}`;
   if (el.tomorrowSub)
     el.tomorrowSub.textContent = `已公布機號 ${confirmed} 班 · 折返推估 ${inferred} 班。機號通常於起飛前數小時才公布，越接近起降越完整；折返推估僅供提前卡位，不代表已確認執飛。`;
   if (visible.length === 0) {
+    const hasAny = all.some(isVisibleEvent);
     el.tomorrowList.innerHTML = `
       <div class="empty-state">
         <div>${CAMERA_SVG}</div>
-        <h3>明日尚無已公布的彩繪機班次</h3>
-        <p>預派機號通常在起飛前數小時才公布，今晚或明早再看會更完整。擴充名單（待核實）預設隱藏，可開啟「顯示擴充名單」查看待核實班次。</p>
+        <h3>${hasAny ? "沒有符合目前篩選條件的明日班次" : "明日尚無已公布的彩繪機班次"}</h3>
+        <p>${
+          hasAny
+            ? "請試著切回「全部待拍」／「全部航空」或清除搜尋關鍵字。"
+            : "預派機號通常在起飛前數小時才公布，今晚或明早再看會更完整。少數待核實名單預設隱藏，可開啟「顯示待核實名單」查看。"
+        }</p>
       </div>`;
     return;
   }
@@ -780,9 +906,58 @@ function renderTomorrow() {
     .join("");
 }
 
+async function ensureLiveriesDb() {
+  if (state.liveriesDb) return state.liveriesDb;
+  if (!state.liveriesPromise) {
+    state.liveriesPromise = fetch("data/liveries.json")
+      .then((res) => {
+        if (!res.ok) throw new Error(`liveries.json HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((json) => {
+        state.liveriesDb = json;
+        return json;
+      })
+      .catch((err) => {
+        state.liveriesPromise = null;
+        throw err;
+      });
+  }
+  return state.liveriesPromise;
+}
+
 function renderCatalog() {
+  if (!state.liveriesDb) {
+    if (el.catalogNote) el.catalogNote.textContent = "正在載入完整彩繪機名單…";
+    if (el.catalogMoreWrap) el.catalogMoreWrap.classList.add("hidden");
+    el.catalogGrid.innerHTML = `
+      <div class="empty-state">
+        <div>${CAMERA_SVG}</div>
+        <h3>正在載入完整彩繪機名單…</h3>
+        <p>首屏採按需延遲載入以節省行動網路流量，請稍候片刻。</p>
+      </div>
+    `;
+    ensureLiveriesDb()
+      .then(() => {
+        renderStatsAndHealth();
+        renderCatalog();
+      })
+      .catch((err) => {
+        el.catalogGrid.innerHTML = `
+          <div class="empty-state">
+            <div>${CAMERA_SVG}</div>
+            <h3>名單載入失敗</h3>
+            <p>${escapeHtml(err.message)}</p>
+          </div>
+        `;
+      });
+    return;
+  }
+
   const list = (state.liveriesDb?.aircraft || []).filter((ac) => ac.status !== "removed" && ac.enabled !== false);
   const excludedCount = state.liveriesDb?.excluded_liveries?.length || 0;
+  const verifiedInList = list.filter((ac) => ac.status === "active").length;
+  const unverifiedInList = list.filter((ac) => ac.status === "unverified").length;
   const liveMap = new Map((state.liveData?.live_worldwide || []).map((a) => [a.reg.toUpperCase(), a]));
   const q = state.searchQuery.trim();
 
@@ -804,7 +979,7 @@ function renderCatalog() {
       ac.reg, ac.airline_iata, ac.airline_name, ac.airline_en, ac.aircraft,
       ac.livery_name, ac.livery_en, ac.category, ac.notes,
       KIND_LABELS[ac.kind || "theme"],
-      (ac.tier ?? 1) === 2 ? "擴充名單 待核實" : "精選核實",
+      ac.status === "unverified" ? "待核實" : (ac.tier ?? 1) === 2 ? "擴充名單 已核實" : "精選核實",
       ...(ac.tags || []),
     ].join(" ");
     return matchesSearch(searchable, q);
@@ -820,13 +995,20 @@ function renderCatalog() {
     return `${a.airline_name}${a.reg}`.localeCompare(`${b.airline_name}${b.reg}`, "zh-Hant");
   });
 
-  const LIMIT = 72;
-  const shown = filtered.slice(0, LIMIT);
+  const shown = filtered.slice(0, state.catalogLimit);
   if (el.catalogNote) {
     el.catalogNote.textContent =
-      `顯示 ${shown.length} / ${filtered.length} 架（名單共 ${list.length} 架，另有 ${excludedCount} 架塗裝已移除／退役已排除）` +
-      (filtered.length > LIMIT ? "；搜尋機號或切換分層／種類可縮小範圍。" : "。") +
-      " 擴充名單為待核實，塗裝存續未確認。";
+      `顯示 ${shown.length} / ${filtered.length} 架（名單共 ${list.length} 架：已核實 ${verifiedInList} 架` +
+      (unverifiedInList ? `、待核實 ${unverifiedInList} 架` : "") +
+      `，另有 ${excludedCount} 架已移除／退役已排除）。`;
+  }
+
+  if (el.catalogMoreWrap && el.btnCatalogMore) {
+    const remaining = filtered.length - shown.length;
+    el.catalogMoreWrap.classList.toggle("hidden", remaining <= 0);
+    if (remaining > 0) {
+      el.btnCatalogMore.textContent = `載入更多彩繪機（剩餘 ${remaining} 架）`;
+    }
   }
 
   if (filtered.length === 0) {
@@ -888,8 +1070,8 @@ function renderHero() {
   if (!ev) {
     el.heroNext.innerHTML = `
       <p class="hero-next-label">下一班彩繪機</p>
-      <p class="hero-next-main">目前沒有即將到離場的精選彩繪機</p>
-      <p class="hero-next-sub">擴充名單（待核實）預設隱藏；開啟下方「顯示擴充名單」可查看待核實班次。</p>`;
+      <p class="hero-next-main">目前沒有即將到離場的彩繪機</p>
+      <p class="hero-next-sub">可開啟下方「顯示近期已起降」或「顯示待核實名單」，或切至「明日預告」查看。</p>`;
     return;
   }
   const target = ev.actual_epoch || ev.estimated_epoch || ev.scheduled_epoch;
@@ -923,9 +1105,13 @@ function renderStatsAndHealth() {
   const registryCounts = state.liveriesDb?.registry?.counts || {};
   const verified = summary.active_verified_count ?? registryCounts.active_verified ?? 0;
   const unverified = summary.unverified_count ?? registryCounts.unverified ?? 0;
+  const tier1Count = summary.tier1_count ?? registryCounts.tier1 ?? 0;
+  const tier2Verified = Math.max(0, verified - tier1Count);
   el.statRegistry.textContent = verified + unverified;
   if (el.statRegistryHint) {
-    el.statRegistryHint.textContent = `精選核實 ${verified} · 擴充待核實 ${unverified} · 點擊查看`;
+    el.statRegistryHint.textContent = tier1Count
+      ? `精選 ${tier1Count} · 擴充已核實 ${tier2Verified}${unverified ? ` · 待核實 ${unverified}` : ""} · 點擊查看`
+      : `已核實 ${verified}${unverified ? ` · 待核實 ${unverified}` : ""} · 點擊查看`;
   }
   el.statLive.textContent = summary.live_adsb_count ?? 0;
 
@@ -941,11 +1127,23 @@ function renderStatsAndHealth() {
   const srcName = srcParts.join(" ＋ ");
   const scanned = summary.flights_scanned ?? 0;
 
+  const fa = health.flightaware_snapshot;
+  const faGenMs = fa?.generated_at ? Date.parse(fa.generated_at) : NaN;
+  const faAgeHours = !Number.isNaN(faGenMs)
+    ? Math.max(0, (Date.now() - faGenMs) / 3600000)
+    : typeof fa?.age_minutes === "number"
+      ? fa.age_minutes / 60
+      : null;
+  const faStale = Boolean(fa?.present && (fa.stale || (faAgeHours !== null && faAgeHours >= 6)));
+
   if (health.schedule_ok) {
-    el.healthDot.className = "status-dot dot-ok";
-    const fa = health.flightaware_snapshot;
-    const faText = fa?.present ? `｜FlightAware 快照 ${formatTpeFull(fa.generated_at)}（命中 ${fa.matched_events} 班）` : "";
-    el.healthText.textContent = `資料正常｜已比對桃機官方 ${scanned.toLocaleString()} 班（${srcName}）${faText}`;
+    el.healthDot.className = faStale ? "status-dot dot-warn" : "status-dot dot-ok";
+    const faText = fa?.present
+      ? faStale
+        ? `｜FlightAware 快照已逾 ${Math.floor(faAgeHours ?? 6)} 小時（${formatTpeFull(fa.generated_at)}），離場預告可能不完整`
+        : `｜FlightAware 快照 ${formatTpeFull(fa.generated_at)}（命中 ${fa.matched_events} 班）`
+      : "";
+    el.healthText.textContent = `${faStale ? "預派快照偏舊" : "資料正常"}｜已比對桃機官方 ${scanned.toLocaleString()} 班（${srcName}）${faText}`;
   } else {
     el.healthDot.className = "status-dot dot-warn";
     el.healthText.textContent = `排班通道暫時降級（${health.used_cached_fallback ? "已保留前次快取" : "僅啟用 ADS-B 即時雷達"}）`;
@@ -980,7 +1178,7 @@ function tickClockAndCountdowns() {
     if (epoch) heroCount.textContent = formatCountdown(epoch, heroCount.dataset.heroDir || "ARR", null).text;
   }
 
-  document.querySelectorAll("#timeline-list .flight-card").forEach((card) => {
+  document.querySelectorAll("#timeline-list .flight-card, #tomorrow-list .flight-card").forEach((card) => {
     const epoch = Number(card.dataset.epoch || 0);
     const dir = card.dataset.dir || "ARR";
     const actual = Number(card.dataset.actual || 0) || null;
@@ -999,23 +1197,23 @@ async function loadAllData() {
   el.btnRefresh.classList.add("loading");
   const bust = `?t=${Date.now()}`;
   try {
-    const [liveRes, dbRes, photoRes] = await Promise.all([
+    // 首屏僅抓取 tpe_live.json + photos_cache.json（省下 448 KB liveries.json 流量）；切至名單頁籤時按需載入並快取
+    const [liveRes, photoRes] = await Promise.all([
       fetch(`data/tpe_live.json${bust}`),
-      fetch(`data/liveries.json${bust}`),
       fetch(`data/photos_cache.json${bust}`).catch(() => null),
     ]);
 
     if (!liveRes.ok) throw new Error(`tpe_live.json HTTP ${liveRes.status}`);
-    if (!dbRes.ok) throw new Error(`liveries.json HTTP ${dbRes.status}`);
 
     state.liveData = await liveRes.json();
-    state.liveriesDb = await dbRes.json();
     state.photosCache = photoRes && photoRes.ok ? await photoRes.json() : {};
 
     renderStatsAndHealth();
     renderTimeline();
     renderTomorrow();
-    renderCatalog();
+    if (state.activeTab === "catalog" || state.liveriesDb) {
+      renderCatalog();
+    }
   } catch (err) {
     el.healthDot.className = "status-dot dot-warn";
     el.healthText.textContent = `資料讀取失敗：${err.message}`;
@@ -1036,6 +1234,29 @@ function switchTab(target) {
   el.viewCatalog.classList.toggle("hidden", target !== "catalog");
   el.timelineFilters.classList.toggle("hidden", target === "catalog");
   el.catalogFilters.classList.toggle("hidden", target !== "catalog");
+  if (target === "catalog") {
+    renderCatalog();
+  }
+}
+
+function syncPreferencePills() {
+  document.querySelectorAll("[data-kind]").forEach((btn) => {
+    const active = state.kindFilters.has(btn.dataset.kind);
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+  const tier2Btn = document.getElementById("btn-tier2");
+  if (tier2Btn) {
+    tier2Btn.classList.toggle("active", state.showTier2);
+    tier2Btn.setAttribute("aria-pressed", String(state.showTier2));
+    tier2Btn.textContent = state.showTier2 ? "隱藏待核實名單" : "顯示待核實名單";
+  }
+  const completedBtn = document.getElementById("btn-completed");
+  if (completedBtn) {
+    completedBtn.classList.toggle("active", state.showCompleted);
+    completedBtn.setAttribute("aria-pressed", String(state.showCompleted));
+    completedBtn.textContent = state.showCompleted ? "隱藏近期已起降" : "顯示近期已起降";
+  }
 }
 
 function bindEvents() {
@@ -1048,16 +1269,16 @@ function bindEvents() {
     card.addEventListener("click", () => {
       const action = card.dataset.quick;
       if (action === "CATALOG") {
+        state.catalogLimit = CATALOG_PAGE_SIZE;
         switchTab("catalog");
-        renderCatalog();
         el.viewCatalog.scrollIntoView({ behavior: "smooth", block: "start" });
       } else if (action === "LIVE_CATALOG") {
-        switchTab("catalog");
         state.catalogCat = "LIVE_ONLY";
+        state.catalogLimit = CATALOG_PAGE_SIZE;
         document.querySelectorAll("[data-cat]").forEach((b) =>
           b.classList.toggle("active", b.dataset.cat === "LIVE_ONLY")
         );
-        renderCatalog();
+        switchTab("catalog");
         el.viewCatalog.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
         switchTab("timeline");
@@ -1066,6 +1287,7 @@ function bindEvents() {
           b.classList.toggle("active", b.dataset.dir === action)
         );
         renderTimeline();
+        renderTomorrow();
         el.viewTimeline.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
@@ -1076,6 +1298,7 @@ function bindEvents() {
       state.dirFilter = btn.dataset.dir;
       document.querySelectorAll("[data-dir]").forEach((b) => b.classList.toggle("active", b === btn));
       renderTimeline();
+      renderTomorrow();
     });
   });
 
@@ -1084,6 +1307,7 @@ function bindEvents() {
       state.airlineFilter = btn.dataset.airline;
       document.querySelectorAll("[data-airline]").forEach((b) => b.classList.toggle("active", b === btn));
       renderTimeline();
+      renderTomorrow();
     });
   });
 
@@ -1092,8 +1316,8 @@ function bindEvents() {
       const kind = btn.dataset.kind;
       if (state.kindFilters.has(kind)) state.kindFilters.delete(kind);
       else state.kindFilters.add(kind);
-      btn.classList.toggle("active", state.kindFilters.has(kind));
-      btn.setAttribute("aria-pressed", String(state.kindFilters.has(kind)));
+      savePrefs();
+      syncPreferencePills();
       renderTimeline();
       renderTomorrow();
       renderStatsAndHealth();
@@ -1104,18 +1328,28 @@ function bindEvents() {
   if (tier2Btn) {
     tier2Btn.addEventListener("click", () => {
       state.showTier2 = !state.showTier2;
-      tier2Btn.classList.toggle("active", state.showTier2);
-      tier2Btn.setAttribute("aria-pressed", String(state.showTier2));
-      tier2Btn.textContent = state.showTier2 ? "隱藏待核實名單" : "顯示待核實名單";
+      savePrefs();
+      syncPreferencePills();
       renderTimeline();
       renderTomorrow();
       renderStatsAndHealth();
     });
   }
 
+  const completedBtn = document.getElementById("btn-completed");
+  if (completedBtn) {
+    completedBtn.addEventListener("click", () => {
+      state.showCompleted = !state.showCompleted;
+      savePrefs();
+      syncPreferencePills();
+      renderTimeline();
+    });
+  }
+
   document.querySelectorAll("[data-tier]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.catalogTier = btn.dataset.tier;
+      state.catalogLimit = CATALOG_PAGE_SIZE;
       document.querySelectorAll("[data-tier]").forEach((b) => b.classList.toggle("active", b === btn));
       renderCatalog();
     });
@@ -1124,6 +1358,7 @@ function bindEvents() {
   document.querySelectorAll("[data-cat-kind]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.catalogKind = btn.dataset.catKind;
+      state.catalogLimit = CATALOG_PAGE_SIZE;
       document.querySelectorAll("[data-cat-kind]").forEach((b) => b.classList.toggle("active", b === btn));
       renderCatalog();
     });
@@ -1132,22 +1367,40 @@ function bindEvents() {
   document.querySelectorAll("[data-cat]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.catalogCat = btn.dataset.cat;
+      state.catalogLimit = CATALOG_PAGE_SIZE;
       document.querySelectorAll("[data-cat]").forEach((b) => b.classList.toggle("active", b === btn));
       renderCatalog();
     });
   });
 
+  if (el.btnCatalogMore) {
+    el.btnCatalogMore.addEventListener("click", () => {
+      state.catalogLimit += CATALOG_PAGE_SIZE;
+      renderCatalog();
+    });
+  }
+
   el.searchInput.addEventListener("input", (e) => {
     state.searchQuery = e.target.value;
+    state.catalogLimit = CATALOG_PAGE_SIZE;
     renderTimeline();
     renderTomorrow();
-    renderCatalog();
+    if (state.activeTab === "catalog" || state.liveriesDb) {
+      renderCatalog();
+    }
   });
 
   el.btnRefresh.addEventListener("click", () => loadAllData());
 
-  // 收藏／必拍星號點擊（事件代理）
+  // 收藏／必拍星號 & 加入行事曆 (.ics) 點擊（事件代理）
   document.addEventListener("click", (e) => {
+    const icsBtn = e.target.closest("[data-ics]");
+    if (icsBtn) {
+      e.preventDefault();
+      const ev = renderedEventsById.get(icsBtn.dataset.ics);
+      if (ev) downloadEventIcs(ev);
+      return;
+    }
     const starBtn = e.target.closest("[data-star]");
     if (!starBtn) return;
     e.preventDefault();
@@ -1160,7 +1413,9 @@ function bindEvents() {
     saveStars(state.stars);
     renderTimeline();
     renderTomorrow();
-    renderCatalog();
+    if (state.activeTab === "catalog" || state.liveriesDb) {
+      renderCatalog();
+    }
   });
 }
 
@@ -1181,6 +1436,7 @@ if ("serviceWorker" in navigator) {
 }
 
 bindEvents();
+syncPreferencePills();
 if (location.hash === "#tomorrow") switchTab("tomorrow");
 else if (location.hash === "#catalog") switchTab("catalog");
 loadAllData();

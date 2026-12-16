@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=11" />
+  <link rel="stylesheet" href="assets/styles.css?v=12" />
 </head>
 <body>
   <main class="container main-content">
@@ -161,6 +161,7 @@
           <button class="pill pill-kind active" data-kind="alliance" aria-pressed="true">聯盟塗裝</button>
           <button class="pill pill-kind active" data-kind="sticker" aria-pressed="true">小貼紙</button>
           <button class="pill pill-tier2" id="btn-tier2" aria-pressed="false" title="證據衝突待核實，預設隱藏以免白跑一趟">顯示待核實名單</button>
+          <button class="pill pill-completed" id="btn-completed" aria-pressed="false" title="顯示近 2 小時剛起飛或剛落地的彩繪機">顯示近期已起降</button>
         </div>
 
         <div class="pill-row" role="group" aria-label="航空公司篩選">
@@ -226,6 +227,9 @@
     <!-- 視圖三：彩繪機名單 -->
     <section id="view-catalog" class="view-section hidden">
       <div id="catalog-grid" class="cards-grid"></div>
+      <div id="catalog-more-wrap" class="catalog-more-wrap hidden">
+        <button type="button" id="btn-catalog-more" class="btn-load-more">載入更多彩繪機</button>
+      </div>
     </section>
   </main>
 
@@ -242,6 +246,6 @@
     </div>
   </footer>
 
-  <script src="assets/app.js?v=12" type="module"></script>
+  <script src="assets/app.js?v=13" type="module"></script>
 </body>
 </html>

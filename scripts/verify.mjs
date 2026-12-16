@@ -21,6 +21,10 @@ import {
   normalizeReg,
   parseTaoyuanFidsText,
   predictTurnaroundArrivals,
+  predictForeignTurnaroundDepartures,
+  shouldAttachLiveAdsb,
+  evaluateFlightAwareSnapshotHealth,
+  shouldFetchAeroDataBox,
   buildTomorrowEvents,
   eventConfidence,
   taipeiDateKey,
@@ -355,6 +359,108 @@ test("明日預告分組與信心標籤（推估不呈現為已確認）", () =>
   assert.equal(tomorrowGroup(at("2026-12-17T16:50:00+08:00")), "下午");
   assert.equal(tomorrowGroup(at("2026-12-17T21:50:00+08:00")), "晚上");
   assert.equal(eventConfidence({ reg: "B-1", predicted_turnaround: true }).confidence, "inferred");
+});
+
+// 18. ADS-B telemetry attachment guard: airborne today must NOT leak onto tomorrow's FlightAware leg
+test("ADS-B 嚴格掛載防呆：今日空中訊號不得誤掛到明日 FlightAware 預排班次", () => {
+  const now = Math.floor(Date.parse("2026-12-16T22:00:00+08:00") / 1000);
+  const at = (iso) => Math.floor(Date.parse(iso) / 1000);
+  const ci21Today = {
+    direction: "ARR", flight_no: "CI21", reg: "B-18916", airline_iata: "CI",
+    sort_epoch: at("2026-12-17T05:20:00+08:00"), predicted_turnaround: false, source: "flightaware",
+  };
+  const ci100Tomorrow = {
+    direction: "DEP", flight_no: "CI100", reg: "B-18916", airline_iata: "CI",
+    sort_epoch: at("2026-12-17T09:30:00+08:00"), predicted_turnaround: false, source: "flightaware",
+  };
+  const liveCi21 = {
+    reg: "B-18916", callsign: "CAL021", alt_ft: 37000, gs_kt: 510, distance_km: 4800,
+    on_ground: false, at_tpe_ground: false,
+  };
+  assert.equal(shouldAttachLiveAdsb(ci21Today, liveCi21, now), true, "CI21 本班次應掛載即時 ADS-B");
+  assert.equal(shouldAttachLiveAdsb(ci100Tomorrow, liveCi21, now), false, "明日 CI100 不得錯掛今日 CI21 空中遙測");
+
+  const merged = mergeAndSortEvents([ci21Today, ci100Tomorrow], new Map([["B-18916", liveCi21]]), curatedMap, now);
+  const mCi21 = merged.find((e) => e.flight_no === "CI21");
+  const mCi100 = merged.find((e) => e.flight_no === "CI100");
+  assert.ok(mCi21?.live_adsb, "合併後 CI21 應有 live_adsb");
+  assert.equal(mCi100?.live_adsb, null, "合併後明日 CI100 的 live_adsb 必為 null");
+
+  const depSoon = { direction: "DEP", flight_no: "TR898", reg: "9V-OJJ", airline_iata: "TR", sort_epoch: now + 3600, predicted_turnaround: false };
+  const depLater = { direction: "DEP", flight_no: "TR898", reg: "9V-OJJ", airline_iata: "TR", sort_epoch: now + 10 * 3600, predicted_turnaround: false };
+  const liveGround = { reg: "9V-OJJ", callsign: "", alt_ft: 0, gs_kt: 0, distance_km: 1, on_ground: true, at_tpe_ground: true };
+  assert.equal(shouldAttachLiveAdsb(depSoon, liveGround, now), true, "桃機地面開機且 1 小時內起飛應掛載");
+  assert.equal(shouldAttachLiveAdsb(depLater, liveGround, now), false, "10 小時後班次不得誤掛地面開機");
+});
+
+// 19. Foreign carrier inbound ARR -> outbound DEP turnaround prediction
+test("外籍彩繪機抵達自動推算原機離場 (EK366→EK367, TR898→TR899)，排除台籍基地機與已移除塗裝", () => {
+  const sampleFids = [
+    "1,D,EK,阿聯酋航空            , 367, B8,2026/12/16,18:30:00,2026/12/16,18:30:00,DXB,Dubai,杜拜,準時ON TIME            ,A380-800,,,,    ,    ",
+    "1,D,TR,酷航                  , 899, B5,2026/12/16,15:10:00,2026/12/16,15:10:00,SIN,Singapore,新加坡,準時ON TIME            ,B787-9   ,,,,    ,    ",
+    "1,D,TG,泰國航空              , 633, B7,2026/12/16,14:05:00,2026/12/16,14:05:00,BKK,Bangkok,曼谷,準時ON TIME            ,A350-900,,,,    ,    ",
+    "1,D,CI,中華航空              , 793, A3,2026/12/16,17:30:00,2026/12/16,17:30:00,HAN,Hanoi,河內,準時ON TIME            ,A330-300,,,,    ,    ",
+  ].join("\n");
+  const rows = parseTaoyuanFidsText(sampleFids, false);
+  const byKey = new Map();
+  for (const r of rows) {
+    if (!byKey.has(r.flight_key)) byKey.set(r.flight_key, []);
+    byKey.get(r.flight_key).push(r);
+  }
+  const now = Math.floor(Date.parse("2026-12-16T11:30:00+08:00") / 1000);
+  const at = (iso) => Math.floor(Date.parse(iso) / 1000);
+  const inbound = [
+    { direction: "ARR", flight_no: "EK366", reg: "A6-EOE", airline_iata: "EK", remote_iata: "DXB", sort_epoch: at("2026-12-16T15:00:00+08:00") },
+    { direction: "ARR", flight_no: "TR898", reg: "9V-OJJ", airline_iata: "TR", remote_iata: "SIN", sort_epoch: at("2026-12-16T13:30:00+08:00") },
+    { direction: "ARR", flight_no: "TG632", reg: "HS-THQ", airline_iata: "TG", remote_iata: "BKK", sort_epoch: at("2026-12-16T12:40:00+08:00") },
+    { direction: "ARR", flight_no: "CI792", reg: "B-18311", airline_iata: "CI", remote_iata: "HAN", sort_epoch: at("2026-12-16T15:10:00+08:00") },
+  ];
+  const deps = predictForeignTurnaroundDepartures(inbound, byKey, curatedMap, now);
+  assert.equal(deps.length, 2, "應推算 EK367 與 TR899，排除已移除的 HS-THQ 與台籍 CI792");
+  const ek367 = deps.find((d) => d.flight_no === "EK367");
+  const tr899 = deps.find((d) => d.flight_no === "TR899");
+  assert.ok(ek367 && ek367.reg === "A6-EOE" && ek367.gate === "B8" && ek367.predicted_turnaround === true);
+  assert.ok(tr899 && tr899.reg === "9V-OJJ" && tr899.gate === "B5" && tr899.turnaround_from === "TR898");
+  assert.equal(eventConfidence(ek367).confidence, "inferred");
+  assert.match(eventConfidence(ek367).confidence_basis, /外籍原機離場/);
+
+  // 若 FlightAware 已有確認 EK367，合併去重應升級為已確認且保留官方 gate
+  const faEk367 = {
+    direction: "DEP", flight_no: "EK367", reg: "A6-EOE", gate: "", terminal: "",
+    sort_epoch: ek367.sort_epoch, predicted_turnaround: false, source: "flightaware",
+    status_text: "預派機號已確認", livery: ek367.livery,
+  };
+  const deduped = mergeDuplicateEvents([ek367, faEk367]);
+  assert.equal(deduped.length, 1);
+  assert.equal(deduped[0].predicted_turnaround, false);
+  assert.equal(deduped[0].gate, "B8");
+});
+
+// 20. FlightAware snapshot staleness + AeroDataBox throttle guard
+test("FlightAware 快照新鮮度判定與 AeroDataBox 4 小時智慧節流", () => {
+  const now = Math.floor(Date.parse("2026-12-16T12:00:00+08:00") / 1000);
+  const fresh = evaluateFlightAwareSnapshotHealth(
+    { generated_at: "2026-12-16T11:30:00+08:00", generated_at_utc: "2026-12-16T03:30:00.000Z", scanned: { arrivals: 360, departures: 360 } },
+    16, now, 6
+  );
+  assert.equal(fresh.present, true);
+  assert.equal(fresh.age_minutes, 30);
+  assert.equal(fresh.stale, false);
+
+  const stale = evaluateFlightAwareSnapshotHealth(
+    { generated_at: "2026-12-16T05:00:00+08:00", generated_at_utc: "2026-12-15T21:00:00.000Z", scanned: { arrivals: 360, departures: 360 } },
+    10, now, 6
+  );
+  assert.equal(stale.stale, true);
+  assert.equal(stale.age_minutes, 420);
+
+  const missing = evaluateFlightAwareSnapshotHealth(null, 0, now, 6);
+  assert.equal(missing.present, false);
+  assert.equal(missing.stale, false);
+
+  assert.equal(shouldFetchAeroDataBox(null, now, 4), true, "首次無紀錄應立即呼叫");
+  assert.equal(shouldFetchAeroDataBox("2026-12-16T02:00:00.000Z", now, 4), false, "2 小時前抓過應節流跳過");
+  assert.equal(shouldFetchAeroDataBox("2026-12-15T23:30:00.000Z", now, 4), true, "4.5 小時前抓過應放行更新");
 });
 
 console.log(`\n🎉 全部 ${passed} 項單元測試通過！`);
