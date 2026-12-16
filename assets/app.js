@@ -646,6 +646,7 @@ function bindEvents() {
           b.classList.toggle("active", b.dataset.cat === "LIVE_ONLY")
         );
         renderCatalog();
+        el.viewCatalog.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
         switchTab("timeline");
         state.dirFilter = action;
@@ -653,8 +654,8 @@ function bindEvents() {
           b.classList.toggle("active", b.dataset.dir === action)
         );
         renderTimeline();
+        el.viewTimeline.scrollIntoView({ behavior: "smooth", block: "start" });
       }
-      el.viewTimeline.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
   });
 
@@ -691,10 +692,19 @@ function bindEvents() {
   el.btnRefresh.addEventListener("click", () => loadAllData());
 }
 
-// 註冊 PWA Service Worker
+// 註冊 PWA Service Worker 並於新版啟用時自動無縫更新
 if ("serviceWorker" in navigator) {
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloading) return;
+    reloading = true;
+    window.location.reload();
+  });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker
+      .register("sw.js")
+      .then((reg) => reg.update())
+      .catch(() => {});
   });
 }
 
