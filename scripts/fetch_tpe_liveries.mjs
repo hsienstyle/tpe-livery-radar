@@ -461,15 +461,15 @@ async function fetchAirLabsSchedules(apiKey, curatedMap, keywords) {
 }
 
 /**
- * 100% 免費免 Key 全球即時 ADS-B 雷達：api.adsb.lol/v2/reg/（主）＋ opendata.adsb.fi（備）
+ * 100% 免費免 Key 全球雙網即時 ADS-B 雷達融合：
+ * 永遠同時查詢 api.adsb.lol（歐美／東南亞覆蓋強）＋ opendata.adsb.fi（台灣／琉球／日本線覆蓋極強），取最新訊號合併！
  */
 async function fetchAdsbLive(regs) {
   const uniqueRegs = [...new Set(regs.map(normalizeReg).filter(Boolean))];
   const liveByReg = new Map();
-  let usedSource = "adsb.lol";
   const batchSize = 20;
 
-  const parseAc = (ac) => {
+  const parseAc = (ac, netName) => {
     const reg = normalizeReg(ac.r || "");
     if (!reg) return;
     const lat = typeof ac.lat === "number" ? ac.lat : null;
@@ -482,6 +482,13 @@ async function fetchAdsbLive(regs) {
     const onGround =
       ac.alt_baro === "ground" ||
       (typeof ac.alt_baro === "number" && ac.alt_baro < 300 && (ac.gs || 0) < 60);
+    const seenSec = typeof ac.seen === "number" ? Math.round(ac.seen) : 0;
+
+    const prev = liveByReg.get(reg);
+    // 若兩網皆收到同一架飛機，保留訊號較新或有座標的紀錄
+    if (prev && prev.lat !== null && (lat === null || prev.seen_sec <= seenSec)) {
+      return;
+    }
 
     liveByReg.set(reg, {
       reg,
@@ -497,40 +504,48 @@ async function fetchAdsbLive(regs) {
       distance_km: distKm,
       heading_toward_tpe: headingTowardTpe,
       at_tpe_ground: onGround && distKm !== null && distKm <= 8,
-      seen_sec: typeof ac.seen === "number" ? Math.round(ac.seen) : 0,
+      seen_sec: seenSec,
+      adsb_net: netName,
     });
   };
 
-  let adsbLolOk = false;
+  let lolOk = false;
+  let fiOk = false;
+
+  // 網路 1：adsb.lol 批量查詢
   for (let i = 0; i < uniqueRegs.length; i += batchSize) {
     const batch = uniqueRegs.slice(i, i + batchSize);
     const url = `https://api.adsb.lol/v2/reg/${batch.map(encodeURIComponent).join(",")}`;
     try {
       const json = await fetchJsonWithTimeout(url, { Accept: "application/json" }, 12000);
-      adsbLolOk = true;
-      for (const ac of json?.ac || []) parseAc(ac);
+      lolOk = true;
+      for (const ac of json?.ac || []) parseAc(ac, "adsb.lol");
     } catch (err) {
       console.warn(`[adsb.lol] batch ${i / batchSize + 1} failed: ${err.message}`);
     }
-    if (i + batchSize < uniqueRegs.length) await sleep(600);
+    if (i + batchSize < uniqueRegs.length) await sleep(500);
   }
 
-  // 若 adsb.lol 異常，降級改用 opendata.adsb.fi
-  if (!adsbLolOk) {
-    usedSource = "adsb.fi";
-    for (const reg of uniqueRegs.slice(0, 15)) {
-      try {
-        const url = `https://opendata.adsb.fi/api/v2/registration/${encodeURIComponent(reg)}`;
-        const json = await fetchJsonWithTimeout(url, { Accept: "application/json" }, 8000);
-        for (const ac of json?.ac || []) parseAc(ac);
-      } catch {
-        // continue
-      }
-      await sleep(1050);
+  // 網路 2：opendata.adsb.fi 批量融合查詢（補足台日／琉球／太平洋海域覆蓋）
+  for (let i = 0; i < uniqueRegs.length; i += batchSize) {
+    const batch = uniqueRegs.slice(i, i + batchSize);
+    const url = `https://opendata.adsb.fi/api/v2/registration/${batch.map(encodeURIComponent).join(",")}`;
+    try {
+      const json = await fetchJsonWithTimeout(url, { Accept: "application/json" }, 12000);
+      fiOk = true;
+      for (const ac of json?.ac || []) parseAc(ac, "adsb.fi");
+    } catch (err) {
+      console.warn(`[adsb.fi] batch ${i / batchSize + 1} failed: ${err.message}`);
     }
+    if (i + batchSize < uniqueRegs.length) await sleep(1050);
   }
 
-  return { liveByReg, source: usedSource, ok: adsbLolOk || liveByReg.size > 0 };
+  const activeSources = [lolOk ? "adsb.lol" : null, fiOk ? "adsb.fi" : null].filter(Boolean);
+  return {
+    liveByReg,
+    source: activeSources.join("+") || "none",
+    ok: lolOk || fiOk,
+  };
 }
 
 /**

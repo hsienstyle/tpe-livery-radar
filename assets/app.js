@@ -567,7 +567,7 @@ function renderStatsAndHealth() {
   el.tabCatalogCount.textContent = state.liveriesDb?.aircraft?.length ?? 0;
 
   const sourceLabels = {
-    taoyuan_fids_adsb: "桃園機場官方班表 ＋ adsb.lol 即時雷達",
+    taoyuan_fids_adsb: "桃園機場官方班表 ＋ adsb.lol & adsb.fi 雙網即時雷達",
     "aerodatabox+taoyuan_fids": "AeroDataBox 預告 ＋ 桃機官方班表",
     "airlabs+taoyuan_fids": "AirLabs 預告 ＋ 桃機官方班表",
     fr24_public: "FR24 公開排班",
