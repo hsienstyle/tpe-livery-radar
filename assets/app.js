@@ -617,20 +617,44 @@ async function loadAllData() {
   }
 }
 
+function switchTab(target) {
+  state.activeTab = target;
+  document.querySelectorAll(".tab-btn").forEach((b) => {
+    const active = b.dataset.tab === target;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-selected", String(active));
+  });
+  el.viewTimeline.classList.toggle("hidden", target !== "timeline");
+  el.viewCatalog.classList.toggle("hidden", target !== "catalog");
+  el.timelineFilters.classList.toggle("hidden", target !== "timeline");
+  el.catalogFilters.classList.toggle("hidden", target !== "catalog");
+}
+
 function bindEvents() {
   document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.tab;
-      state.activeTab = target;
-      document.querySelectorAll(".tab-btn").forEach((b) => {
-        const active = b.dataset.tab === target;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-selected", String(active));
-      });
-      el.viewTimeline.classList.toggle("hidden", target !== "timeline");
-      el.viewCatalog.classList.toggle("hidden", target !== "catalog");
-      el.timelineFilters.classList.toggle("hidden", target !== "timeline");
-      el.catalogFilters.classList.toggle("hidden", target !== "catalog");
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  // 頂部 4 張 KPI 統計卡點擊快速跳轉篩選
+  document.querySelectorAll("[data-quick]").forEach((card) => {
+    card.addEventListener("click", () => {
+      const action = card.dataset.quick;
+      if (action === "LIVE_CATALOG") {
+        switchTab("catalog");
+        state.catalogCat = "LIVE_ONLY";
+        document.querySelectorAll("[data-cat]").forEach((b) =>
+          b.classList.toggle("active", b.dataset.cat === "LIVE_ONLY")
+        );
+        renderCatalog();
+      } else {
+        switchTab("timeline");
+        state.dirFilter = action;
+        document.querySelectorAll("[data-dir]").forEach((b) =>
+          b.classList.toggle("active", b.dataset.dir === action)
+        );
+        renderTimeline();
+      }
+      el.viewTimeline.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
   });
 

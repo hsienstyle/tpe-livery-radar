@@ -42,28 +42,28 @@
   </header>
 
   <main class="container main-content">
-    <!-- 摘要儀表列 -->
+    <!-- 摘要儀表列（皆可點擊快速篩選） -->
     <section class="stats-grid" aria-label="今日彩繪機概況">
-      <div class="stat-card stat-arr">
+      <button type="button" class="stat-card stat-arr stat-clickable" data-quick="ARR" title="點擊檢視即將抵達桃園之彩繪機">
         <div class="stat-label">🛬 即將抵達 ARR</div>
         <div id="stat-arrivals" class="stat-value mono">--</div>
-        <div class="stat-hint">預計降落桃園</div>
-      </div>
-      <div class="stat-card stat-dep">
+        <div class="stat-hint">預計降落桃園 · 點擊查看</div>
+      </button>
+      <button type="button" class="stat-card stat-dep stat-clickable" data-quick="DEP" title="點擊檢視即將自桃園出發之彩繪機">
         <div class="stat-label">🛫 即將出發 DEP</div>
         <div id="stat-departures" class="stat-value mono">--</div>
-        <div class="stat-hint">預計自桃園起飛</div>
-      </div>
-      <div class="stat-card stat-auto">
+        <div class="stat-hint">預計自桃園起飛 · 點擊查看</div>
+      </button>
+      <button type="button" class="stat-card stat-auto stat-clickable" data-quick="AUTO" title="點擊檢視自動偵測之全球 Livery 彩繪機">
         <div class="stat-label">✨ 自動偵測 Livery</div>
         <div id="stat-auto" class="stat-value mono">--</div>
-        <div class="stat-hint">全球塗裝標籤捕獲</div>
-      </div>
-      <div class="stat-card stat-live">
+        <div class="stat-hint">全球塗裝標籤捕獲 · 點擊查看</div>
+      </button>
+      <button type="button" class="stat-card stat-live stat-clickable" data-quick="LIVE_CATALOG" title="點擊檢視全部空中即時執飛中的彩繪機">
         <div class="stat-label">📡 空中即時 ADS-B</div>
         <div id="stat-live" class="stat-value mono">--</div>
-        <div class="stat-hint">目前開機／飛行中</div>
-      </div>
+        <div class="stat-hint">目前開機／飛行中 · 點擊查看</div>
+      </button>
     </section>
 
     <!-- 資料健康與更新時間條 -->
