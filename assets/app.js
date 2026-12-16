@@ -191,16 +191,30 @@ function buildLiveMapUrls(reg, callsign, liveAdsb) {
   return { fr24LiveUrl, fr24HistoryUrl, adsbGlobeUrl, isLive: Boolean(cleanCallsign || hex || hasCoords) };
 }
 
+function isEventCompleted(ev, nowSec = Math.floor(Date.now() / 1000)) {
+  const status = String(ev.status_text || "");
+  if (/已到|ARRIVED|出發|DEPARTED/i.test(status)) return true;
+  if (ev.actual_epoch && ev.actual_epoch <= nowSec) return true;
+  const target = ev.estimated_epoch || ev.scheduled_epoch;
+  if (target && target < nowSec - 600) return true;
+  return false;
+}
+
 function renderEventCard(ev) {
   const livery = ev.livery || {};
   const isArr = ev.direction === "ARR";
+  const completed = isEventCompleted(ev);
   const targetEpoch = ev.actual_epoch || ev.estimated_epoch || ev.scheduled_epoch;
   const cd = formatCountdown(targetEpoch, ev.direction, ev.actual_epoch);
   const photo = ev.photo || (ev.reg ? state.photosCache[ev.reg] : null);
   const maps = buildLiveMapUrls(ev.reg, ev.callsign, ev.live_adsb);
 
+  const dirBadge = completed
+    ? `<span class="badge badge-done">${isArr ? "✅ 已落地 ARR" : "✈️ 已離場 DEP"}</span>`
+    : `<span class="badge ${isArr ? "badge-arr" : "badge-dep"}">${isArr ? "🛬 即將抵達 ARR" : "🛫 即將出發 DEP"}</span>`;
+
   const leftBadges = [
-    `<span class="badge ${isArr ? "badge-arr" : "badge-dep"}">${isArr ? "🛬 抵達 ARR" : "🛫 出發 DEP"}</span>`,
+    dirBadge,
     ev.status_live || ev.live_adsb ? `<span class="badge badge-live">📡 LIVE</span>` : "",
     livery.auto_detected ? `<span class="badge badge-auto">✨ 自動偵測</span>` : "",
   ]
@@ -375,8 +389,10 @@ function renderTimeline() {
   const q = state.searchQuery.trim();
 
   const filtered = events.filter((ev) => {
-    if (state.dirFilter === "ARR" && ev.direction !== "ARR") return false;
-    if (state.dirFilter === "DEP" && ev.direction !== "DEP") return false;
+    const completed = isEventCompleted(ev);
+    if (state.dirFilter === "ARR" && (ev.direction !== "ARR" || completed)) return false;
+    if (state.dirFilter === "DEP" && (ev.direction !== "DEP" || completed)) return false;
+    if (state.dirFilter === "RECENT" && !completed) return false;
     if (state.dirFilter === "LIVE" && !ev.status_live && !ev.live_adsb) return false;
     if (state.dirFilter === "AUTO" && !ev.livery?.auto_detected) return false;
 
@@ -398,6 +414,14 @@ function renderTimeline() {
       ...(ev.livery?.tags || []),
     ].join(" ");
     return matchesSearch(searchable, q);
+  });
+
+  // 未起降的「即將到來／出發」一律排在最前面，剛完成起降的排在後面
+  filtered.sort((a, b) => {
+    const ca = isEventCompleted(a) ? 1 : 0;
+    const cb = isEventCompleted(b) ? 1 : 0;
+    if (ca !== cb) return ca - cb;
+    return (a.sort_epoch || 9e12) - (b.sort_epoch || 9e12);
   });
 
   if (filtered.length === 0) {
@@ -474,6 +498,14 @@ function renderCatalog() {
     return matchesSearch(searchable, q);
   });
 
+  // 未起降的「即將到來／出發」一律排在最前面，剛完成起降的排在後面
+  filtered.sort((a, b) => {
+    const ca = isEventCompleted(a) ? 1 : 0;
+    const cb = isEventCompleted(b) ? 1 : 0;
+    if (ca !== cb) return ca - cb;
+    return (a.sort_epoch || 9e12) - (b.sort_epoch || 9e12);
+  });
+
   // 讓正在空中飛行的優先排前面
   filtered.sort((a, b) => {
     const la = liveMap.has(a.reg.toUpperCase()) ? 0 : 1;
@@ -497,9 +529,14 @@ function renderCatalog() {
 function renderStatsAndHealth() {
   const summary = state.liveData?.summary || {};
   const health = state.liveData?.health || {};
+  const events = state.liveData?.events || [];
 
-  el.statArr.textContent = summary.arrivals ?? 0;
-  el.statDep.textContent = summary.departures ?? 0;
+  // 即時計算「尚未起降」的真正即將抵達／即將出發架次
+  const upcomingArr = events.filter((e) => e.direction === "ARR" && !isEventCompleted(e)).length;
+  const upcomingDep = events.filter((e) => e.direction === "DEP" && !isEventCompleted(e)).length;
+
+  el.statArr.textContent = upcomingArr;
+  el.statDep.textContent = upcomingDep;
   el.statAuto.textContent = summary.auto_detected_count ?? 0;
   el.statLive.textContent = summary.live_adsb_count ?? 0;
 
