@@ -2225,8 +2225,11 @@ export function mergeDuplicateEvents(events) {
 export function estimateActualRunwayEpoch(event, live, nowEpoch) {
   if (!event || event.actual_epoch || !live || live.on_ground) return null;
   if (event.direction !== "DEP") return null;
-  const distKm = live.distance_km, gsKt = live.gs_kt;
-  if (!Number.isFinite(distKm) || !Number.isFinite(gsKt) || gsKt < 80) return null;
+  // 明確離場才覆寫滑行中：高度 >1,000 ft 或距桃機 >10 km（IT706 推出後已飛走案例）
+  if (!((live.alt_ft ?? 0) > 1000 || (live.distance_km ?? 0) > 10)) return null;
+  const distKm = live.distance_km;
+  const gsKt = Number.isFinite(live.gs_kt) && live.gs_kt >= 80 ? live.gs_kt : 250;
+  if (!Number.isFinite(distKm)) return null;
   // 爬升加速中平均地速約為當前地速一半多，以 0.55 倍回推較接近真實離地時刻
   const minsAgo = Math.min(60, Math.max(1, Math.round(distKm / (gsKt * 1.852 * 0.55) * 60)));
   return nowEpoch - minsAgo * 60;

@@ -533,9 +533,27 @@ function buildLiveMapUrls(reg, callsign, liveAdsb) {
   };
 }
 
+// ADS-B 已明確離場：空中且高度 >1,000 ft 或距桃機 >10 km。
+// 即使班表/快照 actual_epoch 尚未更新，也覆寫「滑行中」舊狀態（IT706 案例）。
+function adsbDeparted(ev) {
+  const live = ev?.live_adsb;
+  return Boolean(
+    ev?.direction === "DEP" && live && !live.on_ground &&
+    ((live.alt_ft ?? 0) > 1000 || (live.distance_km ?? 0) > 10)
+  );
+}
+
+function isTaxiing(ev) {
+  return Boolean(
+    ev?.direction === "DEP" && !adsbDeparted(ev) && ev.live_adsb?.on_ground &&
+    (ev.gate_epoch || /出發|DEPARTED/i.test(ev.status_text || ""))
+  );
+}
+
 function isEventCompleted(ev, nowSec = Math.floor(Date.now() / 1000)) {
   // 以實際離地/落地（actual_epoch，跑道時間）為準；推出(off-block)不算起飛。
   if (ev.actual_epoch && ev.actual_epoch <= nowSec) return true;
+  if (adsbDeparted(ev)) return true; // ADS-B 空中覆寫未更新的滑行狀態
   const live = ev.live_adsb;
   if (live) {
     if (ev.direction === "DEP" && !live.on_ground) return true; // 已離地
@@ -812,7 +830,7 @@ function renderEventCard(ev, opts = {}) {
   const maps = buildLiveMapUrls(ev.reg, ev.callsign, ev.live_adsb);
 
   // 卡片表面最多 3 個膠囊：狀態 + 一個最重要的提醒 + 信心（僅推估／待公布）
-  const taxiing = !completed && ev.direction === "DEP" && ev.live_adsb?.on_ground && (ev.gate_epoch || /出發|DEPARTED/i.test(ev.status_text || ""));
+  const taxiing = !completed && isTaxiing(ev);
   const delayed = !completed && !taxiing && /延誤|delay/i.test(ev.status_text || "");
   const approaching = !completed && isArr && ev.live_adsb && !ev.live_adsb.on_ground;
   const status = taxiing ? { label: "滑行中", cls: "badge-status" } : statusBadgeFor({
@@ -1648,8 +1666,11 @@ function renderHero() {
       <p class="hero-next-sub">可開啟下方「顯示近期已起降」或「顯示待核實名單」，或切至「明日預告」查看。</p>`;
     return;
   }
-  const target = ev.actual_epoch || ev.estimated_epoch || ev.scheduled_epoch;
-  const cd = formatCountdown(target, ev.direction, ev.actual_epoch);
+  const taxiing = isTaxiing(ev);
+  const target = taxiing ? ev.gate_epoch : ev.actual_epoch || ev.estimated_epoch || ev.scheduled_epoch;
+  const cd = taxiing
+    ? { text: `已推出 ${formatTpeTime(ev.gate_epoch)} · 滑行中` }
+    : formatCountdown(target, ev.direction, ev.actual_epoch);
   const isArr = ev.direction === "ARR";
   const route = isArr
     ? `${ev.remote_iata || "---"} ${ev.remote_city || ""} → TPE 桃園`
@@ -1665,9 +1686,9 @@ function renderHero() {
     nowSec: Math.floor(Date.now() / 1000),
   });
   el.heroNext.innerHTML = `
-    <p class="hero-next-label">下一班彩繪機 · ${heroStatus ? heroStatus.label : isArr ? "抵達" : "出發"} ${escapeHtml(ev.flight_no || "")}</p>
+    <p class="hero-next-label">${taxiing ? `滑行中 · 已推出 ${formatTpeTime(ev.gate_epoch)}` : `下一班彩繪機 · ${heroStatus ? heroStatus.label : isArr ? "抵達" : "出發"}`} ${escapeHtml(ev.flight_no || "")}</p>
     <p class="hero-next-main">${escapeHtml(ev.livery?.airline_name || ev.airline_name || "")} ${escapeHtml(ev.livery?.livery_name || "特別彩繪機")}
-      <span class="hero-count mono" data-hero-epoch="${target || ""}" data-hero-dir="${ev.direction}">${escapeHtml(cd.text)}</span></p>
+      <span class="hero-count mono" data-hero-epoch="${taxiing ? "" : target || ""}" data-hero-dir="${ev.direction}">${escapeHtml(cd.text)}</span></p>
     <p class="hero-next-sub mono">${escapeHtml(ev.reg || "TBD")} · ${escapeHtml(route)} · ${formatTpeDateShort(target)} ${formatTpeTime(target)} · ${escapeHtml(heroRwy.runwayHint)} · ${escapeHtml(gate || "登機門待公告")}</p>`;
 }
 
@@ -2037,5 +2058,7 @@ if (location.hash === "#tomorrow") switchTab("tomorrow");
 else if (location.hash === "#unusual") switchTab("unusual");
 else if (location.hash === "#catalog") switchTab("catalog");
 loadAllData();
+// 頁面開著時每 5 分鐘重抓資料，避免滑行中等狀態過期太久（背景分頁不抓）
+setInterval(() => { if (!document.hidden) loadAllData(); }, 5 * 60 * 1000);
 tickClockAndCountdowns();
 setInterval(tickClockAndCountdowns, 1000);

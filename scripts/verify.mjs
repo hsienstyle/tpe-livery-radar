@@ -1041,7 +1041,7 @@ test("實際離地為準：JX804 推出≠起飛，剛起飛保留以離地起�
   // 前端分類：滑行中不完成、離地4分鐘完成且保留、離地11分鐘不保留
   const app = fs.readFileSync(path.join(ROOT, "assets", "app.js"), "utf8");
   const grab = (name) => { const st = app.indexOf(`function ${name}`); let d=0,en=-1; for(let i=app.indexOf(") {",st)+2;i<app.length;i++){ if(app[i]==="{")d++; else if(app[i]==="}"&&--d===0){en=i+1;break;} } return app.slice(st,en); };
-  const { isEventCompleted, isRecentlyCompleted } = new Function(`${grab("isEventCompleted")};${grab("isRecentlyCompleted")};return {isEventCompleted,isRecentlyCompleted};`)();
+  const { isEventCompleted, isRecentlyCompleted } = new Function(`${grab("adsbDeparted")};${grab("isTaxiing")};${grab("isEventCompleted")};${grab("isRecentlyCompleted")};return {isEventCompleted,isRecentlyCompleted};`)();
   const now = at("2026-12-17T15:28:00+08:00");
   const taxi = { direction:"DEP", status_text:"出發DEPARTED", gate_epoch: at("2026-12-17T14:58:00+08:00"), scheduled_epoch: at("2026-12-17T15:00:00+08:00"), live_adsb:{ on_ground:true } };
   assert.equal(isEventCompleted(taxi, at("2026-12-17T15:10:00+08:00")), false, "推出滑行中不算已起飛");
@@ -1051,6 +1051,30 @@ test("實際離地為準：JX804 推出≠起飛，剛起飛保留以離地起�
   assert.equal(isRecentlyCompleted(airborne, at("2026-12-17T15:35:00+08:00")), false);
   const arrAir = { direction:"ARR", status_text:"已到ARRIVED", live_adsb:{ on_ground:false } };
   assert.equal(isEventCompleted(arrAir, now), false, "空中進場不算已落地");
+});
+
+test("滑行中過期覆寫：IT706 ADS-B 已空中不得顯示滑行中/下一班", () => {
+  const at = (iso) => Math.floor(Date.parse(iso) / 1000);
+  // 資料層：推出 15:20、離地 15:42，15:50 ADS-B 80km/20000ft → 推估離地約 15:42
+  const est = estimateActualRunwayEpoch(
+    { direction: "DEP", gate_epoch: at("2026-12-17T15:20:00+08:00") },
+    { on_ground: false, alt_ft: 20000, distance_km: 80, gs_kt: 420 },
+    at("2026-12-17T15:50:00+08:00"));
+  assert.ok(est >= at("2026-12-17T15:38:00+08:00") && est <= at("2026-12-17T15:46:00+08:00"), `IT706 推估離地 ${est}`);
+  // 低空近距離不覆寫（剛離地未達門檻交給 actual_epoch）
+  assert.equal(estimateActualRunwayEpoch({ direction:"DEP" }, { on_ground:false, alt_ft:800, distance_km:5, gs_kt:180 }, at("2026-12-17T15:43:00+08:00")), null);
+  const app = fs.readFileSync(path.join(ROOT, "assets", "app.js"), "utf8");
+  const grab = (name) => { const st = app.indexOf(`function ${name}`); let d=0,en=-1; for(let i=app.indexOf(") {",st)+2;i<app.length;i++){ if(app[i]==="{")d++; else if(app[i]==="}"&&--d===0){en=i+1;break;} } return app.slice(st,en); };
+  const fns = new Function(`${grab("adsbDeparted")};${grab("isTaxiing")};${grab("isEventCompleted")};return {adsbDeparted,isTaxiing,isEventCompleted};`)();
+  const base = { direction:"DEP", flight_no:"IT706", status_text:"出發DEPARTED", gate_epoch: at("2026-12-17T15:20:00+08:00"), scheduled_epoch: at("2026-12-17T15:05:00+08:00") };
+  const airborne = { ...base, live_adsb:{ on_ground:false, alt_ft:20000, distance_km:80, gs_kt:420 } };
+  assert.equal(fns.adsbDeparted(airborne), true);
+  assert.equal(fns.isTaxiing(airborne), false, "已飛走不得滑行中");
+  assert.equal(fns.isEventCompleted(airborne, at("2026-12-17T15:50:00+08:00")), true, "已飛走不選下一班");
+  const ground = { ...base, live_adsb:{ on_ground:true, alt_ft:0, distance_km:1, gs_kt:0 } };
+  assert.equal(fns.isTaxiing(ground), true);
+  assert.equal(fns.isEventCompleted(ground, at("2026-12-17T15:37:00+08:00")), false);
+  assert.ok(app.includes("滑行中 · 已推出"), "大卡片滑行中應顯示推出時間而非下一班表定");
 });
 
 console.log(`\n🎉 全部 ${passed} 項單元測試通過！`);
