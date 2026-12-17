@@ -2243,6 +2243,8 @@ export function mergeAndSortEvents(scheduleFlights, liveByReg, curatedMap, nowEp
     // 嚴格判定即時 ADS-B 是否確實屬於本班次（防今日空中訊號誤掛到明日 FlightAware 預排班次）
     const live = shouldAttachLiveAdsb(f, liveRaw, nowEpoch) ? liveRaw : null;
 
+    // 舊快照的無來源 actual_epoch 其實是推出時間，降級為 gate_epoch，避免冒充離地
+    if (f.actual_epoch && !f.actual_source) { f.gate_epoch = f.gate_epoch || f.actual_epoch; f.actual_epoch = null; }
     const adsbActual = estimateActualRunwayEpoch(f, live, nowEpoch);
     const merged = {
       ...f,
