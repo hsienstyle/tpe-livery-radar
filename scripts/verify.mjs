@@ -994,4 +994,30 @@ test("卡片標籤精簡：表面最多狀態+提醒+信心，來源/種類不�
   assert.equal(liveryExpiry("2026-12", now).days_left, 14);
 });
 
+test("狀態膠囊：即將抵達/出發只在預計前 60 分鐘內，遠班不標", () => {
+  const app = fs.readFileSync(path.join(ROOT, "assets", "app.js"), "utf8");
+  const start = app.indexOf("function statusBadgeFor");
+  assert.ok(start >= 0, "app.js 應有 statusBadgeFor");
+  let depth = 0;
+  let end = -1;
+  for (let i = app.indexOf(") {", start) + 2; i < app.length; i++) {
+    if (app[i] === "{") depth++;
+    else if (app[i] === "}" && --depth === 0) { end = i + 1; break; }
+  }
+  const statusBadgeFor = new Function(`${app.slice(start, end)}; return statusBadgeFor;`)();
+  const now = Math.floor(Date.parse("2026-12-17T10:01:00+08:00") / 1000);
+  const base = { completed: false, delayed: false, approaching: false, nowSec: now };
+  // 截圖案例：20:05 抵達 / 20:10 起飛（還有約 10 小時）不得標即將
+  assert.equal(statusBadgeFor({ ...base, direction: "ARR", targetEpoch: now + 10 * 3600 }), null);
+  assert.equal(statusBadgeFor({ ...base, direction: "DEP", targetEpoch: now + 10 * 3600 }), null);
+  assert.equal(statusBadgeFor({ ...base, direction: "ARR", targetEpoch: now + 61 * 60 }), null);
+  assert.equal(statusBadgeFor({ ...base, direction: "ARR", targetEpoch: now + 3600 }).label, "即將抵達");
+  assert.equal(statusBadgeFor({ ...base, direction: "DEP", targetEpoch: now + 30 * 60 }).label, "即將出發");
+  // 進場中 / 延誤中 / 已抵達不受 60 分鐘限制
+  assert.equal(statusBadgeFor({ ...base, direction: "ARR", approaching: true, targetEpoch: now + 10 * 3600 }).label, "進場中");
+  assert.equal(statusBadgeFor({ ...base, direction: "DEP", delayed: true, targetEpoch: now + 10 * 3600 }).label, "延誤中");
+  assert.equal(statusBadgeFor({ ...base, direction: "ARR", completed: true, targetEpoch: now - 600 }).label, "已抵達");
+  assert.equal(statusBadgeFor({ ...base, direction: "DEP", completed: true, targetEpoch: now - 600 }).label, "已起飛");
+});
+
 console.log(`\n🎉 全部 ${passed} 項單元測試通過！`);

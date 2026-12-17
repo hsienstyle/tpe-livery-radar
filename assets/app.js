@@ -540,6 +540,18 @@ function isEventCompleted(ev, nowSec = Math.floor(Date.now() / 1000)) {
   return false;
 }
 
+// 狀態膠囊：「即將抵達／即將出發」只在預計時間前 60 分鐘內顯示；
+// 更遠的未來班次不加狀態膠囊（倒數文字已說明還有多久），維持卡片精簡。
+// 進場中（ADS-B）、延誤中、已抵達／已起飛不受 60 分鐘限制。
+function statusBadgeFor({ direction, completed, delayed, approaching, targetEpoch, nowSec }) {
+  const isArr = direction === "ARR";
+  if (completed) return { label: isArr ? "已抵達" : "已起飛", cls: "badge-done" };
+  if (delayed) return { label: "延誤中", cls: "badge-delayed" };
+  if (approaching) return { label: "進場中", cls: "badge-status" };
+  if (!targetEpoch || targetEpoch - nowSec > 3600) return null;
+  return { label: isArr ? "即將抵達" : "即將出發", cls: "badge-status" };
+}
+
 /**
  * 桃園機場 (25.0777°N, 121.2328°E, UTC+8) 精準日出日落計算（分鐘數，0~1440）
  */
@@ -788,11 +800,15 @@ function renderEventCard(ev, opts = {}) {
   // 卡片表面最多 3 個膠囊：狀態 + 一個最重要的提醒 + 信心（僅推估／待公布）
   const delayed = !completed && /延誤|delay/i.test(ev.status_text || "");
   const approaching = !completed && isArr && ev.live_adsb && !ev.live_adsb.on_ground;
-  const statusBadge = completed
-    ? `<span class="badge badge-done">${isArr ? "已抵達" : "已起飛"}</span>`
-    : delayed
-      ? `<span class="badge badge-delayed">延誤中</span>`
-      : `<span class="badge badge-status">${approaching ? "進場中" : isArr ? "即將抵達" : "即將出發"}</span>`;
+  const status = statusBadgeFor({
+    direction: ev.direction,
+    completed,
+    delayed,
+    approaching,
+    targetEpoch: ev.estimated_epoch || ev.scheduled_epoch,
+    nowSec: Math.floor(Date.now() / 1000),
+  });
+  const statusBadge = status ? `<span class="badge ${status.cls}">${status.label}</span>` : "";
 
   const conf = opts.tomorrow ? confidenceOf(ev) : null;
   const regKeyEarly = (ev.reg || "").toUpperCase();
@@ -806,7 +822,7 @@ function renderEventCard(ev, opts = {}) {
       : "";
   const leftBadges = [statusBadge, alertBadge, confBadge].filter(Boolean).join("");
 
-  const badgesHtml = `<div class="badge-row">${leftBadges}</div>`;
+  const badgesHtml = leftBadges ? `<div class="badge-row">${leftBadges}</div>` : "";
 
   const originIata = isArr ? ev.remote_iata || "---" : "TPE";
   const originCity = isArr ? ev.remote_city || "起飛機場" : "桃園國際機場";
@@ -1625,8 +1641,16 @@ function renderHero() {
     : `TPE 桃園 → ${ev.remote_iata || "---"} ${ev.remote_city || ""}`;
   const gate = [ev.terminal ? `T${String(ev.terminal).replace(/^T/i, "")}` : "", ev.gate ? `Gate ${ev.gate}` : ""].filter(Boolean).join(" · ");
   const heroRwy = evaluateGateRunwaySpot(ev.gate, state.liveData?.spotting, ev.direction, target, ev.terminal);
+  const heroStatus = statusBadgeFor({
+    direction: ev.direction,
+    completed: false,
+    delayed: /延誤|delay/i.test(ev.status_text || ""),
+    approaching: isArr && ev.live_adsb && !ev.live_adsb.on_ground,
+    targetEpoch: ev.estimated_epoch || ev.scheduled_epoch,
+    nowSec: Math.floor(Date.now() / 1000),
+  });
   el.heroNext.innerHTML = `
-    <p class="hero-next-label">下一班彩繪機 · ${isArr ? "即將抵達" : "即將出發"} ${escapeHtml(ev.flight_no || "")}</p>
+    <p class="hero-next-label">下一班彩繪機 · ${heroStatus ? heroStatus.label : isArr ? "抵達" : "出發"} ${escapeHtml(ev.flight_no || "")}</p>
     <p class="hero-next-main">${escapeHtml(ev.livery?.airline_name || ev.airline_name || "")} ${escapeHtml(ev.livery?.livery_name || "特別彩繪機")}
       <span class="hero-count mono" data-hero-epoch="${target || ""}" data-hero-dir="${ev.direction}">${escapeHtml(cd.text)}</span></p>
     <p class="hero-next-sub mono">${escapeHtml(ev.reg || "TBD")} · ${escapeHtml(route)} · ${formatTpeDateShort(target)} ${formatTpeTime(target)} · ${escapeHtml(heroRwy.runwayHint)} · ${escapeHtml(gate || "登機門待公告")}</p>`;
