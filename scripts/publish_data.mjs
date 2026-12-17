@@ -3,7 +3,7 @@
  * 把自動產生的資料發布到 data 分支（orphan 單一 commit，每次覆蓋）。
  *
  * main 只留程式碼與 data/liveries.json；tpe_live.json / flightaware_snapshot.json /
- * photos_cache.json 改存 data 分支根目錄，避免每 15-20 分鐘的自動 commit 洗版 main。
+ * photos_cache.json / history.json（稀有度來訪累積）改存 data 分支根目錄，避免每 15-20 分鐘的自動 commit 洗版 main。
  * 前端從 raw.githubusercontent.com/hsienstyle/tpe-livery-radar/data/<file> 讀取。
  *
  * 用法：
@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
-export const DATA_FILES = ["tpe_live.json", "flightaware_snapshot.json", "photos_cache.json"];
+export const DATA_FILES = ["tpe_live.json", "flightaware_snapshot.json", "photos_cache.json", "history.json"];
 
 function argValue(name, fallback = null) {
   const i = process.argv.indexOf(name);
@@ -49,6 +49,30 @@ export function pickNewer(localJson, remoteJson) {
 
 export function mergePhotos(localJson, remoteJson) {
   return { ...(remoteJson || {}), ...(localJson || {}) };
+}
+
+/**
+ * history.json 合併：本機與遠端 entries 依 日期+航班+機號 union 去重，只留最近 180 天。
+ * 兩邊（Actions 全量發布／Muse 快照發布）都不會互相洗掉已累積的來訪紀錄；
+ * 未指定 --only history.json 時 main() 直接保留遠端版，指定時走此 union。
+ */
+export function mergeHistory(localJson, remoteJson) {
+  const keyOf = (e) => `${e?.date || ""}|${String(e?.flight_no || "").toUpperCase()}|${String(e?.reg || "").toUpperCase()}`;
+  const byKey = new Map();
+  for (const e of [...(remoteJson?.entries || []), ...(localJson?.entries || [])]) {
+    if (!e?.date || !e?.flight_no || !e?.reg) continue;
+    byKey.set(keyOf(e), e);
+  }
+  const all = [...byKey.values()].sort((a, b) => a.date.localeCompare(b.date) || keyOf(a).localeCompare(keyOf(b)));
+  const latestDate = all.at(-1)?.date;
+  const cutoff = latestDate
+    ? new Date(Date.parse(`${latestDate}T00:00:00Z`) - 179 * 86400000).toISOString().slice(0, 10)
+    : null;
+  const entries = cutoff ? all.filter((e) => e.date >= cutoff) : all;
+  const updated =
+    [localJson?.updated_at_utc, remoteJson?.updated_at_utc].filter(Boolean).sort().at(-1) ||
+    new Date().toISOString();
+  return { version: 1, updated_at_utc: updated, retention_days: 180, entries };
 }
 
 function git(args, cwd) {
@@ -96,13 +120,14 @@ function main() {
       let chosen;
       if (!updating) chosen = remoteJson ?? local;
       else if (file === "photos_cache.json") chosen = mergePhotos(local, remoteJson);
+      else if (file === "history.json") chosen = mergeHistory(local, remoteJson);
       else chosen = pickNewer(local, remoteJson);
       if (!chosen) {
         summary.push(`${file}: 無資料，跳過`);
         continue;
       }
       fs.writeFileSync(path.join(outDir, file), JSON.stringify(chosen, null, 2) + "\n", "utf8");
-      const src = chosen === remoteJson ? "remote" : file === "photos_cache.json" && remoteJson ? "merged" : "local";
+      const src = chosen === remoteJson ? "remote" : (file === "photos_cache.json" || file === "history.json") && remoteJson ? "merged" : "local";
       summary.push(`${file}: ${src}`);
     }
 

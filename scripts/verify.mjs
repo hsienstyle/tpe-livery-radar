@@ -33,9 +33,21 @@ import {
   summarizeLiveRunwayOps,
   detectUnusualEvents,
   dedupeFidsCodeshare,
+  ICAO_TO_IATA,
+  sunPosition,
+  buildShootingAdvice,
+  parseValidToDate,
+  liveryExpiry,
+  buildExpiringLiveries,
+  appendEventsToHistory,
+  mergeHistoryEntries,
+  historyCoverageDays,
+  rarityForReg,
+  annotateEventExtras,
+  buildLiveWorldwide,
 } from "./fetch_tpe_liveries.mjs";
 import { snapshotFromFlightAware } from "./make_flightaware_snapshot.mjs";
-import { pickNewer, mergePhotos } from "./publish_data.mjs";
+import { pickNewer, mergePhotos, mergeHistory } from "./publish_data.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -705,5 +717,253 @@ test("非常態偵測：低頻定期班不標（星悅型態）、一次性稀�
   );
 });
 
+
+
+test("ICAO->IATA 對照查證：AIQ=FD、HKC=RH、APG=Z2 等不得亂猜", () => {
+  const cases = {
+    CPA407: "CX407", TVJ566: "VZ566", AIQ242: "FD242", AHK680: "LD680",
+    JTA301: "NU301", MDA362: "AE362", APG124: "Z2124", CSS357: "O3357",
+    HKC346: "RH346", SFJ800: "7G800", ESR782: "ZE782", JJA6164: "7C6164",
+    YZR7401: "Y87401",
+  };
+  for (const [callsign, expected] of Object.entries(cases)) {
+    assert.equal(callsignToFlightKey(callsign), expected, `${callsign} 應轉為 ${expected}`);
+  }
+  assert.equal(ICAO_TO_IATA.AIQ, "FD", "AIQ 是 Thai AirAsia FD，不是 QZ");
+  assert.equal(ICAO_TO_IATA.HKC, "RH", "HKC 是 Hong Kong Air Cargo RH，不是 UO");
+  assert.equal(ICAO_TO_IATA.HKE, "UO");
+  assert.equal(ICAO_TO_IATA.AWQ, "QZ");
+});
+
+test("非常態 ADS-B：三碼呼號正常班全數對上 FIDS 不得誤標（含 codeshare 去重列）", () => {
+  const now = Math.floor(Date.now() / 1000);
+  const pairs = [
+    ["CPA407", "CX407"], ["TVJ566", "VZ566"], ["AIQ242", "FD242"], ["AHK680", "LD680"],
+    ["JTA301", "NU301"], ["MDA362", "AE362"], ["APG124", "Z2124"], ["CSS357", "O3357"],
+    ["HKC346", "RH346"], ["SFJ800", "7G800"], ["ESR782", "ZE782"], ["JJA6164", "7C6164"],
+    ["YZR7401", "Y87401"],
+  ];
+  const mkRow = (flight_no, remote_iata, extra = {}) => ({
+    flight_no, airline_iata: flight_no.slice(0, 2), airline_zh: flight_no.slice(0, 2),
+    direction: "ARR", remote_iata, remote_city: remote_iata, terminal: "1", gate: "",
+    aircraft: "A320-200", status_text: "準時ON TIME",
+    scheduled_epoch: now + 1800, estimated_epoch: now + 1800, sort_epoch: now + 1800,
+    is_cargo: false, ...extra,
+  });
+  // CX407 與 BR407 同時間同航點：codeshare 去重會移除其中一列，原始列比對仍須命中
+  const fidsRows = [mkRow("BR407", "HKG"), ...pairs.map(([_, fn], i) => mkRow(fn, i === 0 ? "HKG" : `X${i}`))];
+  const adsb = pairs.map(([callsign], i) => ({
+    flight: callsign, r: `B-TEST${i}`, t: "A320", hex: `abc00${i}`,
+    lat: 25.0, lon: 121.02, alt_baro: 4000, gs: 190, track: 60, baro_rate: -900,
+  }));
+  const ev = detectUnusualEvents({ fidsRows, adsbAircraft: adsb, nowEpoch: now });
+  assert.equal(ev.length, 0, `正常班不得誤標，實際 ${JSON.stringify(ev.map((e) => e.callsign))}`);
+});
+
+test("非常態 ADS-B：輔助比對（數字+方向+時間窗／前綴數字）、停場舊呼號、prev 誤判清除", () => {
+  const now = Math.floor(Date.now() / 1000);
+  const mkRow = (flight_no, direction = "ARR", offsetH = 1) => ({
+    flight_no, airline_iata: flight_no.slice(0, 2), airline_zh: flight_no.slice(0, 2),
+    direction, remote_iata: "NRT", remote_city: "東京", terminal: "1", gate: "",
+    aircraft: "A320-200", status_text: "準時ON TIME",
+    scheduled_epoch: now + offsetH * 3600, estimated_epoch: now + offsetH * 3600,
+    sort_epoch: now + offsetH * 3600, is_cargo: false,
+  });
+  const descending = (flight, hex) => ({
+    flight, r: "B-TESTX", t: "A320", hex, lat: 25.0, lon: 121.02,
+    alt_baro: 4000, gs: 190, track: 60, baro_rate: -900,
+  });
+  const fidsRows = [mkRow("ZZ123"), mkRow("7C164"), mkRow("CX407", "ARR", 0.5)];
+  const adsb = [
+    descending("XXX123", "aa0001"), // 對照表未收錄航司，數字+方向+時間窗對上 ZZ123 -> 正常班
+    descending("JJA6164", "aa0002"), // 呼號多一位前綴，對上 FIDS 7C164 -> 正常班
+    descending("XXX124", "aa0003"), // 查無任何對應 -> 仍應命中
+    // 停場靜止舊呼號（地面 gs=0、班表查無）-> 不得誤標
+    { flight: "CPA999", r: "B-TESTP", t: "B77W", hex: "aa0004", lat: 25.0777, lon: 121.2328, alt_baro: "ground", gs: 0, track: 0 },
+    // 地面滑行中且班表查無的 9xxx -> 仍應命中
+    { flight: "DLH9911", r: "D-AIXA", t: "A359", hex: "aa0005", lat: 25.0777, lon: 121.2328, alt_baro: "ground", gs: 15, track: 50 },
+  ];
+  const prevEvents = [{
+    dedupe_key: "ADSB|aa0009|ARR", direction: "ARR", flight_no: "CX407", callsign: "CPA407",
+    reg: "B-TEST9", hex: "aa0009", sort_epoch: now - 3600, last_seen_epoch: now - 3600,
+    status_text: "桃機地面（ADS-B）", category_label: "疑似維修／轉降抵達",
+    live_adsb: { on_ground: true, gs_kt: 0 },
+  }];
+  const ev = detectUnusualEvents({ fidsRows, adsbAircraft: adsb, prevEvents, nowEpoch: now });
+  assert.deepEqual(
+    ev.map((e) => e.callsign).sort(),
+    ["DLH9911", "XXX124"],
+    `輔助比對／停場／prev 清除後應只剩真異常，實際 ${JSON.stringify(ev.map((e) => e.callsign))}`
+  );
+});
+
+test("非常態 FIDS：SC4085/86 青島型態真異常保留", () => {
+  const now = Math.floor(Date.now() / 1000);
+  const mk = (flight_no, airline_iata, direction, remote_iata, offsetH) => ({
+    flight_no, airline_iata, airline_zh: airline_iata, direction, remote_iata,
+    remote_city: remote_iata, terminal: "1", gate: "", aircraft: "A320-200",
+    status_text: "準時ON TIME", scheduled_epoch: now + offsetH * 3600,
+    estimated_epoch: now + offsetH * 3600, sort_epoch: now + offsetH * 3600, is_cargo: false,
+  });
+  const rows = [];
+  for (let i = 0; i < 220; i++) rows.push(mk(`CI${100 + (i % 60)}`, "CI", i % 2 ? "ARR" : "DEP", "NRT", -30 + i * 0.3));
+  rows.push(mk("SC4085", "SC", "ARR", "TAO", 6), mk("SC4086", "SC", "DEP", "TAO", 8));
+  const ev = detectUnusualEvents({ fidsRows: rows, adsbAircraft: [], nowEpoch: now });
+  assert.deepEqual(ev.map((e) => e.flight_no).sort(), ["SC4085", "SC4086"]);
+});
+
+test("拍攝建議：太陽位置、05/23 拍攝點、順逆光、夜拍與明日註明", () => {
+  const noonSummer = Math.floor(Date.parse("2026-06-21T12:00:00+08:00") / 1000);
+  const sun = sunPosition(noonSummer);
+  assert.ok(sun.altitude_deg > 70, `夏至正午台北太陽高度應 >70°，實際 ${sun.altitude_deg}`);
+  const midnight = Math.floor(Date.parse("2026-12-17T02:00:00+08:00") / 1000);
+  assert.ok(sunPosition(midnight).altitude_deg < 0, "深夜太陽高度應為負");
+
+  const spotting05 = { active_flow: "05", visibility: "10+ km", flt_cat: "VFR", clouds: "FEW015", live_runway_ops: {} };
+  const day = buildShootingAdvice(
+    { direction: "ARR", estimated_epoch: noonSummer, aircraft_code: "A359" }, spotting05, noonSummer
+  );
+  assert.equal(day.night, false);
+  assert.ok(["埔心", "戰備聯絡道", "二航觀景台"].includes(day.spot), `05 ARR 拍攝點異常: ${day.spot}`);
+  assert.match(day.light, /順光|側光|逆光/);
+  assert.match(day.focal, /mm/);
+  assert.equal(day.runway, "05L");
+
+  const night = buildShootingAdvice(
+    { direction: "DEP", estimated_epoch: midnight, aircraft_code: "B77W" },
+    { active_flow: "23", visibility: "10+ km", flt_cat: "VFR", clouds: "", live_runway_ops: {} },
+    midnight
+  );
+  assert.equal(night.night, true);
+  assert.equal(night.spot, "二航觀景台");
+  assert.match(night.light, /夜拍/);
+  assert.equal(night.runway, "23L");
+
+  const tomorrow = buildShootingAdvice(
+    { direction: "ARR", estimated_epoch: noonSummer + 86400, aircraft_code: "A320" }, spotting05, noonSummer
+  );
+  assert.match(tomorrow.note, /明日風向未定/);
+  const lowVis = buildShootingAdvice(
+    { direction: "ARR", estimated_epoch: noonSummer, aircraft_code: "A320" },
+    { ...spotting05, visibility: "2 km", flt_cat: "IFR" }, noonSummer
+  );
+  assert.equal(lowVis.spot, "二航觀景台");
+});
+
+test("塗裝到期：valid_to 格式解析、90 天 expiring_soon 與 summary 清單", () => {
+  assert.equal(parseValidToDate("2027-03"), "2027-03-31");
+  assert.equal(parseValidToDate("2025"), "2025-12-31");
+  assert.equal(parseValidToDate("2026-09-15"), "2026-09-15");
+  assert.equal(parseValidToDate(null), null);
+  const now = Math.floor(Date.parse("2026-12-17T09:00:00+08:00") / 1000);
+  const soon = liveryExpiry("2027-01", now);
+  assert.equal(soon.days_left, 45);
+  assert.equal(soon.expiring_soon, true);
+  assert.equal(liveryExpiry("2027-12", now).expiring_soon, false);
+  assert.deepEqual(liveryExpiry(null, now), { valid_to: null, days_left: null, expiring_soon: false });
+  const list = buildExpiringLiveries([
+    { reg: "JA828J", livery_name: "A", valid_to: "2026-12", kind: "sticker" },
+    { reg: "JA339J", livery_name: "B", valid_to: "2027-04", kind: "theme" },
+    { reg: "B-OLD", livery_name: "C", valid_to: "2026-06", kind: "theme" },
+    { reg: "B-NONE", livery_name: "D", valid_to: null, kind: "theme" },
+  ], now);
+  assert.deepEqual(list.map((x) => x.reg), ["JA828J"]);
+  assert.equal(list[0].days_left, 14);
+});
+
+test("稀有度 history：去重、明日不入帳、180 天修剪、累積中誠實標示", () => {
+  const now = Math.floor(Date.parse("2026-12-17T09:00:00+08:00") / 1000);
+  const today = taipeiDateKey(now);
+  const ev = (flight_no, reg, date) => ({
+    flight_no, reg, direction: "ARR", remote_iata: "NRT", event_date_tpe: date,
+    livery: { livery_name: "測試彩繪" },
+  });
+  const first = appendEventsToHistory([], [ev("CI100", "B-TEST1", today), ev("CI100", "B-TEST1", today)], now);
+  assert.equal(first.entries.length, 1, "同日同航班同機號應去重");
+  assert.equal(first.added, 1);
+  const withTomorrow = appendEventsToHistory(first.entries, [ev("CI101", "B-TEST1", taipeiDateKey(now + 86400))], now);
+  assert.equal(withTomorrow.entries.length, 1, "明日預告不得提前入帳");
+  const old = { date: taipeiDateKey(now - 200 * 86400), flight_no: "CI1", reg: "B-OLD" };
+  assert.equal(mergeHistoryEntries([old], first.entries, now).length, 1, "超過 180 天應修剪");
+  assert.equal(historyCoverageDays(first.entries, now), 1);
+  const accumulating = rarityForReg("B-TEST1", first.entries, now);
+  assert.equal(accumulating.accumulating, true);
+  assert.match(accumulating.label, /紀錄累積中/);
+  assert.equal(accumulating.visits_30d, 1);
+  assert.equal(accumulating.last_seen_tpe, today);
+
+  // 累積滿 14 天後依實際次數標籤
+  const mature = [];
+  for (let d = 20; d >= 0; d -= 10) {
+    mature.push({ date: taipeiDateKey(now - d * 86400), flight_no: `CI${100 + d}`, reg: "B-TEST1" });
+  }
+  mature.push({ date: taipeiDateKey(now - 20 * 86400), flight_no: "BR1", reg: "B-OTHER" });
+  const rarity = rarityForReg("B-TEST1", mature, now);
+  assert.equal(rarity.accumulating, false);
+  assert.equal(rarity.visits_90d, 3);
+  assert.match(rarity.label, /少見/);
+
+  // publish_data union 合併：兩邊紀錄不互相洗掉
+  const merged = mergeHistory(
+    { updated_at_utc: "2026-12-17T01:00:00Z", entries: [{ date: today, flight_no: "CI100", reg: "B-TEST1" }] },
+    { updated_at_utc: "2026-12-16T01:00:00Z", entries: [{ date: taipeiDateKey(now - 86400), flight_no: "CI100", reg: "B-TEST1" }] }
+  );
+  assert.equal(merged.entries.length, 2);
+});
+
+test("事件增補欄位：shooting_advice/rarity/livery_expiry 明日事件也有", () => {
+  const now = Math.floor(Date.parse("2026-12-17T09:00:00+08:00") / 1000);
+  const events = [{
+    direction: "ARR", flight_no: "JL99", reg: "JA828J", aircraft_code: "B789",
+    scheduled_epoch: now + 86400, estimated_epoch: now + 86400, sort_epoch: now + 86400,
+    event_date_tpe: taipeiDateKey(now + 86400),
+    livery: { livery_name: "ZIPAIR Sustainability", valid_to: "2026-12" },
+  }];
+  const annotated = annotateEventExtras(events, {
+    spotting: { active_flow: "05", visibility: "10+ km", flt_cat: "VFR", clouds: "", live_runway_ops: {} },
+    historyEntries: [], nowEpoch: now,
+  });
+  const tomorrow = buildTomorrowEvents(annotated, now);
+  assert.equal(tomorrow.length, 1);
+  assert.ok(tomorrow[0].shooting_advice.spot && tomorrow[0].shooting_advice.focal);
+  assert.equal(tomorrow[0].rarity.accumulating, true);
+  assert.equal(tomorrow[0].livery_expiry.expiring_soon, true);
+});
+
+test("全球明星機 live_worldwide：theme 精選、航線/下一站、查無誠實留空", () => {
+  const now = Math.floor(Date.now() / 1000);
+  const curated = new Map([
+    ["B-THEME", { reg: "B-THEME", kind: "theme", livery_name: "主題彩繪", airline_iata: "CI", airline_name: "中華航空", aircraft: "A350-900" }],
+    ["B-ALLI", { reg: "B-ALLI", kind: "alliance", livery_name: "聯盟彩繪", airline_iata: "BR", airline_name: "長榮航空", aircraft: "B777-300ER" }],
+  ]);
+  const live = [
+    { reg: "B-ALLI", callsign: "EVA100", lat: 25.1, lon: 121.3, on_ground: false, at_tpe_ground: false, distance_km: 5, track: 50, aircraft_type: "B77W" },
+    { reg: "B-THEME", callsign: "CAL101", lat: 35.0, lon: 140.0, on_ground: false, at_tpe_ground: false, distance_km: 2100, track: 230, aircraft_type: "A359" },
+  ];
+  const fidsRows = [{
+    flight_no: "CI101", direction: "ARR", remote_iata: "NRT", remote_city: "東京",
+    sort_epoch: now + 3600, scheduled_epoch: now + 3600,
+  }];
+  const out = buildLiveWorldwide(live, curated, { events: [], fidsRows, photosCache: {}, nowEpoch: now });
+  assert.equal(out[0].reg, "B-THEME", "theme 精選飛行中應優先");
+  assert.equal(out[0].featured_theme, true);
+  assert.equal(out[0].route.from_iata, "NRT");
+  assert.equal(out[0].route.to_iata, "TPE");
+  assert.equal(out[0].next_stop_iata, "TPE");
+  assert.deepEqual(out[0].position, { lat: 35.0, lon: 140.0 });
+  assert.equal(out[1].route.source, null, "查無航線應誠實留空");
+  assert.equal(out[1].next_stop, "");
+});
+
+
+test("卡片標籤精簡：表面最多狀態+提醒+信心，來源/種類不做膠囊", () => {
+  const app = fs.readFileSync(path.join(ROOT, "assets", "app.js"), "utf8");
+  for (const gone of ["badge-tier", "badge-kind", "badge-source", "badge-live", "精選核實</span>", "即將抵達 ARR", "即將出發 DEP"])
+    assert.ok(!app.includes(gone), `不應再出現 ${gone}`);
+  assert.ok(app.includes("來源："), "來源應收進詳情一行小字");
+  // valid_to 2026-12 以月底計：2026-12-17 剩 14 天（不是 24）
+  const now = Math.floor(Date.parse("2026-12-17T09:00:00+08:00") / 1000);
+  assert.equal(liveryExpiry("2026-12", now).days_left, 14);
+});
 
 console.log(`\n🎉 全部 ${passed} 項單元測試通過！`);

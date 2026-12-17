@@ -27,56 +27,53 @@ const DATA_DIR = path.join(ROOT_DIR, "data");
 const LIVERIES_PATH = path.join(DATA_DIR, "liveries.json");
 const LIVE_OUT_PATH = path.join(DATA_DIR, "tpe_live.json");
 const PHOTOS_CACHE_PATH = path.join(DATA_DIR, "photos_cache.json");
+const HISTORY_PATH = path.join(DATA_DIR, "history.json");
 
 const TPE = { lat: 25.0777, lon: 121.2328, iata: "TPE", icao: "RCTP" };
 const UA_BOT = "TPE-Livery-Radar/2.0 (+https://github.com/hsienstyle/tpe-livery-radar)";
 
-// 常見執飛桃園機場航空公司 ICAO 3 碼呼號 -> IATA 2 碼對照表
-const ICAO_TO_IATA = {
-  CAL: "CI",
-  EVA: "BR",
-  SJX: "JX",
-  TTW: "IT",
-  UIA: "B7",
-  MDA: "AE",
-  ANA: "NH",
-  AJX: "NQ",
-  JAL: "JL",
-  APJ: "MM",
-  CPA: "CX",
-  HKE: "UO",
-  CRK: "HX",
-  TGW: "TR",
-  SIA: "SQ",
-  UAE: "EK",
-  KAL: "KE",
-  AAR: "OZ",
-  JJA: "7C",
-  JNA: "LJ",
-  TWB: "TW",
-  ABL: "BX",
-  THA: "TG",
-  XAX: "D7",
-  AXM: "AK",
-  MAS: "MH",
-  KLM: "KL",
-  THY: "TK",
-  UAL: "UA",
-  DAL: "DL",
-  PAL: "PR",
-  CEB: "5J",
-  HVN: "VN",
-  VJC: "VJ",
-  CES: "MU",
-  CSN: "CZ",
-  CCA: "CA",
-  DKH: "HO",
-  CQH: "9C",
-  AMU: "NX",
-  FDX: "FX",
-  UPS: "5X",
-  CLX: "CV",
-  GTI: "5Y",
+// 執飛桃園機場（及常見轉降／貨運）航空公司 ICAO 3 碼呼號 -> IATA 2 碼對照表。
+// 查證重點（勿憑印象亂猜，2026-12 查證）：
+//   AIQ = Thai AirAsia (FD)，不是印尼 AirAsia QZ（其 ICAO 為 AWQ）；
+//   HKC = Hong Kong Air Cargo (RH)，不是香港快運 UO（其 ICAO 為 HKE）；
+//   APG = Philippines AirAsia (Z2)；CSS = SF Airlines 順豐 (O3)；
+//   TVJ = Thai Vietjet (VZ)；AHK = Air Hong Kong (LD)；JTA = Japan Transocean (NU)；
+//   SFJ = StarFlyer 星悅 (7G)；ESR = Eastar Jet 易斯達 (ZE)；YZR = Suparna 金鵬 (Y8)。
+export const ICAO_TO_IATA = {
+  // 台灣
+  CAL: "CI", EVA: "BR", SJX: "JX", TTW: "IT", UIA: "B7", MDA: "AE",
+  // 日本
+  ANA: "NH", AJX: "NQ", JAL: "JL", APJ: "MM", JTA: "NU", SFJ: "7G",
+  SKY: "BC", JJP: "GK", TZP: "ZG", SNJ: "6J", ADO: "HD", FDA: "JH", ORC: "OC",
+  // 韓國
+  KAL: "KE", AAR: "OZ", JJA: "7C", JNA: "LJ", TWB: "TW", ABL: "BX",
+  ESR: "ZE", ASV: "RS", EOK: "RF", APZ: "YP",
+  // 香港／澳門
+  CPA: "CX", HKE: "UO", CRK: "HX", HGB: "HB", AMU: "NX",
+  AHK: "LD", HKC: "RH",
+  // 中國大陸客運
+  CES: "MU", CSN: "CZ", CCA: "CA", DKH: "HO", CQH: "9C", CSC: "3U",
+  CSH: "FM", CXA: "MF", CHH: "HU", CDG: "SC", CSZ: "ZH", CBJ: "JD",
+  CUA: "KN", HXA: "G5", GCR: "GS", HBH: "NS", OKA: "BK", LKE: "8L",
+  EPA: "DZ", YZR: "Y8",
+  // 中國大陸貨運
+  CKK: "CK", CAO: "CA", CSS: "O3",
+  // 東南亞
+  THA: "TG", TVJ: "VZ", AIQ: "FD", NOK: "DD", TLM: "SL", BKP: "PG",
+  AXM: "AK", XAX: "D7", AWQ: "QZ", APG: "Z2", MAS: "MH", SIA: "SQ",
+  TGW: "TR", JSA: "3K", HVN: "VN", VJC: "VJ", BAM: "QH", PAL: "PR",
+  CEB: "5J", GAP: "2P", GIA: "GA", LNI: "JT", BTK: "ID", MAI: "8M",
+  // 南亞／中東／歐洲
+  AIC: "AI", ALK: "UL", BBC: "BG", UAE: "EK", ETD: "EY", QTR: "QR",
+  THY: "TK", KLM: "KL", DLH: "LH", AFR: "AF", BAW: "BA", FIN: "AY",
+  LOT: "LO", SWR: "LX", AUA: "OS", VIR: "VS", AZA: "AZ", SAS: "SK",
+  // 美洲／大洋洲
+  UAL: "UA", DAL: "DL", AAL: "AA", ASA: "AS", HAL: "HA", ACA: "AC",
+  WJA: "WS", ANZ: "NZ", QFA: "QF", JST: "JQ", FJI: "FJ", MGL: "OM",
+  // 貨運（全球）
+  FDX: "FX", UPS: "5X", CLX: "CV", GTI: "5Y", PAC: "PO", CKS: "K4",
+  NCA: "KZ", ABX: "GB", ATN: "8C", BOX: "3S", DHK: "D0", BCS: "QY",
+  TAY: "3V", WGN: "KD", NCR: "N8", SOO: "9S", MPH: "MP", ABW: "RU",
 };
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -949,8 +946,51 @@ export function detectUnusualEvents({ fidsRows = [], adsbAircraft = [], prevEven
   const routeCount = countBy((r) => `${r.airline_iata}|${r.remote_iata}`);
   const remoteCount = countBy((r) => r.remote_iata);
   const typeCount = countBy((r) => r.aircraft || "");
-  const fidsKeys = new Set(ops.map((r) => `${r.direction}|${normalizeFlightNo(r.flight_no)}`));
-  const fidsFlightNos = new Set((fidsRows || []).map((r) => normalizeFlightNo(r.flight_no)));
+  // 比對一律用原始 FIDS 列（非 codeshare 去重後的 ops）：營運班號列被去重移除時，
+  // 呼號仍應對得上，否則正常班（CPA407 等）會被誤標為班表查無。
+  const rawRows = (fidsRows || []).filter((r) => r?.flight_no && r.sort_epoch);
+  const parseFlightNoParts = (fn) => {
+    const m = normalizeFlightNo(fn || "").match(/^([A-Z0-9]{2})(\d+)([A-Z]?)$/);
+    return m ? { airline: m[1], num: m[2].replace(/^0+(?=\d)/, ""), suffix: m[3] } : null;
+  };
+  /**
+   * ADS-B 呼號是否對得上官方班表（正常班判定，寧可放行不要誤標）：
+   * 1) 精確：ICAO->IATA 轉換後航班號相同、±6 小時內有列（方向不限，折返班亦算）；
+   * 2) 輔助：呼號數字＋方向＋時間窗（±2.5 小時）相同——涵蓋對照表未收錄航司、
+   *    或呼號航司碼與 FIDS 營運航司不同（codeshare／濕租）的正常班；
+   * 3) 輔助：同航司呼號數字多一位前綴（如 JJA6164 對 FIDS 7C164）、方向相同、±3 小時。
+   */
+  const fidsMatchForCallsign = (callsign, direction) => {
+    const clean = String(callsign || "").trim().toUpperCase();
+    const flightKey = callsignToFlightKey(clean);
+    const within = (r, hours) => Math.abs(r.sort_epoch - nowEpoch) <= hours * 3600;
+    if (flightKey && rawRows.some((r) => normalizeFlightNo(r.flight_no) === flightKey && within(r, 6))) {
+      return { matched: true, how: "exact", flightKey };
+    }
+    const m3 = clean.match(/^([A-Z]{3})0*(\d+)([A-Z]?)$/);
+    const m2 = clean.match(/^([A-Z0-9]{2})0*(\d+)([A-Z]?)$/);
+    const num = (m3?.[2] || m2?.[2] || "").replace(/^0+(?=\d)/, "");
+    const suffix = m3?.[3] || m2?.[3] || "";
+    if (num && direction) {
+      const aux = rawRows.some((r) => {
+        if (r.direction !== direction || !within(r, 2.5)) return false;
+        const parts = parseFlightNoParts(r.flight_no);
+        return parts && parts.num === num && parts.suffix === suffix;
+      });
+      if (aux) return { matched: true, how: "number_direction_time", flightKey };
+      const mappedIata = m3 ? ICAO_TO_IATA[m3[1]] : m2?.[1];
+      if (mappedIata && num.length === 4) {
+        const shortNum = num.slice(1).replace(/^0+(?=\d)/, "");
+        const prefixed = rawRows.some((r) => {
+          if (r.direction !== direction || !within(r, 3)) return false;
+          const parts = parseFlightNoParts(r.flight_no);
+          return parts && parts.airline === mappedIata && parts.num === shortNum && parts.suffix === suffix;
+        });
+        if (prefixed) return { matched: true, how: "prefixed_number", flightKey };
+      }
+    }
+    return { matched: false, how: null, flightKey };
+  };
 
   const events = [];
   const seen = new Set();
@@ -1046,13 +1086,6 @@ export function detectUnusualEvents({ fidsRows = [], adsbAircraft = [], prevEven
   }
 
   // ── 路徑 2：ADS-B 桃機附近進離場但班表查無 ──
-  const fidsNear = (direction, flightKey) => {
-    if (!flightKey) return false;
-    if (!fidsKeys.has(`${direction}|${flightKey}`) && !fidsFlightNos.has(flightKey)) return false;
-    return ops.some(
-      (r) => normalizeFlightNo(r.flight_no) === flightKey && Math.abs((r.sort_epoch || 0) - nowEpoch) <= 6 * 3600
-    );
-  };
   for (const ac of adsbAircraft || []) {
     const callsign = String(ac.flight || "").trim().toUpperCase();
     const reg = normalizeReg(ac.r || "");
@@ -1093,7 +1126,12 @@ export function detectUnusualEvents({ fidsRows = [], adsbAircraft = [], prevEven
       score += 3;
     }
     if (!direction) continue;
-    if (!gov && fidsNear(direction, flightKey)) continue;
+    // 停場靜止（地面且地速 <5kt 或無地速）多半是過夜／停場機的舊呼號，
+    // 班表列可能已超出 ±6 小時窗，不得誤標；真異常進場會在空中／滑行階段被抓到。
+    // 政府／軍機呼號與 9xxx ferry 編號例外，停場也保留。
+    const callsignNum = Number((callsign.match(/\d+/) || [0])[0]);
+    if (onGround && (gs === null || gs < 5) && !gov && callsignNum < 9000) continue;
+    if (!gov && fidsMatchForCallsign(callsign, direction).matched) continue;
     if (gov) {
       reasons.push(`呼號 ${callsign} 符合${gov.label}`);
       score += 2;
@@ -1147,10 +1185,17 @@ export function detectUnusualEvents({ fidsRows = [], adsbAircraft = [], prevEven
     });
   }
 
-  // ADS-B 事件保留 6 小時（落地後訊號消失仍可回顧），FIDS 事件每輪重算
+  // ADS-B 事件保留 6 小時（落地後訊號消失仍可回顧），FIDS 事件每輪重算。
+  // 保留前重新驗證：呼號若已對得上本輪班表（先前誤判或班表補登），或屬停場舊呼號，直接丟棄，
+  // 避免修正前的誤判在保留窗內繼續洗版。
   for (const prev of prevEvents || []) {
     if (!prev?.dedupe_key?.startsWith("ADSB|")) continue;
     if (nowEpoch - (prev.last_seen_epoch || prev.sort_epoch || 0) > 6 * 3600) continue;
+    const prevCallsign = String(prev.callsign || "").trim().toUpperCase();
+    const prevGov = GOV_CALLSIGN_PATTERNS.some((p) => p.re.test(prevCallsign));
+    const prevNum = Number((prevCallsign.match(/\d+/) || [0])[0]);
+    if (!prevGov && prevCallsign && fidsMatchForCallsign(prevCallsign, prev.direction).matched) continue;
+    if (!prevGov && prevNum < 9000 && prev.live_adsb?.on_ground && (prev.live_adsb?.gs_kt ?? 0) < 5) continue;
     push({ ...prev, status_text: `${prev.status_text || ""}（稍早偵測）`.replace("（稍早偵測）（稍早偵測）", "（稍早偵測）") });
   }
 
@@ -1166,6 +1211,372 @@ export function detectUnusualEvents({ fidsRows = [], adsbAircraft = [], prevEven
     }))
     .sort((a, b) => (a.sort_epoch || 9e12) - (b.sort_epoch || 9e12))
     .slice(0, 30);
+}
+
+/**
+ * ── 拍攝建議／稀有度／塗裝到期／全球明星機（資料層增補）──
+ * 全部為推估或紀錄統計，誠實標示：跑道方向依目前 METAR 風向＋ADS-B 實測推估，
+ * 太陽位置依班次時間計算；稀有度只統計 history.json 實際累積紀錄，不編造次數。
+ */
+
+/** 太陽方位角／高度角（NOAA 近似演算法，精度約 0.5°，足夠順逆光判斷）。 */
+export function sunPosition(epochSec, lat = TPE.lat, lon = TPE.lon) {
+  if (!epochSec || !Number.isFinite(epochSec)) return null;
+  const rad = Math.PI / 180;
+  const jd = epochSec / 86400 + 2440587.5;
+  const n = jd - 2451545.0;
+  const L = ((280.46 + 0.9856474 * n) % 360 + 360) % 360;
+  const g = (((357.528 + 0.9856003 * n) % 360) + 360) % 360;
+  const lambda = L + 1.915 * Math.sin(g * rad) + 0.02 * Math.sin(2 * g * rad);
+  const epsilon = 23.439 - 0.0000004 * n;
+  const ra = Math.atan2(Math.cos(epsilon * rad) * Math.sin(lambda * rad), Math.cos(lambda * rad)) / rad;
+  const dec = Math.asin(Math.sin(epsilon * rad) * Math.sin(lambda * rad)) / rad;
+  const gmst = (((18.697374558 + 24.06570982441908 * n) % 24) + 24) % 24;
+  let ha = gmst * 15 + lon - ((ra % 360) + 360) % 360;
+  ha = ((ha + 540) % 360) - 180;
+  const alt =
+    Math.asin(
+      Math.sin(dec * rad) * Math.sin(lat * rad) +
+        Math.cos(dec * rad) * Math.cos(lat * rad) * Math.cos(ha * rad)
+    ) / rad;
+  const az =
+    ((Math.atan2(
+      Math.sin(ha * rad),
+      Math.cos(ha * rad) * Math.sin(lat * rad) - Math.tan(dec * rad) * Math.cos(lat * rad)
+    ) /
+      rad +
+      180) %
+      360 +
+      360) %
+    360;
+  return { azimuth_deg: Math.round(az * 10) / 10, altitude_deg: Math.round(alt * 10) / 10 };
+}
+
+// 既有拍攝點：view_azimuth 為在該點拍攝跑道／進離場航機的大致鏡頭方向（度，0=北）。
+const SHOOTING_SPOTS = {
+  "奇蹟咖啡": { view_azimuth: 225, focal_wide: "200-400mm", focal_narrow: "300-500mm" },
+  "戰備聯絡道": { view_azimuth: 350, focal_wide: "200-400mm", focal_narrow: "300-500mm" },
+  "二航觀景台": { view_azimuth: 350, focal_wide: "70-200mm", focal_narrow: "100-300mm" },
+  "菓林": { view_azimuth: 50, focal_wide: "150-300mm", focal_narrow: "200-400mm" },
+  "埔心": { view_azimuth: 50, focal_wide: "200-400mm", focal_narrow: "300-500mm" },
+};
+// 依跑道方向（05 朝東北起降／23 朝西南）與進離場的候選拍攝點（第一個為主推）。
+const SHOOTING_CANDIDATES = {
+  "05|ARR": ["埔心", "戰備聯絡道", "二航觀景台"],
+  "05|DEP": ["奇蹟咖啡", "二航觀景台", "戰備聯絡道"],
+  "23|ARR": ["奇蹟咖啡", "菓林", "二航觀景台"],
+  "23|DEP": ["埔心", "戰備聯絡道", "二航觀景台"],
+};
+
+function parseVisibilityKm(spotting) {
+  const raw = String(spotting?.visibility || "");
+  if (/10\+/.test(raw)) return 10;
+  const m = raw.match(/([\d.]+)\s*km/i);
+  if (m) return Number(m[1]);
+  const sm = raw.match(/^([\d.]+)$/); // METAR visib 無單位時為英里
+  return sm ? Math.round(Number(sm[1]) * 1.609 * 10) / 10 : null;
+}
+
+function isWidebody(event) {
+  const code = `${event?.aircraft_code || ""} ${event?.aircraft_text || ""} ${event?.livery?.aircraft || ""}`;
+  return /B74|B77|B78|A33|A34|A35|A38|777|747|787|A330|A340|A350|A380/i.test(code);
+}
+
+/**
+ * 每班拍攝建議：{spot, light, focal, note, night, runway, flow, sun_azimuth_deg, sun_altitude_deg}
+ * spotting 為 output.spotting（METAR＋live_runway_ops）；明日班次風向未定，note 會註明依目前風向推估。
+ */
+export function buildShootingAdvice(event, spotting = null, nowEpoch = Math.floor(Date.now() / 1000)) {
+  const epoch = event?.estimated_epoch || event?.scheduled_epoch || event?.sort_epoch || nowEpoch;
+  const flow = spotting?.active_flow === "23" ? "23" : "05";
+  const direction = event?.direction === "DEP" ? "DEP" : "ARR";
+  const ops = spotting?.live_runway_ops || {};
+  const opsRunway = direction === "ARR" ? ops.arr_runway : ops.dep_runway;
+  const runway =
+    opsRunway && opsRunway !== "both"
+      ? opsRunway
+      : direction === "ARR"
+        ? flow === "05" ? "05L" : "23R"
+        : flow === "05" ? "05R" : "23L";
+  const sun = sunPosition(epoch);
+  const night = !sun || sun.altitude_deg < 0;
+  const visKm = parseVisibilityKm(spotting);
+  const lowVis = (visKm !== null && visKm < 3) || /IFR|LIFR/.test(spotting?.flt_cat || "");
+  const isTomorrow = taipeiDateKey(epoch) > taipeiDateKey(nowEpoch);
+
+  const candidates = SHOOTING_CANDIDATES[`${flow}|${direction}`];
+  let spot = candidates[0];
+  let light;
+  if (night) {
+    spot = "二航觀景台";
+    light = "夜拍（無日照）";
+  } else if (lowVis) {
+    spot = "二航觀景台";
+    light = sun.altitude_deg < 12 ? "低能見度・晨昏光" : "低能見度・散射光";
+  } else {
+    // 選順光最佳的候選點：太陽在鏡頭後方（方位差大）為順光
+    let bestScore = -1;
+    for (const name of candidates) {
+      const diff = angleDiffDeg(sun.azimuth_deg, SHOOTING_SPOTS[name].view_azimuth);
+      if (diff > bestScore) {
+        bestScore = diff;
+        spot = name;
+      }
+    }
+    const diff = angleDiffDeg(sun.azimuth_deg, SHOOTING_SPOTS[spot].view_azimuth);
+    light = diff >= 120 ? "順光" : diff >= 60 ? "側光" : "逆光";
+    if (sun.altitude_deg >= 0 && sun.altitude_deg < 12) light += "・黃金時段";
+  }
+
+  const spotInfo = SHOOTING_SPOTS[spot];
+  const focal = isWidebody(event) ? spotInfo.focal_wide : spotInfo.focal_narrow;
+  const notes = [
+    `${flow} 跑道方向、${direction === "ARR" ? "降落" : "起飛"}推估用 ${runway}`,
+    night
+      ? "夜間建議二航觀景台（燈光較足），拉高 ISO／放慢快門追焦；埔心、菓林夜間注意安全"
+      : `太陽方位 ${Math.round(sun.azimuth_deg)}°、高度 ${Math.round(sun.altitude_deg)}°，${spot} 為${light}`,
+  ];
+  if (visKm !== null) notes.push(`目前能見度約 ${visKm} km${lowVis ? "，建議近距離點位" : ""}`);
+  if (/BKN|OVC/.test(spotting?.clouds || "") && !night) notes.push("雲量多、光線較平");
+  notes.push(
+    isTomorrow
+      ? "明日風向未定，依目前風向推估，出發前再確認 METAR 與實際跑道"
+      : "實際跑道以塔台與當時 METAR 為準"
+  );
+
+  return {
+    spot,
+    light,
+    focal,
+    note: notes.join("；"),
+    night,
+    runway,
+    flow,
+    sun_azimuth_deg: sun?.azimuth_deg ?? null,
+    sun_altitude_deg: sun?.altitude_deg ?? null,
+  };
+}
+
+/** 塗裝到期：valid_to 支援 YYYY / YYYY-MM / YYYY-MM-DD，一律以該期間最後一天（台北）計。 */
+export function parseValidToDate(validTo) {
+  const raw = String(validTo || "").trim();
+  let m = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = raw.match(/^(\d{4})-(\d{2})$/);
+  if (m) {
+    const lastDay = new Date(Date.UTC(Number(m[1]), Number(m[2]), 0)).getUTCDate();
+    return `${m[1]}-${m[2]}-${String(lastDay).padStart(2, "0")}`;
+  }
+  m = raw.match(/^(\d{4})$/);
+  if (m) return `${m[1]}-12-31`;
+  return null;
+}
+
+export function liveryExpiry(validTo, nowEpoch = Math.floor(Date.now() / 1000)) {
+  const dateStr = parseValidToDate(validTo);
+  if (!dateStr) return { valid_to: validTo || null, days_left: null, expiring_soon: false };
+  const todayKey = taipeiDateKey(nowEpoch);
+  const daysLeft = Math.round((Date.parse(`${dateStr}T00:00:00Z`) - Date.parse(`${todayKey}T00:00:00Z`)) / 86400000);
+  return {
+    valid_to: validTo,
+    valid_to_date: dateStr,
+    days_left: daysLeft,
+    expiring_soon: daysLeft >= 0 && daysLeft <= 90,
+  };
+}
+
+/** summary.expiring_liveries：現役名單中 90 天內到期者，依剩餘天數排序。 */
+export function buildExpiringLiveries(activeList, nowEpoch = Math.floor(Date.now() / 1000), withinDays = 90) {
+  return (activeList || [])
+    .filter((a) => a?.valid_to)
+    .map((a) => ({
+      reg: normalizeReg(a.reg),
+      livery_name: a.livery_name || "",
+      airline_iata: a.airline_iata || "",
+      airline_name: a.airline_name || "",
+      aircraft: a.aircraft || "",
+      kind: a.kind || "theme",
+      ...liveryExpiry(a.valid_to, nowEpoch),
+    }))
+    .filter((x) => x.days_left !== null && x.days_left >= 0 && x.days_left <= withinDays)
+    .sort((a, b) => a.days_left - b.days_left);
+}
+
+/**
+ * 稀有度 history 累積機制（data/history.json，隨 data 分支保存）：
+ * fetch 時把「今日（台北）命中事件」append 進來，依 日期+航班+機號 去重，只留 180 天。
+ * 明日事件不提前寫入（避免把預告當成已來訪）；等它變成今日事件時自然入帳。
+ */
+export const HISTORY_RETENTION_DAYS = 180;
+export const HISTORY_MIN_COVERAGE_DAYS = 14;
+
+export function historyEntryKey(entry) {
+  return `${entry?.date || ""}|${normalizeFlightNo(entry?.flight_no || "")}|${normalizeReg(entry?.reg || "")}`;
+}
+
+function pruneHistoryEntries(entries, nowEpoch) {
+  const cutoffKey = taipeiDateKey(nowEpoch - (HISTORY_RETENTION_DAYS - 1) * 86400);
+  const byKey = new Map();
+  for (const e of entries || []) {
+    if (!e?.date || !e?.flight_no || !e?.reg || e.date < cutoffKey) continue;
+    byKey.set(historyEntryKey(e), e);
+  }
+  return [...byKey.values()].sort((a, b) => a.date.localeCompare(b.date) || historyEntryKey(a).localeCompare(historyEntryKey(b)));
+}
+
+/** 合併兩份 history（本機＋data 分支遠端）並去重、修剪至 180 天。 */
+export function mergeHistoryEntries(localEntries, remoteEntries, nowEpoch = Math.floor(Date.now() / 1000)) {
+  return pruneHistoryEntries([...(remoteEntries || []), ...(localEntries || [])], nowEpoch);
+}
+
+/** 把今日命中事件寫入 history，回傳 {entries, added}（不修改輸入）。 */
+export function appendEventsToHistory(entries, events, nowEpoch = Math.floor(Date.now() / 1000)) {
+  const todayKey = taipeiDateKey(nowEpoch);
+  const before = new Set((entries || []).map(historyEntryKey));
+  const fresh = [];
+  for (const ev of events || []) {
+    const reg = normalizeReg(ev?.reg || "");
+    const flightNo = normalizeFlightNo(ev?.flight_no || "");
+    const date = ev?.event_date_tpe || taipeiDateKey(ev?.scheduled_epoch || ev?.sort_epoch || ev?.estimated_epoch);
+    if (!reg || !flightNo || !date || date > todayKey) continue;
+    fresh.push({
+      date,
+      flight_no: flightNo,
+      reg,
+      direction: ev.direction || "",
+      remote_iata: ev.remote_iata || "",
+      livery_name: ev.livery?.livery_name || "",
+    });
+  }
+  const merged = pruneHistoryEntries([...(entries || []), ...fresh], nowEpoch);
+  const added = merged.filter((e) => !before.has(historyEntryKey(e))).length;
+  return { entries: merged, added };
+}
+
+/** history 累積天數（最早紀錄日至今日，含頭尾）；無紀錄為 0。 */
+export function historyCoverageDays(entries, nowEpoch = Math.floor(Date.now() / 1000)) {
+  const dates = (entries || []).map((e) => e?.date).filter(Boolean).sort();
+  if (!dates.length) return 0;
+  const todayKey = taipeiDateKey(nowEpoch);
+  return Math.max(1, Math.round((Date.parse(`${todayKey}T00:00:00Z`) - Date.parse(`${dates[0]}T00:00:00Z`)) / 86400000) + 1);
+}
+
+/**
+ * 單機稀有度：只統計 history 實際紀錄。累積未滿 14 天時 accumulating=true、
+ * label 誠實標「紀錄累積中」，visits 為已紀錄次數（下限，非完整統計），不編造。
+ */
+export function rarityForReg(reg, entries, nowEpoch = Math.floor(Date.now() / 1000)) {
+  const cleanReg = normalizeReg(reg || "");
+  const todayKey = taipeiDateKey(nowEpoch);
+  const coverage = historyCoverageDays(entries, nowEpoch);
+  const accumulating = coverage < HISTORY_MIN_COVERAGE_DAYS;
+  const mine = (entries || []).filter((e) => normalizeReg(e?.reg || "") === cleanReg && e.date <= todayKey);
+  const withinDays = (days) => {
+    const cutoff = taipeiDateKey(nowEpoch - (days - 1) * 86400);
+    return mine.filter((e) => e.date >= cutoff).length;
+  };
+  const visits30 = withinDays(30);
+  const visits90 = withinDays(90);
+  const lastSeen = mine.length ? mine.map((e) => e.date).sort().at(-1) : null;
+  let label;
+  if (accumulating) {
+    const earliest = (entries || []).map((e) => e?.date).filter(Boolean).sort()[0];
+    label = earliest ? `紀錄累積中（自 ${earliest} 起，未滿 ${HISTORY_MIN_COVERAGE_DAYS} 天）` : "紀錄累積中";
+  } else if (visits90 <= 2) label = `稀有（近 90 天 ${visits90} 次）`;
+  else if (visits90 <= 6) label = `少見（近 90 天 ${visits90} 次）`;
+  else if (visits90 <= 15) label = `偶見（近 90 天 ${visits90} 次）`;
+  else label = `常見（近 90 天 ${visits90} 次）`;
+  return {
+    visits_30d: visits30,
+    visits_90d: visits90,
+    last_seen_tpe: lastSeen,
+    label,
+    accumulating,
+  };
+}
+
+/** 為每班事件補上 shooting_advice / rarity / livery_expiry（回傳新陣列，不修改輸入）。 */
+export function annotateEventExtras(events, { spotting = null, historyEntries = [], nowEpoch = Math.floor(Date.now() / 1000) } = {}) {
+  return (events || []).map((ev) => ({
+    ...ev,
+    shooting_advice: buildShootingAdvice(ev, spotting, nowEpoch),
+    rarity: rarityForReg(ev.reg, historyEntries, nowEpoch),
+    livery_expiry: liveryExpiry(ev.livery?.valid_to || null, nowEpoch),
+  }));
+}
+
+/**
+ * 全球明星機 live_worldwide 強化：theme 精選標記（featured_theme）優先排序，
+ * 補位置／航線／下一站。航線優先取同機同班號事件，其次官方 FIDS 同班號列；
+ * 兩者皆查無時 route/next_stop 誠實留空，不猜測。
+ */
+export function buildLiveWorldwide(liveList, curatedMap, { events = [], fidsRows = [], photosCache = {}, nowEpoch = Math.floor(Date.now() / 1000) } = {}) {
+  const routeFrom = (direction, remoteIata, remoteCity, source) => {
+    if (!remoteIata) return null;
+    const isArr = direction === "ARR";
+    return {
+      route: {
+        from_iata: isArr ? remoteIata : "TPE",
+        to_iata: isArr ? "TPE" : remoteIata,
+        from_city: isArr ? remoteCity || remoteIata : "桃園",
+        to_city: isArr ? "桃園" : remoteCity || remoteIata,
+        source,
+      },
+      next_stop_iata: isArr ? "TPE" : remoteIata,
+      next_stop: isArr ? "桃園 (TPE)" : `${remoteCity || remoteIata} (${remoteIata})`,
+    };
+  };
+  return (liveList || [])
+    .map((live) => {
+      const curated = curatedMap?.get(live.reg);
+      const flightNo = callsignToFlightKey(live.callsign, curated?.airline_iata || "") || live.callsign || "";
+      let routeInfo = null;
+      const ev = (events || [])
+        .filter((e) => normalizeReg(e.reg || "") === live.reg && normalizeFlightNo(e.flight_no || "") === normalizeFlightNo(flightNo))
+        .sort((a, b) => Math.abs((a.sort_epoch || 0) - nowEpoch) - Math.abs((b.sort_epoch || 0) - nowEpoch))[0];
+      if (ev) routeInfo = routeFrom(ev.direction, ev.remote_iata, ev.remote_city, "event");
+      if (!routeInfo && flightNo) {
+        const row = (fidsRows || [])
+          .filter(
+            (r) =>
+              normalizeFlightNo(r.flight_no || "") === normalizeFlightNo(flightNo) &&
+              r.sort_epoch &&
+              r.sort_epoch >= nowEpoch - 18 * 3600 &&
+              r.sort_epoch <= nowEpoch + 12 * 3600
+          )
+          .sort((a, b) => Math.abs(a.sort_epoch - nowEpoch) - Math.abs(b.sort_epoch - nowEpoch))[0];
+        if (row) routeInfo = routeFrom(row.direction, row.remote_iata, row.remote_city, "taoyuan_fids");
+      }
+      const kind = curated?.kind || "theme";
+      return {
+        ...live,
+        flight_no: flightNo,
+        livery_name: curated?.livery_name || live.reg,
+        livery_en: curated?.livery_en || "",
+        airline_name: curated?.airline_name || "",
+        airline_iata: curated?.airline_iata || "",
+        aircraft: curated?.aircraft || live.aircraft_type || "",
+        category: curated?.category || "特別彩繪",
+        tier: curated?.tier ?? 1,
+        kind,
+        featured_theme: kind === "theme",
+        accent: curated?.accent || "#38BDF8",
+        position: live.lat !== null && live.lat !== undefined ? { lat: live.lat, lon: live.lon } : null,
+        heading_deg: live.track ?? null,
+        status_label: live.at_tpe_ground ? "桃機地面" : live.on_ground ? "地面" : "飛行中",
+        route: routeInfo?.route || { from_iata: "", to_iata: "", from_city: "", to_city: "", source: null },
+        next_stop: routeInfo?.next_stop || "",
+        next_stop_iata: routeInfo?.next_stop_iata || "",
+        photo: photosCache[live.reg] || null,
+        fr24_url: `https://www.flightradar24.com/data/aircraft/${live.reg.toLowerCase()}`,
+      };
+    })
+    .sort(
+      (a, b) =>
+        Number(b.featured_theme && !b.on_ground) - Number(a.featured_theme && !a.on_ground) ||
+        Number(b.featured_theme) - Number(a.featured_theme) ||
+        (a.distance_km ?? 99999) - (b.distance_km ?? 99999)
+    );
 }
 
 /**
@@ -1847,7 +2258,7 @@ function restoreAutoDataFromDataBranch() {
   if (!process.env.CI) return;
   try {
     execFileSync("git", ["fetch", "--depth", "1", "origin", "data"], { cwd: ROOT_DIR, stdio: "pipe" });
-    for (const f of ["tpe_live.json", "flightaware_snapshot.json", "photos_cache.json"]) {
+    for (const f of ["tpe_live.json", "flightaware_snapshot.json", "photos_cache.json", "history.json"]) {
       try {
         const content = execFileSync("git", ["show", `FETCH_HEAD:${f}`], { cwd: ROOT_DIR });
         fs.writeFileSync(path.join(DATA_DIR, f), content);
@@ -1868,6 +2279,13 @@ function publishAutoDataToDataBranch() {
     ["checkout", "--", "data/tpe_live.json", "data/photos_cache.json", "data/flightaware_snapshot.json"],
     { cwd: ROOT_DIR, stdio: "pipe" }
   );
+  // history.json 只存 data 分支（main 無此檔）：發布後移除本機副本，避免被 workflow commit 回 main；
+  // 若日後 main 也追蹤此檔，改走 checkout 還原。
+  try {
+    const tracked = execFileSync("git", ["ls-files", "--", "data/history.json"], { cwd: ROOT_DIR, encoding: "utf8" }).trim();
+    if (tracked) execFileSync("git", ["checkout", "--", "data/history.json"], { cwd: ROOT_DIR, stdio: "pipe" });
+    else fs.rmSync(HISTORY_PATH, { force: true });
+  } catch { /* 清理失敗不影響已發布的 data 分支 */ }
 }
 
 async function main() {
@@ -2090,7 +2508,39 @@ async function main() {
 
   // 6. 合併去重排序
   const mergedEvents = mergeAndSortEvents(combinedSchedule, adsbResult.liveByReg, curatedMap, nowEpoch);
-  const events = mergedEvents.map(annotateEventConfidence);
+  // 稀有度 history：讀既有累積（CI 已由 data 分支還原），把今日命中事件入帳後再算每班 rarity
+  let historyEntries = [];
+  if (fs.existsSync(HISTORY_PATH)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(HISTORY_PATH, "utf8"));
+      historyEntries = Array.isArray(parsed?.entries) ? parsed.entries : [];
+    } catch {
+      historyEntries = [];
+    }
+  }
+  const confidenceEvents = mergedEvents.map(annotateEventConfidence);
+  const historyAppend = appendEventsToHistory(historyEntries, confidenceEvents, nowEpoch);
+  historyEntries = historyAppend.entries;
+  fs.writeFileSync(
+    HISTORY_PATH,
+    JSON.stringify(
+      {
+        version: 1,
+        updated_at_utc: new Date(nowEpoch * 1000).toISOString(),
+        updated_at_tpe: formatTaipeiISO(nowEpoch),
+        retention_days: HISTORY_RETENTION_DAYS,
+        entries: historyEntries,
+      },
+      null,
+      2
+    ) + "\n",
+    "utf8"
+  );
+  const historyCoverage = historyCoverageDays(historyEntries, nowEpoch);
+  console.log(
+    `[history] entries=${historyEntries.length} (+${historyAppend.added} today) coverage=${historyCoverage}d accumulating=${historyCoverage < HISTORY_MIN_COVERAGE_DAYS}`
+  );
+  const events = annotateEventExtras(confidenceEvents, { spotting: spottingInfo, historyEntries, nowEpoch });
   for (const ev of events) {
     if (ev.reg && photosCache[ev.reg]) {
       ev.photo = photosCache[ev.reg];
@@ -2111,27 +2561,12 @@ async function main() {
   }
   console.log(`[unusual] ${unusualEvents.length} events: ${unusualEvents.map((e) => `${e.flight_no}(${e.category_label})`).join(", ") || "none"}`);
 
-  const liveWorldwide = [...adsbResult.liveByReg.values()]
-    .map((live) => {
-      const curated = curatedMap.get(live.reg);
-      const flightNo = callsignToFlightKey(live.callsign, curated?.airline_iata || "") || live.callsign;
-      return {
-        ...live,
-        flight_no: flightNo,
-        livery_name: curated?.livery_name || live.reg,
-        livery_en: curated?.livery_en || "",
-        airline_name: curated?.airline_name || "",
-        airline_iata: curated?.airline_iata || "",
-        aircraft: curated?.aircraft || live.aircraft_type || "",
-        category: curated?.category || "特別彩繪",
-        tier: curated?.tier ?? 1,
-        kind: curated?.kind || "theme",
-        accent: curated?.accent || "#38BDF8",
-        photo: photosCache[live.reg] || null,
-        fr24_url: `https://www.flightradar24.com/data/aircraft/${live.reg.toLowerCase()}`,
-      };
-    })
-    .sort((a, b) => (a.distance_km ?? 99999) - (b.distance_km ?? 99999));
+  const liveWorldwide = buildLiveWorldwide([...adsbResult.liveByReg.values()], curatedMap, {
+    events,
+    fidsRows: fidsResult.rows,
+    photosCache,
+    nowEpoch,
+  });
 
   const arrCount = events.filter((e) => e.direction === "ARR").length;
   const depCount = events.filter((e) => e.direction === "DEP").length;
@@ -2166,6 +2601,10 @@ async function main() {
       tomorrow_date: tomorrowDate,
       tomorrow_events_count: tomorrowEvents.length,
       unusual_events_count: unusualEvents.length,
+      expiring_liveries: buildExpiringLiveries(activeList, nowEpoch),
+      history_entries_count: historyEntries.length,
+      history_coverage_days: historyCoverage,
+      history_accumulating: historyCoverage < HISTORY_MIN_COVERAGE_DAYS,
       tomorrow_confirmed_count: tomorrowEvents.filter((e) => e.confidence === "confirmed").length,
       tomorrow_inferred_count: tomorrowEvents.filter((e) => e.confidence === "inferred").length,
       flights_scanned: totalScanned,

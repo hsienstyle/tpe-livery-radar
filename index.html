@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=13" />
+  <link rel="stylesheet" href="assets/styles.css?v=14" />
 </head>
 <body>
   <main class="container main-content">
@@ -52,24 +52,18 @@
         <p class="hero-next-main">載入中…</p>
       </div>
 
-      <div class="hero-pills" aria-label="資料來源">
-        <span class="hero-pill">桃園官方班表 FIDS</span>
-        <span class="hero-pill">ADS-B 雙網雷達</span>
-        <span class="hero-pill">預派機號 FlightAware</span>
-        <span class="hero-pill">原機折返預告</span>
-        <span class="hero-pill">METAR 跑道／光線</span>
-      </div>
+      <p class="hero-source-line">來源：桃園官方班表＋ADS-B 雙網＋預派機號＋原機折返推估＋METAR 跑道／光線</p>
     </header>
 
     <!-- 摘要儀表列（皆可點擊快速篩選） -->
     <section class="stats-grid" aria-label="今日彩繪機概況">
       <button type="button" class="stat-card stat-arr stat-clickable" data-quick="ARR" title="點擊檢視即將抵達桃園之彩繪機">
-        <div class="stat-label"><span class="stat-icon icon-arr" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M3 17.5 17.5 7l3.5-1-1 3.5L9.5 20l-1.6.4.7-2.9-3.2.5L3 17.5Z" fill="currentColor"/><path d="M3 21h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>即將抵達 ARR</div>
+        <div class="stat-label"><span class="stat-icon icon-arr" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M3 17.5 17.5 7l3.5-1-1 3.5L9.5 20l-1.6.4.7-2.9-3.2.5L3 17.5Z" fill="currentColor"/><path d="M3 21h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>即將抵達</div>
         <div id="stat-arrivals" class="stat-value mono">--</div>
         <div class="stat-hint">預計降落桃園 · 點擊查看</div>
       </button>
       <button type="button" class="stat-card stat-dep stat-clickable" data-quick="DEP" title="點擊檢視即將自桃園出發之彩繪機">
-        <div class="stat-label"><span class="stat-icon icon-dep" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M3 14.5 17.5 4l3.5-1-1 3.5L9.5 17l-1.6.4.7-2.9-3.2.5L3 14.5Z" fill="currentColor"/><path d="M3 21h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>即將出發 DEP</div>
+        <div class="stat-label"><span class="stat-icon icon-dep" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M3 14.5 17.5 4l3.5-1-1 3.5L9.5 17l-1.6.4.7-2.9-3.2.5L3 14.5Z" fill="currentColor"/><path d="M3 21h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>即將出發</div>
         <div id="stat-departures" class="stat-value mono">--</div>
         <div class="stat-hint">預計自桃園起飛 · 點擊查看</div>
       </button>
@@ -214,8 +208,8 @@
       <!-- 全球飛行中明星彩繪機補充區塊 -->
       <section id="worldwide-section" class="worldwide-section hidden">
         <div class="section-head">
-          <h2>目前正在世界各地執飛的精選彩繪機（ADS-B 即時）</h2>
-          <p class="section-sub">依距離桃園機場由近到遠排序，方便提前觀察哪架彩繪機正準備返航台灣</p>
+          <h2>全球明星機 · 主題彩繪飛行中（ADS-B 即時）</h2>
+          <p class="section-sub">精選主題彩繪依距離桃園機場由近到遠排序；位置為 ADS-B 座標推估，航線／下一站僅在班表或資料有提供時顯示，抓不到會直接標示未提供。</p>
         </div>
         <div id="worldwide-list" class="mini-grid"></div>
       </section>
@@ -241,6 +235,13 @@
 
     <!-- 視圖四：彩繪機名單 -->
     <section id="view-catalog" class="view-section hidden">
+      <section id="expiring-section" class="expiring-section" aria-label="即將到期的彩繪塗裝">
+        <div class="section-head">
+          <h2>即將到期塗裝</h2>
+          <p class="section-sub">塗裝合約或展示期限將屆的彩繪機，依剩餘天數由少到多排序；想拍要把握，期限過後可能換回一般塗裝。</p>
+        </div>
+        <div id="expiring-list" class="expiring-list"></div>
+      </section>
       <div id="catalog-grid" class="cards-grid"></div>
       <div id="catalog-more-wrap" class="catalog-more-wrap hidden">
         <button type="button" id="btn-catalog-more" class="btn-load-more">載入更多彩繪機</button>
@@ -261,6 +262,6 @@
     </div>
   </footer>
 
-  <script src="assets/app.js?v=14" type="module"></script>
+  <script src="assets/app.js?v=15" type="module"></script>
 </body>
 </html>
