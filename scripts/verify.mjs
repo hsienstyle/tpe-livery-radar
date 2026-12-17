@@ -797,6 +797,34 @@ test("非常態 ADS-B：輔助比對（數字+方向+時間窗／前綴數字）
   );
 });
 
+test("非常態 ADS-B：松山進出流量不誤標（MDA1263/MDA362 型態），真異常仍命中", () => {
+  const now = Math.floor(Date.now() / 1000);
+  const adsb = [
+    // MDA1263 型態：松山起飛往澎湖，距桃機約 32 km、1,000 ft 爬升、航向 106
+    { flight: "MDA1263", r: "B-16858", t: "AT76", hex: "89914d", lat: 25.06, lon: 121.55, alt_baro: 1000, gs: 105, track: 106, baro_rate: 800 },
+    // MDA362 型態：國內線進松山，桃機西南約 17 km、5,975 ft 下降、航向 48（高度遠高於五邊剖面）
+    { flight: "MDA362", r: "B-16867", t: "AT76", hex: "899150", lat: 24.96, lon: 121.11, alt_baro: 5975, gs: 195, track: 48, baro_rate: -900 },
+    // 非 MDA 的松山離場（通用規則，非航司黑名單）
+    { flight: "UIA8801", r: "B-17001", t: "AT76", hex: "899151", lat: 25.06, lon: 121.55, alt_baro: 1200, gs: 110, track: 100, baro_rate: 900 },
+    // 松山東側進場（距松山明顯比桃機近、低空下降朝西）
+    { flight: "UIA8802", r: "B-17002", t: "AT76", hex: "899152", lat: 25.07, lon: 121.75, alt_baro: 6000, gs: 190, track: 280, baro_rate: -900 },
+    // 真異常進場：桃機五邊剖面內下降、班表查無 -> 命中
+    { flight: "XXX124", r: "B-TESTX", t: "A320", hex: "aa0010", lat: 25.0, lon: 121.02, alt_baro: 4000, gs: 190, track: 60, baro_rate: -900 },
+    // 真異常離場：桃機東北爬升、高度剖面合理、班表查無 -> 命中
+    { flight: "XXX9911", r: "B-TESTY", t: "A359", hex: "aa0011", lat: 25.15, lon: 121.35, alt_baro: 5000, gs: 250, track: 50, baro_rate: 1500 },
+  ];
+  const prevEvents = [
+    { dedupe_key: "ADSB|89914d|DEP", direction: "DEP", flight_no: "AE1263", callsign: "MDA1263", reg: "B-16858", hex: "89914d", sort_epoch: now - 1800, last_seen_epoch: now - 1800, status_text: "離場爬升中（ADS-B）", live_adsb: { distance_km: 34, alt_ft: 1000, gs_kt: 105, track: 106, on_ground: false } },
+    { dedupe_key: "ADSB|899150|ARR", direction: "ARR", flight_no: "AE362", callsign: "MDA362", reg: "B-16867", hex: "899150", sort_epoch: now - 1800, last_seen_epoch: now - 1800, status_text: "進場中（ADS-B）", live_adsb: { distance_km: 18, alt_ft: 5975, gs_kt: 195, track: 48, on_ground: false } },
+  ];
+  const ev = detectUnusualEvents({ fidsRows: [], adsbAircraft: adsb, prevEvents, nowEpoch: now });
+  assert.deepEqual(
+    ev.map((e) => e.callsign).sort(),
+    ["XXX124", "XXX9911"],
+    `松山流量不得誤標、真異常須保留，實際 ${JSON.stringify(ev.map((e) => e.callsign))}`
+  );
+});
+
 test("非常態 FIDS：SC4085/86 青島型態真異常保留", () => {
   const now = Math.floor(Date.now() / 1000);
   const mk = (flight_no, airline_iata, direction, remote_iata, offsetH) => ({

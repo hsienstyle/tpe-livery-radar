@@ -909,6 +909,37 @@ const GOV_CALLSIGN_PATTERNS = [
   { re: /^(GAF|CFC|ASY|BAF|FAF|IAM|PLF|HUAF|SVF|NAF|RRR|KAF|QAF|UAEAF)\d/, label: "外國軍機呼號型態" },
 ];
 const SMALL_GA_TYPES = new Set(["C172", "C152", "C182", "P28A", "DA40", "DA42", "SR22", "BE36", "PA34", "R44", "EC30", "B06", "S76", "UH60", "H60", "GLID", "ULAC"]);
+// 松山機場與桃機僅約 32 km，國內線進出松山會低空經過桃機附近，
+// 單靠「距桃機近＋下降／爬升」會誤標（MDA1263 松山離場、MDA362 進松山）。
+const TSA = { lat: 25.069, lon: 121.552 };
+
+/**
+ * 是否更像松山進出流量、或高度剖面與桃機進離場不符（通用幾何判斷，不限航司）：
+ * - 離松山明顯比離桃機近且低空：屬松山進離場空域；
+ * - 進場高度遠高於該距離的桃機五邊剖面（18 km 應約 4,300 ft 以下，MDA362 為 5,975 ft），
+ *   且航向朝松山方向：多半是越過桃機上空前往松山；
+ * - 離場距離已遠但高度異常低（34 km 僅 1,000 ft，MDA1263）：不可能是桃機起飛爬升，
+ *   是剛自松山起飛。
+ * 地面事件（桃機地面開機）與政府／軍機呼號不套用，保留真維修／調度偵測。
+ */
+export function likelySongshanOrProfileMismatch({ lat, lon, direction, distKm, altFt, track }) {
+  if (altFt === null || altFt === undefined || !direction) return false;
+  const hasPos = typeof lat === "number" && typeof lon === "number";
+  const distTsaKm = hasPos ? haversineKm(lat, lon, TSA.lat, TSA.lon) : null;
+  const headingToTsa = hasPos && track !== null && track !== undefined
+    ? angleDiffDeg(track, bearingDeg(lat, lon, TSA.lat, TSA.lon)) <= 40
+    : false;
+  if (direction === "ARR") {
+    const profileCeilingFt = Math.max(3500, distKm * 240);
+    if (altFt > profileCeilingFt && (headingToTsa || !hasPos || (distTsaKm !== null && distTsaKm < distKm + 20))) return true;
+    if (distTsaKm !== null && distTsaKm + 15 < distKm && altFt <= 8000) return true;
+  }
+  if (direction === "DEP") {
+    if (distKm >= 15 && altFt < distKm * 110) return true;
+    if (distTsaKm !== null && distTsaKm < distKm && altFt <= 6000) return true;
+  }
+  return false;
+}
 
 export function dedupeFidsCodeshare(rows) {
   const groups = new Map();
@@ -1132,6 +1163,8 @@ export function detectUnusualEvents({ fidsRows = [], adsbAircraft = [], prevEven
     const callsignNum = Number((callsign.match(/\d+/) || [0])[0]);
     if (onGround && (gs === null || gs < 5) && !gov && callsignNum < 9000) continue;
     if (!gov && fidsMatchForCallsign(callsign, direction).matched) continue;
+    // 松山進出流量／高度剖面不符桃機進離場者排除（地面開機不套用）
+    if (!gov && !onGround && likelySongshanOrProfileMismatch({ lat: ac.lat, lon: ac.lon, direction, distKm, altFt, track })) continue;
     if (gov) {
       reasons.push(`呼號 ${callsign} 符合${gov.label}`);
       score += 2;
@@ -1174,6 +1207,8 @@ export function detectUnusualEvents({ fidsRows = [], adsbAircraft = [], prevEven
       reasons,
       sources: ["adsb"],
       live_adsb: {
+        lat: ac.lat,
+        lon: ac.lon,
         distance_km: Math.round(distKm),
         alt_ft: altFt,
         gs_kt: gs !== null ? Math.round(gs) : null,
@@ -1196,6 +1231,12 @@ export function detectUnusualEvents({ fidsRows = [], adsbAircraft = [], prevEven
     const prevNum = Number((prevCallsign.match(/\d+/) || [0])[0]);
     if (!prevGov && prevCallsign && fidsMatchForCallsign(prevCallsign, prev.direction).matched) continue;
     if (!prevGov && prevNum < 9000 && prev.live_adsb?.on_ground && (prev.live_adsb?.gs_kt ?? 0) < 5) continue;
+    // 松山誤判保留事件一併清除（舊事件無座標時以距離／高度／航向剖面判斷）
+    if (!prevGov && prev.live_adsb && !prev.live_adsb.on_ground &&
+        likelySongshanOrProfileMismatch({
+          lat: prev.live_adsb.lat, lon: prev.live_adsb.lon, direction: prev.direction,
+          distKm: prev.live_adsb.distance_km ?? 0, altFt: prev.live_adsb.alt_ft, track: prev.live_adsb.track,
+        })) continue;
     push({ ...prev, status_text: `${prev.status_text || ""}（稍早偵測）`.replace("（稍早偵測）（稍早偵測）", "（稍早偵測）") });
   }
 
