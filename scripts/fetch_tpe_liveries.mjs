@@ -390,7 +390,10 @@ export function parseTaoyuanFidsText(text, isCargo = false) {
       status_text: statusRaw || "已排班",
       scheduled_epoch: schedEpoch,
       estimated_epoch: estEpoch || schedEpoch,
-      actual_epoch: isActual ? estEpoch || schedEpoch : null,
+      // 官方 FIDS 的「出發/已到」是推出/入位時間，不是離地/落地；actual_epoch 保留給跑道時間
+      actual_epoch: null,
+      actual_source: null,
+      gate_epoch: isActual ? estEpoch || schedEpoch : null,
       sort_epoch: estEpoch || schedEpoch,
       is_cargo: isCargo,
     });
@@ -2153,7 +2156,9 @@ export function loadFlightAwareSnapshot(snapshot, curatedMap, fidsRows = []) {
       baggage: official?.baggage || "",
       scheduled_epoch: official?.scheduled_epoch || scheduledEpoch,
       estimated_epoch: estimatedEpoch,
-      actual_epoch: flight.actual_epoch || official?.actual_epoch || null,
+      actual_epoch: flight.actual_epoch || null,
+      actual_source: flight.actual_source || (flight.actual_epoch ? "flightaware_runway" : null),
+      gate_epoch: flight.gate_epoch || official?.gate_epoch || null,
       sort_epoch: sortEpoch,
       scheduled_tpe: formatTaipeiISO(official?.scheduled_epoch || scheduledEpoch),
       estimated_tpe: formatTaipeiISO(estimatedEpoch),
@@ -2195,9 +2200,11 @@ export function mergeDuplicateEvents(events) {
         if (official[field]) merged[field] = official[field];
       }
     }
-    for (const field of ["reg", "callsign", "aircraft_code", "remote_iata", "remote_city", "gate", "terminal", "baggage", "status_text", "scheduled_epoch", "estimated_epoch", "actual_epoch", "fa_flight_id", "turnaround_from"]) {
+    for (const field of ["reg", "callsign", "aircraft_code", "remote_iata", "remote_city", "gate", "terminal", "baggage", "status_text", "scheduled_epoch", "estimated_epoch", "actual_epoch", "actual_source", "gate_epoch", "fa_flight_id", "turnaround_from"]) {
       if (!merged[field] && extra[field]) merged[field] = extra[field];
     }
+    const runwayActual = [existing, event].find((e) => e.actual_epoch && e.actual_source === "flightaware_runway");
+    if (runwayActual) { merged.actual_epoch = runwayActual.actual_epoch; merged.actual_source = "flightaware_runway"; }
     merged.predicted_turnaround = Boolean(existing.predicted_turnaround && event.predicted_turnaround);
     if (!merged.predicted_turnaround && /原機折返/.test(merged.status_text || "") && extra.status_text && !/原機折返/.test(extra.status_text)) {
       merged.status_text = extra.status_text;
@@ -2211,6 +2218,20 @@ export function mergeDuplicateEvents(events) {
   return [...byKey.values()];
 }
 
+
+/** 無 FlightAware 跑道時間時，用 ADS-B 推估實際離地/落地（標 adsb_estimate，不冒充官方）。
+ * DEP 空中：以距桃機距離/地速回推離地時刻（爬升加速使地速偏高，估值偏晚，誤差數分鐘內）。
+ * ARR 地面且在桃機：落地時刻未知，只知已落地，回 null 由前端顯示「已落地」不帶分鐘。 */
+export function estimateActualRunwayEpoch(event, live, nowEpoch) {
+  if (!event || event.actual_epoch || !live || live.on_ground) return null;
+  if (event.direction !== "DEP") return null;
+  const distKm = live.distance_km, gsKt = live.gs_kt;
+  if (!Number.isFinite(distKm) || !Number.isFinite(gsKt) || gsKt < 80) return null;
+  // 爬升加速中平均地速約為當前地速一半多，以 0.55 倍回推較接近真實離地時刻
+  const minsAgo = Math.min(60, Math.max(1, Math.round(distKm / (gsKt * 1.852 * 0.55) * 60)));
+  return nowEpoch - minsAgo * 60;
+}
+
 export function mergeAndSortEvents(scheduleFlights, liveByReg, curatedMap, nowEpoch = Math.floor(Date.now() / 1000)) {
   const dedup = new Map();
   const minEpoch = nowEpoch - 2 * 3600;
@@ -2222,8 +2243,10 @@ export function mergeAndSortEvents(scheduleFlights, liveByReg, curatedMap, nowEp
     // 嚴格判定即時 ADS-B 是否確實屬於本班次（防今日空中訊號誤掛到明日 FlightAware 預排班次）
     const live = shouldAttachLiveAdsb(f, liveRaw, nowEpoch) ? liveRaw : null;
 
+    const adsbActual = estimateActualRunwayEpoch(f, live, nowEpoch);
     const merged = {
       ...f,
+      ...(adsbActual ? { actual_epoch: adsbActual, actual_source: "adsb_estimate" } : {}),
       live_adsb: live,
       fr24_url: f.reg
         ? `https://www.flightradar24.com/data/aircraft/${f.reg.toLowerCase()}`

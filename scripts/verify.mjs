@@ -45,6 +45,7 @@ import {
   rarityForReg,
   annotateEventExtras,
   buildLiveWorldwide,
+  estimateActualRunwayEpoch,
 } from "./fetch_tpe_liveries.mjs";
 import { snapshotFromFlightAware } from "./make_flightaware_snapshot.mjs";
 import { pickNewer, mergePhotos, mergeHistory } from "./publish_data.mjs";
@@ -1018,6 +1019,38 @@ test("狀態膠囊：即將抵達/出發只在預計前 60 分鐘內，遠班不
   assert.equal(statusBadgeFor({ ...base, direction: "DEP", delayed: true, targetEpoch: now + 10 * 3600 }).label, "延誤中");
   assert.equal(statusBadgeFor({ ...base, direction: "ARR", completed: true, targetEpoch: now - 600 }).label, "已抵達");
   assert.equal(statusBadgeFor({ ...base, direction: "DEP", completed: true, targetEpoch: now - 600 }).label, "已起飛");
+});
+
+test("實際離地為準：JX804 推出≠起飛，剛起飛保留以離地起算", () => {
+  const at = (iso) => Math.floor(Date.parse(iso) / 1000);
+  // 快照：actual_off 為實際離地，actual_out 只是推出
+  const snap = snapshotFromFlightAware({ body: { scheduled_arrivals: [] } }, { body: { scheduled_departures: [{
+    ident_iata: "JX804", registration: "B-58552", cancelled: false, status: "Departed",
+    scheduled_gate_departure_at: { user_local: "2026-12-17T15:00:00+08:00" },
+    estimated_gate_departure_at: { user_local: "2026-12-17T15:00:00+08:00" },
+    actual_out: { user_local: "2026-12-17T14:58:00+08:00" },
+    actual_off: { user_local: "2026-12-17T15:24:00+08:00" },
+    destination: { code_iata: "NRT", city: "Tokyo" }, gate_origin: "B4",
+  }] } }, db, at("2026-12-17T15:28:00+08:00"));
+  assert.equal(snap.flights[0].actual_epoch, at("2026-12-17T15:24:00+08:00"));
+  assert.equal(snap.flights[0].gate_epoch, at("2026-12-17T14:58:00+08:00"));
+  // ADS-B 推估：15:29 距桃機約 15km、336kt → 離地約 4-5 分鐘前，不是 28 分鐘前
+  const est = estimateActualRunwayEpoch({ direction: "DEP" }, { on_ground: false, distance_km: 15, gs_kt: 336 }, at("2026-12-17T15:29:00+08:00"));
+  assert.ok(est >= at("2026-12-17T15:23:00+08:00") && est <= at("2026-12-17T15:26:00+08:00"), `ADS-B 推估離地 ${est}`);
+  assert.equal(estimateActualRunwayEpoch({ direction: "DEP" }, { on_ground: true, distance_km: 1, gs_kt: 15 }, at("2026-12-17T15:10:00+08:00")), null);
+  // 前端分類：滑行中不完成、離地4分鐘完成且保留、離地11分鐘不保留
+  const app = fs.readFileSync(path.join(ROOT, "assets", "app.js"), "utf8");
+  const grab = (name) => { const st = app.indexOf(`function ${name}`); let d=0,en=-1; for(let i=app.indexOf(") {",st)+2;i<app.length;i++){ if(app[i]==="{")d++; else if(app[i]==="}"&&--d===0){en=i+1;break;} } return app.slice(st,en); };
+  const { isEventCompleted, isRecentlyCompleted } = new Function(`${grab("isEventCompleted")};${grab("isRecentlyCompleted")};return {isEventCompleted,isRecentlyCompleted};`)();
+  const now = at("2026-12-17T15:28:00+08:00");
+  const taxi = { direction:"DEP", status_text:"出發DEPARTED", gate_epoch: at("2026-12-17T14:58:00+08:00"), scheduled_epoch: at("2026-12-17T15:00:00+08:00"), live_adsb:{ on_ground:true } };
+  assert.equal(isEventCompleted(taxi, at("2026-12-17T15:10:00+08:00")), false, "推出滑行中不算已起飛");
+  const airborne = { ...taxi, actual_epoch: at("2026-12-17T15:24:00+08:00"), live_adsb:{ on_ground:false } };
+  assert.equal(isEventCompleted(airborne, now), true);
+  assert.equal(isRecentlyCompleted(airborne, now), true, "離地4分鐘留在主清單");
+  assert.equal(isRecentlyCompleted(airborne, at("2026-12-17T15:35:00+08:00")), false);
+  const arrAir = { direction:"ARR", status_text:"已到ARRIVED", live_adsb:{ on_ground:false } };
+  assert.equal(isEventCompleted(arrAir, now), false, "空中進場不算已落地");
 });
 
 console.log(`\n🎉 全部 ${passed} 項單元測試通過！`);

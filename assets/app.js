@@ -430,6 +430,8 @@ function formatCountdown(epochSec, direction, actualEpoch) {
   }
 
   if (diff <= 0) {
+    // 無實際離地/落地時間時不拿表定/預計冒充「已起飛 X 分鐘前」
+    if (actualEpoch === "completed-unknown") return { text: pastVerb, cls: "countdown-past" };
     const agoMin = Math.round(Math.abs(diff) / 60);
     if (agoMin <= 5) {
       return {
@@ -532,12 +534,24 @@ function buildLiveMapUrls(reg, callsign, liveAdsb) {
 }
 
 function isEventCompleted(ev, nowSec = Math.floor(Date.now() / 1000)) {
+  // 以實際離地/落地（actual_epoch，跑道時間）為準；推出(off-block)不算起飛。
+  if (ev.actual_epoch && ev.actual_epoch <= nowSec) return true;
+  const live = ev.live_adsb;
+  if (live) {
+    if (ev.direction === "DEP" && !live.on_ground) return true; // 已離地
+    if (ev.direction === "ARR" && live.on_ground) return true; // 已落地滑行
+    return false; // DEP 地面滑行中 / ARR 空中進場：尚未起降，不進已完成
+  }
   const status = String(ev.status_text || "");
   if (/已到|ARRIVED|出發|DEPARTED/i.test(status)) return true;
-  if (ev.actual_epoch && ev.actual_epoch <= nowSec) return true;
   const target = ev.estimated_epoch || ev.scheduled_epoch;
   if (target && target < nowSec - 600) return true;
   return false;
+}
+
+// 剛起飛/剛落地 10 分鐘內留在主清單（以實際離地/落地時間起算）
+function isRecentlyCompleted(ev, nowSec = Math.floor(Date.now() / 1000)) {
+  return Boolean(ev.actual_epoch && ev.actual_epoch <= nowSec && nowSec - ev.actual_epoch <= 600);
 }
 
 // 狀態膠囊：「即將抵達／即將出發」只在預計時間前 60 分鐘內顯示；
@@ -793,14 +807,15 @@ function renderEventCard(ev, opts = {}) {
   const targetEpoch = ev.actual_epoch || ev.estimated_epoch || ev.scheduled_epoch;
   const evKey = ev.id || `${ev.direction}_${ev.flight_no || ""}_${ev.reg || ""}_${targetEpoch || ""}`;
   renderedEventsById.set(evKey, ev);
-  const cd = formatCountdown(targetEpoch, ev.direction, ev.actual_epoch);
+  const cd = formatCountdown(targetEpoch, ev.direction, ev.actual_epoch || (completed ? "completed-unknown" : null));
   const photo = ev.photo || (ev.reg ? state.photosCache[ev.reg] : null);
   const maps = buildLiveMapUrls(ev.reg, ev.callsign, ev.live_adsb);
 
   // 卡片表面最多 3 個膠囊：狀態 + 一個最重要的提醒 + 信心（僅推估／待公布）
-  const delayed = !completed && /延誤|delay/i.test(ev.status_text || "");
+  const taxiing = !completed && ev.direction === "DEP" && ev.live_adsb?.on_ground && (ev.gate_epoch || /出發|DEPARTED/i.test(ev.status_text || ""));
+  const delayed = !completed && !taxiing && /延誤|delay/i.test(ev.status_text || "");
   const approaching = !completed && isArr && ev.live_adsb && !ev.live_adsb.on_ground;
-  const status = statusBadgeFor({
+  const status = taxiing ? { label: "滑行中", cls: "badge-status" } : statusBadgeFor({
     direction: ev.direction,
     completed,
     delayed,
@@ -832,7 +847,7 @@ function renderEventCard(ev, opts = {}) {
   const schedStr = ev.scheduled_epoch
     ? `${formatTpeDateShort(ev.scheduled_epoch)} ${formatTpeTime(ev.scheduled_epoch)}`
     : "--:--";
-  const estEpoch = ev.actual_epoch || ev.estimated_epoch;
+  const estEpoch = ev.estimated_epoch;
   const estStr = estEpoch ? formatTpeTime(estEpoch) : formatTpeTime(ev.scheduled_epoch);
   const termGate = [ev.terminal ? `T${String(ev.terminal).replace(/^T/i, "")}` : "", ev.gate ? `Gate ${ev.gate}` : ""]
     .filter(Boolean)
@@ -1277,7 +1292,7 @@ function renderTimeline() {
   // 主時間軸預設只顯示今日「尚未起降」的待拍彩繪機；開啟「顯示近期已起降」可一併檢視近 2 小時已完成班次；明日班次在「明日預告」頁籤
   const todayKey = tpeDateKey(Math.floor(Date.now() / 1000));
   const todayEvents = events.filter(
-    (ev) => eventDateKey(ev) <= todayKey && (state.showCompleted || !isEventCompleted(ev))
+    (ev) => eventDateKey(ev) <= todayKey && (state.showCompleted || !isEventCompleted(ev) || isRecentlyCompleted(ev))
   );
 
   const filtered = todayEvents.filter((ev) => matchesTimelineEventFilters(ev, q));

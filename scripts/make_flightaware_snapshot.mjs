@@ -54,7 +54,9 @@ export function snapshotFromFlightAware(arrivalsJson, departuresJson, registry, 
       const scheduledEpoch = epochOf(direction === "ARR" ? f.scheduled_gate_arrival_at : f.scheduled_gate_departure_at);
       const estimatedEpoch =
         epochOf(direction === "ARR" ? f.estimated_gate_arrival_at : f.estimated_gate_departure_at) || scheduledEpoch;
-      const actualEpoch = epochOf(direction === "ARR" ? f.actual_gate_arrival_at : f.actual_gate_departure_at);
+      // actual_off/actual_on = 實際離地/落地（跑道時間）；actual_out/actual_in 只是推出/入位，不可冒充起飛
+      const actualEpoch = epochOf(direction === "ARR" ? f.actual_on : f.actual_off);
+      const gateEpoch = epochOf(direction === "ARR" ? f.actual_in : f.actual_out);
       const sortEpoch = estimatedEpoch || scheduledEpoch;
       if (!sortEpoch) continue;
       // 只保留近 2 小時～未來 48 小時，避免快照塞入過期班次
@@ -80,6 +82,8 @@ export function snapshotFromFlightAware(arrivalsJson, departuresJson, registry, 
         scheduled_epoch: scheduledEpoch,
         estimated_epoch: estimatedEpoch,
         actual_epoch: actualEpoch,
+        actual_source: actualEpoch ? "flightaware_runway" : null,
+        gate_epoch: gateEpoch,
         sort_epoch: sortEpoch,
         scheduled_at: formatTaipeiISO(scheduledEpoch),
         estimated_at: formatTaipeiISO(estimatedEpoch),
