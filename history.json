@@ -1,0 +1,1727 @@
+{
+  "version": 1,
+  "updated_at_utc": "2026-12-19T18:53:27.000Z",
+  "retention_days": 180,
+  "entries": [
+    {
+      "date": "2026-12-17",
+      "flight_no": "BR115",
+      "reg": "B-17812",
+      "direction": "ARR",
+      "remote_iata": "CTS",
+      "livery_name": "星空聯盟 Star Alliance 彩繪機"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "BR116",
+      "reg": "B-17812",
+      "direction": "DEP",
+      "remote_iata": "CTS",
+      "livery_name": "星空聯盟 Star Alliance 彩繪機"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "BR165",
+      "reg": "B-16217",
+      "direction": "ARR",
+      "remote_iata": "CTS",
+      "livery_name": "三麗鷗 粉萌機 Pinky Jet"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "BR227",
+      "reg": "B-16722",
+      "direction": "DEP",
+      "remote_iata": "KUL",
+      "livery_name": "三麗鷗 閨蜜機 Besties Jet"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "BR228",
+      "reg": "B-16722",
+      "direction": "ARR",
+      "remote_iata": "KUL",
+      "livery_name": "三麗鷗 閨蜜機 Besties Jet"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "BR255",
+      "reg": "B-16333",
+      "direction": "DEP",
+      "remote_iata": "DPS",
+      "livery_name": "三麗鷗 派對機 Celebration Flight"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "BR256",
+      "reg": "B-16333",
+      "direction": "ARR",
+      "remote_iata": "DPS",
+      "livery_name": "三麗鷗 派對機 Celebration Flight"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "BR52",
+      "reg": "B-16722",
+      "direction": "DEP",
+      "remote_iata": "IAH",
+      "livery_name": "三麗鷗 閨蜜機 Besties Jet"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "BR68",
+      "reg": "B-16740",
+      "direction": "ARR",
+      "remote_iata": "BKK",
+      "livery_name": "三麗鷗 糖果機 Candy Jet"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "BR857",
+      "reg": "B-16217",
+      "direction": "DEP",
+      "remote_iata": "HKG",
+      "livery_name": "三麗鷗 粉萌機 Pinky Jet"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "BR858",
+      "reg": "B-16217",
+      "direction": "ARR",
+      "remote_iata": "HKG",
+      "livery_name": "三麗鷗 粉萌機 Pinky Jet"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "BR87",
+      "reg": "B-16740",
+      "direction": "DEP",
+      "remote_iata": "CDG",
+      "livery_name": "三麗鷗 糖果機 Candy Jet"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "CA417",
+      "reg": "B-6361",
+      "direction": "ARR",
+      "remote_iata": "CTU",
+      "livery_name": "Beautiful Sichuan"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "CA418",
+      "reg": "B-6361",
+      "direction": "DEP",
+      "remote_iata": "CTU",
+      "livery_name": "Beautiful Sichuan"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "CI100",
+      "reg": "B-18916",
+      "direction": "DEP",
+      "remote_iata": "NRT",
+      "livery_name": "皮卡丘彩繪機 CI2（祥雲花磚）"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "CI101",
+      "reg": "B-18916",
+      "direction": "ARR",
+      "remote_iata": "NRT",
+      "livery_name": "皮卡丘彩繪機 CI2（祥雲花磚）"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "CI151",
+      "reg": "B-18311",
+      "direction": "ARR",
+      "remote_iata": "NGO",
+      "livery_name": "天合聯盟 SkyTeam 彩繪機"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "CI22",
+      "reg": "B-18916",
+      "direction": "DEP",
+      "remote_iata": "SEA",
+      "livery_name": "皮卡丘彩繪機 CI2（祥雲花磚）"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "CI521",
+      "reg": "B-18311",
+      "direction": "DEP",
+      "remote_iata": "CAN",
+      "livery_name": "天合聯盟 SkyTeam 彩繪機"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "CI522",
+      "reg": "B-18311",
+      "direction": "ARR",
+      "remote_iata": "CAN",
+      "livery_name": "天合聯盟 SkyTeam 彩繪機"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "CX488",
+      "reg": "B-KQL",
+      "direction": "ARR",
+      "remote_iata": "HKG",
+      "livery_name": "Oneworld"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "CX489",
+      "reg": "B-KQL",
+      "direction": "DEP",
+      "remote_iata": "HKG",
+      "livery_name": "Oneworld"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "HB702",
+      "reg": "B-KJD",
+      "direction": "ARR",
+      "remote_iata": "HKG",
+      "livery_name": "Greater Bay Area (sticker)"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "HB703",
+      "reg": "B-KJD",
+      "direction": "DEP",
+      "remote_iata": "HKG",
+      "livery_name": "Greater Bay Area (sticker)"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "IT211",
+      "reg": "B-50021",
+      "direction": "ARR",
+      "remote_iata": "KIX",
+      "livery_name": "A320neo 聯名形象彩繪機"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "IT214",
+      "reg": "B-50018",
+      "direction": "DEP",
+      "remote_iata": "OKJ",
+      "livery_name": "樂天桃猿彩繪機（第二代）"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "IT215",
+      "reg": "B-50005",
+      "direction": "ARR",
+      "remote_iata": "OKJ",
+      "livery_name": "桃太郎 × 虎將聯名彩繪機"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "IT215",
+      "reg": "B-50018",
+      "direction": "ARR",
+      "remote_iata": "OKJ",
+      "livery_name": "樂天桃猿彩繪機（第二代）"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "IT217",
+      "reg": "B-50018",
+      "direction": "ARR",
+      "remote_iata": "HND",
+      "livery_name": "樂天桃猿彩繪機（第二代）"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "IT232",
+      "reg": "B-50018",
+      "direction": "DEP",
+      "remote_iata": "OKA",
+      "livery_name": "樂天桃猿彩繪機（第二代）"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "IT256",
+      "reg": "B-50005",
+      "direction": "DEP",
+      "remote_iata": "AXT",
+      "livery_name": "桃太郎 × 虎將聯名彩繪機"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "IT257",
+      "reg": "B-50005",
+      "direction": "ARR",
+      "remote_iata": "AXT",
+      "livery_name": "桃太郎 × 虎將聯名彩繪機"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "IT706",
+      "reg": "B-50021",
+      "direction": "DEP",
+      "remote_iata": "NGO",
+      "livery_name": "A320neo 聯名形象彩繪機"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "IT707",
+      "reg": "B-50021",
+      "direction": "ARR",
+      "remote_iata": "NGO",
+      "livery_name": "A320neo 聯名形象彩繪機"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "JX2",
+      "reg": "B-58555",
+      "direction": "DEP",
+      "remote_iata": "LAX",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "JX233",
+      "reg": "B-58552",
+      "direction": "DEP",
+      "remote_iata": "HKG",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "JX234",
+      "reg": "B-58552",
+      "direction": "ARR",
+      "remote_iata": "HKG",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "JX800",
+      "reg": "B-58551",
+      "direction": "DEP",
+      "remote_iata": "NRT",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "JX801",
+      "reg": "B-58551",
+      "direction": "ARR",
+      "remote_iata": "NRT",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "JX802",
+      "reg": "B-58556",
+      "direction": "DEP",
+      "remote_iata": "NRT",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "JX803",
+      "reg": "B-58556",
+      "direction": "ARR",
+      "remote_iata": "NRT",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "JX804",
+      "reg": "B-58552",
+      "direction": "DEP",
+      "remote_iata": "NRT",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "JX805",
+      "reg": "B-58552",
+      "direction": "ARR",
+      "remote_iata": "NRT",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "JX850",
+      "reg": "B-58555",
+      "direction": "DEP",
+      "remote_iata": "CTS",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "JX851",
+      "reg": "B-58555",
+      "direction": "ARR",
+      "remote_iata": "CTS",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "MH366",
+      "reg": "9M-MTL",
+      "direction": "ARR",
+      "remote_iata": "KUL",
+      "livery_name": "Manchester United FC football team"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "MH367",
+      "reg": "9M-MTL",
+      "direction": "DEP",
+      "remote_iata": "KUL",
+      "livery_name": "Manchester United FC football team"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "MU5006",
+      "reg": "B-5937",
+      "direction": "DEP",
+      "remote_iata": "PVG",
+      "livery_name": "Harbin 2025 Asian Winter Games"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "MU5007",
+      "reg": "B-5937",
+      "direction": "ARR",
+      "remote_iata": "PVG",
+      "livery_name": "Harbin 2025 Asian Winter Games"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "MU5008",
+      "reg": "B-5937",
+      "direction": "DEP",
+      "remote_iata": "PVG",
+      "livery_name": "Harbin 2025 Asian Winter Games"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "NX615",
+      "reg": "B-MBM",
+      "direction": "DEP",
+      "remote_iata": "MFM",
+      "livery_name": "Macau Welcomes You"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "SQ876",
+      "reg": "9V-SCP",
+      "direction": "ARR",
+      "remote_iata": "SIN",
+      "livery_name": "1000th 787 Dreamliner (sticker)"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "SQ877",
+      "reg": "9V-SCP",
+      "direction": "DEP",
+      "remote_iata": "SIN",
+      "livery_name": "1000th 787 Dreamliner (sticker)"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "TG634",
+      "reg": "HS-TQO",
+      "direction": "ARR",
+      "remote_iata": "BKK",
+      "livery_name": "Star Alliance"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "TG635",
+      "reg": "HS-TQO",
+      "direction": "DEP",
+      "remote_iata": "BKK",
+      "livery_name": "Star Alliance"
+    },
+    {
+      "date": "2026-12-17",
+      "flight_no": "UA852",
+      "reg": "N794UA",
+      "direction": "DEP",
+      "remote_iata": "SFO",
+      "livery_name": "Star Alliance"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "5J312",
+      "reg": "RP-C3900",
+      "direction": "ARR",
+      "remote_iata": "MNL",
+      "livery_name": "25 Years (sticker)"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "5J313",
+      "reg": "RP-C3900",
+      "direction": "DEP",
+      "remote_iata": "MNL",
+      "livery_name": "25 Years (sticker)"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR105",
+      "reg": "B-17812",
+      "direction": "ARR",
+      "remote_iata": "FUK",
+      "livery_name": "星空聯盟 Star Alliance 彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR106",
+      "reg": "B-17812",
+      "direction": "DEP",
+      "remote_iata": "FUK",
+      "livery_name": "星空聯盟 Star Alliance 彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR117",
+      "reg": "B-16217",
+      "direction": "ARR",
+      "remote_iata": "SDJ",
+      "livery_name": "三麗鷗 粉萌機 Pinky Jet"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR118",
+      "reg": "B-16217",
+      "direction": "DEP",
+      "remote_iata": "SDJ",
+      "livery_name": "三麗鷗 粉萌機 Pinky Jet"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR12",
+      "reg": "B-16715",
+      "direction": "DEP",
+      "remote_iata": "LAX",
+      "livery_name": "星空聯盟 Star Alliance 彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR195",
+      "reg": "B-17812",
+      "direction": "ARR",
+      "remote_iata": "NRT",
+      "livery_name": "星空聯盟 Star Alliance 彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR196",
+      "reg": "B-17812",
+      "direction": "DEP",
+      "remote_iata": "NRT",
+      "livery_name": "星空聯盟 Star Alliance 彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR255",
+      "reg": "B-16333",
+      "direction": "DEP",
+      "remote_iata": "DPS",
+      "livery_name": "三麗鷗 派對機 Celebration Flight"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR256",
+      "reg": "B-16333",
+      "direction": "ARR",
+      "remote_iata": "DPS",
+      "livery_name": "三麗鷗 派對機 Celebration Flight"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR281",
+      "reg": "B-16332",
+      "direction": "DEP",
+      "remote_iata": "CEB",
+      "livery_name": "三麗鷗 夢想機 Joyful Dream"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR282",
+      "reg": "B-16332",
+      "direction": "ARR",
+      "remote_iata": "CEB",
+      "livery_name": "三麗鷗 夢想機 Joyful Dream"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR51",
+      "reg": "B-16722",
+      "direction": "ARR",
+      "remote_iata": "IAH",
+      "livery_name": "三麗鷗 閨蜜機 Besties Jet"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR72",
+      "reg": "B-16715",
+      "direction": "ARR",
+      "remote_iata": "MUC",
+      "livery_name": "星空聯盟 Star Alliance 彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR721",
+      "reg": "B-16332",
+      "direction": "ARR",
+      "remote_iata": "PVG",
+      "livery_name": "三麗鷗 夢想機 Joyful Dream"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR722",
+      "reg": "B-16332",
+      "direction": "DEP",
+      "remote_iata": "PVG",
+      "livery_name": "三麗鷗 夢想機 Joyful Dream"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "BR88",
+      "reg": "B-16740",
+      "direction": "ARR",
+      "remote_iata": "CDG",
+      "livery_name": "三麗鷗 糖果機 Candy Jet"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CI100",
+      "reg": "B-18007",
+      "direction": "DEP",
+      "remote_iata": "NRT",
+      "livery_name": "波音大藍鯨聯名彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CI116",
+      "reg": "B-18311",
+      "direction": "DEP",
+      "remote_iata": "FUK",
+      "livery_name": "天合聯盟 SkyTeam 彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CI117",
+      "reg": "B-18311",
+      "direction": "ARR",
+      "remote_iata": "FUK",
+      "livery_name": "天合聯盟 SkyTeam 彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CI150",
+      "reg": "B-18311",
+      "direction": "DEP",
+      "remote_iata": "NGO",
+      "livery_name": "天合聯盟 SkyTeam 彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CI156",
+      "reg": "B-18007",
+      "direction": "DEP",
+      "remote_iata": "KIX",
+      "livery_name": "波音大藍鯨聯名彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CI157",
+      "reg": "B-18007",
+      "direction": "ARR",
+      "remote_iata": "KIX",
+      "livery_name": "波音大藍鯨聯名彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CI160",
+      "reg": "B-18918",
+      "direction": "DEP",
+      "remote_iata": "ICN",
+      "livery_name": "Airbus 聯名碳纖彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CI161",
+      "reg": "B-18918",
+      "direction": "ARR",
+      "remote_iata": "ICN",
+      "livery_name": "Airbus 聯名碳纖彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CI162",
+      "reg": "B-18918",
+      "direction": "DEP",
+      "remote_iata": "ICN",
+      "livery_name": "Airbus 聯名碳纖彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CI163",
+      "reg": "B-18918",
+      "direction": "ARR",
+      "remote_iata": "ICN",
+      "livery_name": "Airbus 聯名碳纖彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CI3",
+      "reg": "B-18007",
+      "direction": "ARR",
+      "remote_iata": "SFO",
+      "livery_name": "波音大藍鯨聯名彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CI52",
+      "reg": "B-18918",
+      "direction": "ARR",
+      "remote_iata": "SYD",
+      "livery_name": "Airbus 聯名碳纖彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CI791",
+      "reg": "B-18311",
+      "direction": "DEP",
+      "remote_iata": "HAN",
+      "livery_name": "天合聯盟 SkyTeam 彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CI792",
+      "reg": "B-18311",
+      "direction": "ARR",
+      "remote_iata": "HAN",
+      "livery_name": "天合聯盟 SkyTeam 彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CI8",
+      "reg": "B-18007",
+      "direction": "DEP",
+      "remote_iata": "LAX",
+      "livery_name": "波音大藍鯨聯名彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CZ3097",
+      "reg": "B-2007",
+      "direction": "ARR",
+      "remote_iata": "CAN",
+      "livery_name": "WorldSkills Shanghai 2022"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "CZ3098",
+      "reg": "B-2007",
+      "direction": "DEP",
+      "remote_iata": "CAN",
+      "livery_name": "WorldSkills Shanghai 2022"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "IT210",
+      "reg": "B-50005",
+      "direction": "DEP",
+      "remote_iata": "KIX",
+      "livery_name": "桃太郎 × 虎將聯名彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "IT211",
+      "reg": "B-50005",
+      "direction": "ARR",
+      "remote_iata": "KIX",
+      "livery_name": "桃太郎 × 虎將聯名彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "IT212",
+      "reg": "B-50005",
+      "direction": "DEP",
+      "remote_iata": "KIX",
+      "livery_name": "桃太郎 × 虎將聯名彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "IT213",
+      "reg": "B-50005",
+      "direction": "ARR",
+      "remote_iata": "KIX",
+      "livery_name": "桃太郎 × 虎將聯名彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "IT228",
+      "reg": "B-50021",
+      "direction": "DEP",
+      "remote_iata": "KIJ",
+      "livery_name": "A320neo 聯名形象彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "IT229",
+      "reg": "B-50021",
+      "direction": "ARR",
+      "remote_iata": "KIJ",
+      "livery_name": "A320neo 聯名形象彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "IT231",
+      "reg": "B-50018",
+      "direction": "ARR",
+      "remote_iata": "OKA",
+      "livery_name": "樂天桃猿彩繪機（第二代）"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "IT654",
+      "reg": "B-50021",
+      "direction": "DEP",
+      "remote_iata": "CJU",
+      "livery_name": "A320neo 聯名形象彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "IT655",
+      "reg": "B-50021",
+      "direction": "ARR",
+      "remote_iata": "CJU",
+      "livery_name": "A320neo 聯名形象彩繪機"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX1",
+      "reg": "B-58554",
+      "direction": "ARR",
+      "remote_iata": "LAX",
+      "livery_name": "空山金 AIRSORAYAMA Gold"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX101",
+      "reg": "B-58553",
+      "direction": "DEP",
+      "remote_iata": "PRG",
+      "livery_name": "空山銀 AIRSORAYAMA Silver"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX102",
+      "reg": "B-58553",
+      "direction": "ARR",
+      "remote_iata": "PRG",
+      "livery_name": "空山銀 AIRSORAYAMA Silver"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX11",
+      "reg": "B-58556",
+      "direction": "ARR",
+      "remote_iata": "SFO",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX12",
+      "reg": "B-58556",
+      "direction": "DEP",
+      "remote_iata": "SFO",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX2",
+      "reg": "B-58554",
+      "direction": "DEP",
+      "remote_iata": "LAX",
+      "livery_name": "空山金 AIRSORAYAMA Gold"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX233",
+      "reg": "B-58551",
+      "direction": "DEP",
+      "remote_iata": "HKG",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX234",
+      "reg": "B-58551",
+      "direction": "ARR",
+      "remote_iata": "HKG",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX800",
+      "reg": "B-58554",
+      "direction": "DEP",
+      "remote_iata": "NRT",
+      "livery_name": "空山金 AIRSORAYAMA Gold"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX801",
+      "reg": "B-58554",
+      "direction": "ARR",
+      "remote_iata": "NRT",
+      "livery_name": "空山金 AIRSORAYAMA Gold"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX802",
+      "reg": "B-58553",
+      "direction": "DEP",
+      "remote_iata": "NRT",
+      "livery_name": "空山銀 AIRSORAYAMA Silver"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX803",
+      "reg": "B-58553",
+      "direction": "ARR",
+      "remote_iata": "NRT",
+      "livery_name": "空山銀 AIRSORAYAMA Silver"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX804",
+      "reg": "B-58551",
+      "direction": "DEP",
+      "remote_iata": "NRT",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX805",
+      "reg": "B-58551",
+      "direction": "ARR",
+      "remote_iata": "NRT",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX850",
+      "reg": "B-58552",
+      "direction": "DEP",
+      "remote_iata": "CTS",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "JX851",
+      "reg": "B-58552",
+      "direction": "ARR",
+      "remote_iata": "CTS",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "MF887",
+      "reg": "B-32CU",
+      "direction": "ARR",
+      "remote_iata": "XMN",
+      "livery_name": "First Airbus for Xiamenair (sticker)"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "MF888",
+      "reg": "B-32CU",
+      "direction": "DEP",
+      "remote_iata": "XMN",
+      "livery_name": "First Airbus for Xiamenair (sticker)"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "MH366",
+      "reg": "9M-MTE",
+      "direction": "ARR",
+      "remote_iata": "KUL",
+      "livery_name": "Oneworld"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "MH367",
+      "reg": "9M-MTE",
+      "direction": "DEP",
+      "remote_iata": "KUL",
+      "livery_name": "Oneworld"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "MU5006",
+      "reg": "B-5908",
+      "direction": "DEP",
+      "remote_iata": "PVG",
+      "livery_name": "SkyTeam"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "MU5007",
+      "reg": "B-5908",
+      "direction": "ARR",
+      "remote_iata": "PVG",
+      "livery_name": "SkyTeam"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "MU5008",
+      "reg": "B-5908",
+      "direction": "DEP",
+      "remote_iata": "PVG",
+      "livery_name": "SkyTeam"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "TG634",
+      "reg": "HS-TQO",
+      "direction": "ARR",
+      "remote_iata": "BKK",
+      "livery_name": "Star Alliance"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "TG635",
+      "reg": "HS-TQO",
+      "direction": "DEP",
+      "remote_iata": "BKK",
+      "livery_name": "Star Alliance"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "VJ842",
+      "reg": "VN-A631",
+      "direction": "ARR",
+      "remote_iata": "SGN",
+      "livery_name": "Chin-Su Pho Story (sticker)"
+    },
+    {
+      "date": "2026-12-18",
+      "flight_no": "VJ843",
+      "reg": "VN-A631",
+      "direction": "DEP",
+      "remote_iata": "SGN",
+      "livery_name": "Chin-Su Pho Story (sticker)"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "B17812",
+      "reg": "B-17812",
+      "direction": "DEP",
+      "remote_iata": "",
+      "livery_name": "星空聯盟 Star Alliance 彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR11",
+      "reg": "B-16715",
+      "direction": "ARR",
+      "remote_iata": "LAX",
+      "livery_name": "星空聯盟 Star Alliance 彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR255",
+      "reg": "B-16332",
+      "direction": "DEP",
+      "remote_iata": "DPS",
+      "livery_name": "三麗鷗 夢想機 Joyful Dream"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR256",
+      "reg": "B-16332",
+      "direction": "ARR",
+      "remote_iata": "DPS",
+      "livery_name": "三麗鷗 夢想機 Joyful Dream"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR271",
+      "reg": "B-16722",
+      "direction": "DEP",
+      "remote_iata": "MNL",
+      "livery_name": "三麗鷗 閨蜜機 Besties Jet"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR272",
+      "reg": "B-16722",
+      "direction": "ARR",
+      "remote_iata": "MNL",
+      "livery_name": "三麗鷗 閨蜜機 Besties Jet"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR36",
+      "reg": "B-16722",
+      "direction": "DEP",
+      "remote_iata": "YYZ",
+      "livery_name": "三麗鷗 閨蜜機 Besties Jet"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR381",
+      "reg": "B-16333",
+      "direction": "DEP",
+      "remote_iata": "SGN",
+      "livery_name": "三麗鷗 派對機 Celebration Flight"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR383",
+      "reg": "B-16217",
+      "direction": "DEP",
+      "remote_iata": "DAD",
+      "livery_name": "三麗鷗 粉萌機 Pinky Jet"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR384",
+      "reg": "B-16217",
+      "direction": "ARR",
+      "remote_iata": "DAD",
+      "livery_name": "三麗鷗 粉萌機 Pinky Jet"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR51",
+      "reg": "B-16722",
+      "direction": "ARR",
+      "remote_iata": "IAH",
+      "livery_name": "三麗鷗 閨蜜機 Besties Jet"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR867",
+      "reg": "B-17812",
+      "direction": "DEP",
+      "remote_iata": "HKG",
+      "livery_name": "星空聯盟 Star Alliance 彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR868",
+      "reg": "B-17812",
+      "direction": "ARR",
+      "remote_iata": "HKG",
+      "livery_name": "星空聯盟 Star Alliance 彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR869",
+      "reg": "B-16740",
+      "direction": "DEP",
+      "remote_iata": "HKG",
+      "livery_name": "三麗鷗 糖果機 Candy Jet"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR87",
+      "reg": "B-16740",
+      "direction": "DEP",
+      "remote_iata": "CDG",
+      "livery_name": "三麗鷗 糖果機 Candy Jet"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR870",
+      "reg": "B-16740",
+      "direction": "ARR",
+      "remote_iata": "HKG",
+      "livery_name": "三麗鷗 糖果機 Candy Jet"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR871",
+      "reg": "B-17812",
+      "direction": "DEP",
+      "remote_iata": "HKG",
+      "livery_name": "星空聯盟 Star Alliance 彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR872",
+      "reg": "B-17812",
+      "direction": "ARR",
+      "remote_iata": "HKG",
+      "livery_name": "星空聯盟 Star Alliance 彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "BR88",
+      "reg": "B-16740",
+      "direction": "ARR",
+      "remote_iata": "CDG",
+      "livery_name": "三麗鷗 糖果機 Candy Jet"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CA417",
+      "reg": "B-6361",
+      "direction": "ARR",
+      "remote_iata": "CTU",
+      "livery_name": "Beautiful Sichuan"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CA418",
+      "reg": "B-6361",
+      "direction": "DEP",
+      "remote_iata": "CTU",
+      "livery_name": "Beautiful Sichuan"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI100",
+      "reg": "B-18916",
+      "direction": "DEP",
+      "remote_iata": "NRT",
+      "livery_name": "皮卡丘彩繪機 CI2（祥雲花磚）"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI101",
+      "reg": "B-18916",
+      "direction": "ARR",
+      "remote_iata": "NRT",
+      "livery_name": "皮卡丘彩繪機 CI2（祥雲花磚）"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI151",
+      "reg": "B-18311",
+      "direction": "ARR",
+      "remote_iata": "NGO",
+      "livery_name": "天合聯盟 SkyTeam 彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI21",
+      "reg": "B-18916",
+      "direction": "ARR",
+      "remote_iata": "SEA",
+      "livery_name": "皮卡丘彩繪機 CI2（祥雲花磚）"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI22",
+      "reg": "B-18916",
+      "direction": "DEP",
+      "remote_iata": "SEA",
+      "livery_name": "皮卡丘彩繪機 CI2（祥雲花磚）"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI501",
+      "reg": "B-18916",
+      "direction": "DEP",
+      "remote_iata": "PVG",
+      "livery_name": "皮卡丘彩繪機 CI2（祥雲花磚）"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI502",
+      "reg": "B-18916",
+      "direction": "ARR",
+      "remote_iata": "PVG",
+      "livery_name": "皮卡丘彩繪機 CI2（祥雲花磚）"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI503",
+      "reg": "B-18916",
+      "direction": "DEP",
+      "remote_iata": "PVG",
+      "livery_name": "皮卡丘彩繪機 CI2（祥雲花磚）"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI504",
+      "reg": "B-18916",
+      "direction": "ARR",
+      "remote_iata": "PVG",
+      "livery_name": "皮卡丘彩繪機 CI2（祥雲花磚）"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI51",
+      "reg": "B-18918",
+      "direction": "DEP",
+      "remote_iata": "SYD",
+      "livery_name": "Airbus 聯名碳纖彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI521",
+      "reg": "B-18918",
+      "direction": "DEP",
+      "remote_iata": "CAN",
+      "livery_name": "Airbus 聯名碳纖彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI522",
+      "reg": "B-18918",
+      "direction": "ARR",
+      "remote_iata": "CAN",
+      "livery_name": "Airbus 聯名碳纖彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI601",
+      "reg": "B-18918",
+      "direction": "DEP",
+      "remote_iata": "HKG",
+      "livery_name": "Airbus 聯名碳纖彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI602",
+      "reg": "B-18918",
+      "direction": "ARR",
+      "remote_iata": "HKG",
+      "livery_name": "Airbus 聯名碳纖彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI7",
+      "reg": "B-18007",
+      "direction": "ARR",
+      "remote_iata": "LAX",
+      "livery_name": "波音大藍鯨聯名彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI703",
+      "reg": "B-18918",
+      "direction": "DEP",
+      "remote_iata": "MNL",
+      "livery_name": "Airbus 聯名碳纖彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CI704",
+      "reg": "B-18918",
+      "direction": "ARR",
+      "remote_iata": "MNL",
+      "livery_name": "Airbus 聯名碳纖彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CK261",
+      "reg": "B-221S",
+      "direction": "ARR",
+      "remote_iata": "PVG",
+      "livery_name": "Shanghai Museum"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "CK262",
+      "reg": "B-221S",
+      "direction": "DEP",
+      "remote_iata": "PVG",
+      "livery_name": "Shanghai Museum"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "HX262",
+      "reg": "B-LPP",
+      "direction": "ARR",
+      "remote_iata": "HKG",
+      "livery_name": "Ocean Park Panda Friends"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "HX263",
+      "reg": "B-LPP",
+      "direction": "DEP",
+      "remote_iata": "HKG",
+      "livery_name": "Ocean Park Panda Friends"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "IT210",
+      "reg": "B-50005",
+      "direction": "DEP",
+      "remote_iata": "KIX",
+      "livery_name": "桃太郎 × 虎將聯名彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "IT211",
+      "reg": "B-50005",
+      "direction": "ARR",
+      "remote_iata": "KIX",
+      "livery_name": "桃太郎 × 虎將聯名彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "IT212",
+      "reg": "B-50005",
+      "direction": "DEP",
+      "remote_iata": "KIX",
+      "livery_name": "桃太郎 × 虎將聯名彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "IT213",
+      "reg": "B-50005",
+      "direction": "ARR",
+      "remote_iata": "KIX",
+      "livery_name": "桃太郎 × 虎將聯名彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "IT230",
+      "reg": "B-50021",
+      "direction": "DEP",
+      "remote_iata": "OKA",
+      "livery_name": "A320neo 聯名形象彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "IT231",
+      "reg": "B-50021",
+      "direction": "ARR",
+      "remote_iata": "OKA",
+      "livery_name": "A320neo 聯名形象彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "IT750",
+      "reg": "B-50021",
+      "direction": "DEP",
+      "remote_iata": "OIT",
+      "livery_name": "A320neo 聯名形象彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "IT751",
+      "reg": "B-50021",
+      "direction": "ARR",
+      "remote_iata": "OIT",
+      "livery_name": "A320neo 聯名形象彩繪機"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "JX1",
+      "reg": "B-58555",
+      "direction": "ARR",
+      "remote_iata": "LAX",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "JX11",
+      "reg": "B-58556",
+      "direction": "ARR",
+      "remote_iata": "SFO",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "JX2",
+      "reg": "B-58556",
+      "direction": "DEP",
+      "remote_iata": "LAX",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "JX233",
+      "reg": "B-58552",
+      "direction": "DEP",
+      "remote_iata": "HKG",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "JX234",
+      "reg": "B-58552",
+      "direction": "ARR",
+      "remote_iata": "HKG",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "JX800",
+      "reg": "B-58551",
+      "direction": "DEP",
+      "remote_iata": "NRT",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "JX801",
+      "reg": "B-58551",
+      "direction": "ARR",
+      "remote_iata": "NRT",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "JX802",
+      "reg": "B-58555",
+      "direction": "DEP",
+      "remote_iata": "NRT",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "JX803",
+      "reg": "B-58555",
+      "direction": "ARR",
+      "remote_iata": "NRT",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "JX804",
+      "reg": "B-58552",
+      "direction": "DEP",
+      "remote_iata": "NRT",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "JX805",
+      "reg": "B-58552",
+      "direction": "ARR",
+      "remote_iata": "NRT",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "JX850",
+      "reg": "B-58556",
+      "direction": "DEP",
+      "remote_iata": "CTS",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "JX851",
+      "reg": "B-58556",
+      "direction": "ARR",
+      "remote_iata": "CTS",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "MH366",
+      "reg": "9M-MTM",
+      "direction": "ARR",
+      "remote_iata": "KUL",
+      "livery_name": "Mumbai Indians cricket team"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "MH367",
+      "reg": "9M-MTM",
+      "direction": "DEP",
+      "remote_iata": "KUL",
+      "livery_name": "Mumbai Indians cricket team"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "TG634",
+      "reg": "HS-TQO",
+      "direction": "ARR",
+      "remote_iata": "BKK",
+      "livery_name": "Star Alliance"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "TG635",
+      "reg": "HS-TQO",
+      "direction": "DEP",
+      "remote_iata": "BKK",
+      "livery_name": "Star Alliance"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "VJ940",
+      "reg": "VN-A631",
+      "direction": "ARR",
+      "remote_iata": "HAN",
+      "livery_name": "Chin-Su Pho Story (sticker)"
+    },
+    {
+      "date": "2026-12-19",
+      "flight_no": "VJ941",
+      "reg": "VN-A631",
+      "direction": "DEP",
+      "remote_iata": "HAN",
+      "livery_name": "Chin-Su Pho Story (sticker)"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "BR11",
+      "reg": "B-16715",
+      "direction": "ARR",
+      "remote_iata": "LAX",
+      "livery_name": "星空聯盟 Star Alliance 彩繪機"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "BR35",
+      "reg": "B-16722",
+      "direction": "ARR",
+      "remote_iata": "YYZ",
+      "livery_name": "三麗鷗 閨蜜機 Besties Jet"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "BR382",
+      "reg": "B-16333",
+      "direction": "ARR",
+      "remote_iata": "SGN",
+      "livery_name": "三麗鷗 派對機 Celebration Flight"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "BR88",
+      "reg": "B-16740",
+      "direction": "ARR",
+      "remote_iata": "CDG",
+      "livery_name": "三麗鷗 糖果機 Candy Jet"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "CI152",
+      "reg": "B-18311",
+      "direction": "DEP",
+      "remote_iata": "KIX",
+      "livery_name": "天合聯盟 SkyTeam 彩繪機"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "CI153",
+      "reg": "B-18311",
+      "direction": "ARR",
+      "remote_iata": "KIX",
+      "livery_name": "天合聯盟 SkyTeam 彩繪機"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "CI156",
+      "reg": "B-18007",
+      "direction": "DEP",
+      "remote_iata": "KIX",
+      "livery_name": "波音大藍鯨聯名彩繪機"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "CI157",
+      "reg": "B-18007",
+      "direction": "ARR",
+      "remote_iata": "KIX",
+      "livery_name": "波音大藍鯨聯名彩繪機"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "CI32",
+      "reg": "B-18007",
+      "direction": "DEP",
+      "remote_iata": "YVR",
+      "livery_name": "波音大藍鯨聯名彩繪機"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "CI503",
+      "reg": "B-18007",
+      "direction": "DEP",
+      "remote_iata": "PVG",
+      "livery_name": "波音大藍鯨聯名彩繪機"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "CI504",
+      "reg": "B-18007",
+      "direction": "ARR",
+      "remote_iata": "PVG",
+      "livery_name": "波音大藍鯨聯名彩繪機"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "CI52",
+      "reg": "B-18918",
+      "direction": "ARR",
+      "remote_iata": "SYD",
+      "livery_name": "Airbus 聯名碳纖彩繪機"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "CI7",
+      "reg": "B-18007",
+      "direction": "ARR",
+      "remote_iata": "LAX",
+      "livery_name": "波音大藍鯨聯名彩繪機"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "IT216",
+      "reg": "B-50021",
+      "direction": "DEP",
+      "remote_iata": "HND",
+      "livery_name": "A320neo 聯名形象彩繪機"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "IT217",
+      "reg": "B-50021",
+      "direction": "ARR",
+      "remote_iata": "HND",
+      "livery_name": "A320neo 聯名形象彩繪機"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "JX1",
+      "reg": "B-58554",
+      "direction": "ARR",
+      "remote_iata": "LAX",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "JX102",
+      "reg": "B-58553",
+      "direction": "ARR",
+      "remote_iata": "PRG",
+      "livery_name": "空山銀 AIRSORAYAMA Silver"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "JX11",
+      "reg": "B-58551",
+      "direction": "ARR",
+      "remote_iata": "SFO",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    },
+    {
+      "date": "2026-12-20",
+      "flight_no": "JX12",
+      "reg": "B-58551",
+      "direction": "DEP",
+      "remote_iata": "SFO",
+      "livery_name": "Carbon 1000 碳纖維旗艦塗裝"
+    }
+  ]
+}
