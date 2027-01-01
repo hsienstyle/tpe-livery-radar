@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.16-merged-preview",
+  "version": "2027.01.01-audit",
   "airport": {
     "iata": "TPE",
     "icao": "RCTP",
@@ -52,7 +52,7 @@
       "source_url": "https://en.wikipedia.org/wiki/China_Airlines",
       "tier": 1,
       "tier_label": "精選核實",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "enabled": true,
       "status": "active",
       "valid_from": null,
@@ -80,7 +80,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -105,7 +105,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -132,7 +132,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -158,7 +158,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -184,7 +184,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -209,7 +209,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -235,7 +235,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -261,7 +261,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -286,7 +286,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://www.cna.com.tw/news/ahel/202607140143.aspx",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -312,7 +312,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://static.tigerairtw.com/www/events/2022yeartiger/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -337,7 +337,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://waynechu1109.github.io/aviation_gallery.html",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -362,7 +362,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://zh.wikipedia.org/wiki/%E5%8F%81%E7%81%A3%E8%99%8E%E8%88%AA",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -386,7 +386,7 @@
       "source_url": "https://www.facebook.com/TigerairTaiwan/posts/pfbid0YrqLufaN5hWxbFbbxpdR5EVrthh8dsH4nTjZEiTJSkd8u94MZB7Cfmx7TAmDF7Xhl",
       "tier": 1,
       "tier_label": "精選核實",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "enabled": true,
       "status": "active",
       "valid_from": null,
@@ -414,7 +414,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -439,7 +439,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -463,7 +463,7 @@
       "source_url": "https://www.businesswire.com/news/home/20260106228308/en/A-New-Era-Lifts-Off-STARLUX-Takes-Delivery-of-Taiwans-First-A350-1000-Powering-Long-Haul-Expansion",
       "tier": 1,
       "tier_label": "精選核實",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "enabled": true,
       "status": "active",
       "valid_from": null,
@@ -489,7 +489,7 @@
       "source_url": "https://www.airlineratings.com/articles/have-you-ever-seen-a-plane-like-this",
       "tier": 1,
       "tier_label": "精選核實",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "enabled": true,
       "status": "active",
       "valid_from": null,
@@ -518,7 +518,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -545,7 +545,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -570,7 +570,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://www.airhistory.net/photo/994965/B-58555",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -595,7 +595,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -621,7 +621,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -647,7 +647,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -674,7 +674,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -700,7 +700,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -726,7 +726,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -751,7 +751,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://www.instagram.com/reel/De-j8RWPzyQ/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -778,7 +778,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -805,7 +805,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -830,7 +830,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://www.facebook.com/reel/4668818550017699/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -856,7 +856,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -882,7 +882,7 @@
       "enabled": true,
       "status": "active",
       "source_url": null,
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "valid_from": null,
       "valid_to": null
     },
@@ -1082,7 +1082,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://www.instagram.com/p/DgJeSZQCcOg/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "Muse 擴充名單（未逐架核實）",
       "valid_from": null,
       "valid_to": null
@@ -1109,7 +1109,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://www.instagram.com/p/DgwLBfDmf1m/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "Muse 擴充名單（未逐架核實）",
       "valid_from": null,
       "valid_to": null
@@ -1136,7 +1136,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://www.jetphotos.com/photo/12297603",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "Muse 擴充名單（未逐架核實）",
       "valid_from": null,
       "valid_to": null
@@ -1163,7 +1163,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://www.instagram.com/p/DgxiYHqhMXL/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "Muse 擴充名單（未逐架核實）",
       "valid_from": null,
       "valid_to": null
@@ -1190,7 +1190,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1217,7 +1217,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1244,7 +1244,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": "2027-03"
@@ -1271,7 +1271,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1298,7 +1298,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://www.instagram.com/p/DgDDkBeGC9B/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1325,7 +1325,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": "2026-12"
@@ -1352,7 +1352,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1379,7 +1379,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1406,7 +1406,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1433,7 +1433,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1460,7 +1460,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1487,7 +1487,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1514,7 +1514,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1541,7 +1541,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1568,7 +1568,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1595,7 +1595,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1622,7 +1622,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1649,7 +1649,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1676,7 +1676,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1703,7 +1703,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1730,7 +1730,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1757,7 +1757,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1784,7 +1784,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1811,7 +1811,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1838,7 +1838,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1865,7 +1865,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1892,7 +1892,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1919,7 +1919,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1946,7 +1946,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -1973,7 +1973,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2000,7 +2000,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2027,7 +2027,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2054,7 +2054,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2081,7 +2081,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2108,7 +2108,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2135,7 +2135,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2162,7 +2162,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2189,7 +2189,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2216,7 +2216,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2243,7 +2243,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2270,7 +2270,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2297,7 +2297,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2324,7 +2324,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2351,7 +2351,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2378,7 +2378,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2405,7 +2405,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2432,7 +2432,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2459,7 +2459,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2486,7 +2486,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2513,7 +2513,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2540,7 +2540,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2567,7 +2567,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2594,7 +2594,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2621,7 +2621,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2648,7 +2648,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2675,7 +2675,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2702,7 +2702,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2729,7 +2729,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2756,7 +2756,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2783,7 +2783,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2810,7 +2810,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2837,7 +2837,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2864,7 +2864,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2891,7 +2891,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2918,7 +2918,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2945,7 +2945,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2972,7 +2972,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -2999,7 +2999,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3026,7 +3026,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3053,7 +3053,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3080,7 +3080,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3107,7 +3107,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3134,7 +3134,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3161,7 +3161,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3188,7 +3188,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3215,7 +3215,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3242,7 +3242,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3269,7 +3269,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3296,7 +3296,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3323,7 +3323,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3350,7 +3350,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3377,7 +3377,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3404,7 +3404,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3431,7 +3431,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3458,7 +3458,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3485,7 +3485,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3512,7 +3512,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3539,7 +3539,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3566,7 +3566,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3593,7 +3593,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3620,7 +3620,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3647,7 +3647,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3674,7 +3674,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3701,7 +3701,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3728,7 +3728,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3755,7 +3755,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3782,7 +3782,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3809,7 +3809,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3836,7 +3836,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3863,7 +3863,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3890,7 +3890,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3917,7 +3917,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3970,7 +3970,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -3997,7 +3997,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4024,7 +4024,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4051,7 +4051,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4078,7 +4078,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4105,7 +4105,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4132,7 +4132,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4159,7 +4159,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4238,7 +4238,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4291,7 +4291,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4318,7 +4318,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4345,7 +4345,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4372,7 +4372,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4425,7 +4425,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4452,7 +4452,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4505,7 +4505,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4558,7 +4558,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4585,7 +4585,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4612,7 +4612,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4639,7 +4639,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4666,7 +4666,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4693,7 +4693,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4720,7 +4720,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4747,7 +4747,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4774,7 +4774,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4801,7 +4801,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4828,7 +4828,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4855,7 +4855,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4882,7 +4882,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4909,7 +4909,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4936,7 +4936,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4963,7 +4963,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -4990,7 +4990,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5017,7 +5017,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5044,7 +5044,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5071,7 +5071,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5098,7 +5098,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5125,7 +5125,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5152,7 +5152,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5179,7 +5179,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5206,7 +5206,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5233,7 +5233,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5260,7 +5260,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5280,14 +5280,14 @@
         "擴充名單",
         "已核實"
       ],
-      "notes": "擴充名單（已核實 2026-12-16）：仍列於2026-12-01更新之現役特殊塗裝資料庫，2025 Employee Excellence Awards Recipients塗裝存續。",
+      "notes": "擴充名單（已核實 2026-12-16）：仍列於2026-12-01更新之現役特殊塗裝資料庫，2025 Employee Excellence Awards Recipients塗裝存續。 2027-01-01 稽核移除：AirportWebcams 2026-12-18 版明確刪除此塗裝；Wu 於 2027-01-01 決定跟隨資料庫移除（未查到卸除照片）。",
       "tier": 2,
       "tier_label": "擴充名單",
       "kind": "theme",
-      "enabled": true,
-      "status": "active",
+      "enabled": false,
+      "status": "removed",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5314,7 +5314,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5334,14 +5334,14 @@
         "擴充名單",
         "已核實"
       ],
-      "notes": "擴充名單（已核實 2026-12-16）：仍列於2026-12-01更新之現役特殊塗裝資料庫，Fly The Flag / Canadian Olympic team塗裝存續。",
+      "notes": "擴充名單（已核實 2026-12-16）：仍列於2026-12-01更新之現役特殊塗裝資料庫，Fly The Flag / Canadian Olympic team塗裝存續。 2027-01-01 稽核移除：AirportWebcams 2026-12-18 版明確刪除此塗裝；Wu 於 2027-01-01 決定跟隨資料庫移除（未查到卸除照片）。",
       "tier": 2,
       "tier_label": "擴充名單",
       "kind": "theme",
-      "enabled": true,
-      "status": "active",
+      "enabled": false,
+      "status": "removed",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5368,7 +5368,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5395,7 +5395,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5422,7 +5422,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5449,7 +5449,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5476,7 +5476,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5503,7 +5503,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5530,7 +5530,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5557,7 +5557,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5584,7 +5584,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5611,7 +5611,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5638,7 +5638,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5665,7 +5665,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5692,7 +5692,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5719,7 +5719,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5746,7 +5746,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5773,7 +5773,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5800,7 +5800,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5827,7 +5827,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5854,7 +5854,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5881,7 +5881,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5908,7 +5908,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5935,7 +5935,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5962,7 +5962,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -5989,7 +5989,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6016,7 +6016,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6043,7 +6043,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6070,7 +6070,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6097,7 +6097,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6124,7 +6124,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6151,7 +6151,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6178,7 +6178,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6205,7 +6205,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6232,7 +6232,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6259,7 +6259,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6286,7 +6286,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6313,7 +6313,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6340,7 +6340,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6367,7 +6367,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6394,7 +6394,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6421,7 +6421,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6448,7 +6448,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6475,7 +6475,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6502,7 +6502,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6529,7 +6529,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6556,7 +6556,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6583,7 +6583,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6610,7 +6610,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6637,7 +6637,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6664,7 +6664,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6691,7 +6691,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6718,7 +6718,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6745,7 +6745,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6772,7 +6772,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6799,7 +6799,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6826,7 +6826,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6853,7 +6853,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6880,7 +6880,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6907,7 +6907,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6934,7 +6934,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6961,7 +6961,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -6988,7 +6988,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7015,7 +7015,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7042,7 +7042,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7069,7 +7069,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7096,7 +7096,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7123,7 +7123,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7150,7 +7150,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7177,7 +7177,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7204,7 +7204,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7231,7 +7231,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7258,7 +7258,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7285,7 +7285,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7312,7 +7312,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7339,7 +7339,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7366,7 +7366,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7393,7 +7393,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7420,7 +7420,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7447,7 +7447,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7474,7 +7474,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7501,7 +7501,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7528,7 +7528,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7555,7 +7555,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7582,7 +7582,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7609,7 +7609,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7636,7 +7636,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7663,7 +7663,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7690,7 +7690,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7717,7 +7717,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7744,7 +7744,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7771,7 +7771,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7798,7 +7798,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7851,7 +7851,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7878,7 +7878,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7905,7 +7905,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7932,7 +7932,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7959,7 +7959,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -7986,7 +7986,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8013,7 +8013,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8040,7 +8040,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8067,7 +8067,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8094,7 +8094,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8121,7 +8121,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8148,7 +8148,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8175,7 +8175,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8202,7 +8202,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8229,7 +8229,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8256,7 +8256,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8283,7 +8283,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8310,7 +8310,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8337,7 +8337,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8364,7 +8364,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8391,7 +8391,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8418,7 +8418,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8445,7 +8445,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8472,7 +8472,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8499,7 +8499,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8526,7 +8526,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8553,7 +8553,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8580,7 +8580,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8607,7 +8607,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8634,7 +8634,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8661,7 +8661,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8688,7 +8688,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": "2027-04"
@@ -8715,7 +8715,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": "2027-09"
@@ -8742,7 +8742,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8769,7 +8769,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8796,7 +8796,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8823,7 +8823,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8850,7 +8850,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8877,7 +8877,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8904,7 +8904,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": "2027-04"
@@ -8931,7 +8931,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8958,7 +8958,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -8985,7 +8985,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9012,7 +9012,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9039,7 +9039,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9066,7 +9066,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9093,7 +9093,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9120,7 +9120,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9147,7 +9147,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9174,7 +9174,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://www.airhistory.net/operators/166/AirAsia-?SA-Czech-Airlines",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9201,7 +9201,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://www.instagram.com/p/DgWZ0y0k701/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9254,7 +9254,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://www.airhistory.net/photo/995395/HS-BBP",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9281,7 +9281,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://www.JetPhotos.com/photo/12296113",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9308,7 +9308,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://www.instagram.com/p/DgFJfuJBKow/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9335,7 +9335,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9362,7 +9362,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9389,7 +9389,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9416,7 +9416,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9443,7 +9443,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9470,7 +9470,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9575,7 +9575,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9602,7 +9602,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9629,7 +9629,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9656,7 +9656,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9683,7 +9683,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9710,7 +9710,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9737,7 +9737,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9764,7 +9764,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9791,7 +9791,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9818,7 +9818,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9845,7 +9845,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9872,7 +9872,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9899,7 +9899,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9926,7 +9926,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9953,7 +9953,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -9980,7 +9980,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10007,7 +10007,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10034,7 +10034,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10061,7 +10061,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10088,7 +10088,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10115,7 +10115,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10142,7 +10142,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10169,7 +10169,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10196,7 +10196,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10223,7 +10223,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10250,7 +10250,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10277,7 +10277,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10304,7 +10304,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10331,7 +10331,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10358,7 +10358,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10385,7 +10385,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10412,7 +10412,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10439,7 +10439,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10466,7 +10466,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10493,7 +10493,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10520,7 +10520,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10547,7 +10547,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10574,7 +10574,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10601,7 +10601,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10628,7 +10628,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10655,7 +10655,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10682,7 +10682,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10709,7 +10709,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10736,7 +10736,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10763,7 +10763,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10790,7 +10790,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10817,7 +10817,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10844,7 +10844,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10871,7 +10871,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10898,7 +10898,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10925,7 +10925,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10952,7 +10952,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -10979,7 +10979,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11006,7 +11006,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11033,7 +11033,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11060,7 +11060,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11087,7 +11087,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11114,7 +11114,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11141,7 +11141,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11168,7 +11168,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11195,7 +11195,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11222,7 +11222,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11249,7 +11249,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11276,7 +11276,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11303,7 +11303,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11330,7 +11330,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11357,7 +11357,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11384,7 +11384,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11411,7 +11411,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11438,7 +11438,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11465,7 +11465,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11492,7 +11492,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11519,7 +11519,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11546,7 +11546,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11573,7 +11573,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11600,7 +11600,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11627,7 +11627,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11654,7 +11654,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11681,7 +11681,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11708,7 +11708,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11735,7 +11735,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11762,7 +11762,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11789,7 +11789,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11816,7 +11816,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11843,7 +11843,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11870,7 +11870,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11897,7 +11897,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11924,7 +11924,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11951,7 +11951,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -11978,7 +11978,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12005,7 +12005,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12032,7 +12032,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12059,7 +12059,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12086,7 +12086,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12113,7 +12113,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12140,7 +12140,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12167,7 +12167,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12194,7 +12194,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12221,7 +12221,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12248,7 +12248,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12275,7 +12275,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12302,7 +12302,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12329,7 +12329,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12356,7 +12356,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12383,7 +12383,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12410,7 +12410,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12437,7 +12437,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12464,7 +12464,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12491,7 +12491,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12518,7 +12518,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12545,7 +12545,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12572,7 +12572,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12599,7 +12599,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12626,7 +12626,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12653,7 +12653,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12680,7 +12680,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12707,7 +12707,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12734,7 +12734,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12761,7 +12761,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12788,7 +12788,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12815,7 +12815,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12835,14 +12835,14 @@
         "擴充名單",
         "已核實"
       ],
-      "notes": "擴充名單（已核實 2026-12-16）：2026-12-01資料庫仍列星盟塗裝；合併前將改塗，屬即將移除，截至2026-12中仍判定現役。",
+      "notes": "擴充名單（已核實 2026-12-16）：2026-12-01資料庫仍列星盟塗裝；合併前將改塗，屬即將移除，截至2026-12中仍判定現役。 2027-01-01 稽核移除：韓亞併入大韓後重塗：2026-12-15 飛常州卸星空聯盟塗裝，2026-12-22 已是大韓新塗裝（2027-01-01 稽核多來源確認）。",
       "tier": 2,
       "tier_label": "擴充名單",
       "kind": "alliance",
-      "enabled": true,
-      "status": "active",
+      "enabled": false,
+      "status": "removed",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": "2026-12"
@@ -12862,14 +12862,14 @@
         "擴充名單",
         "已核實"
       ],
-      "notes": "擴充名單（已核實 2026-12-16）：2026-12-01資料庫仍列星盟塗裝；合併前將改塗，屬即將移除，截至2026-12中仍判定現役。",
+      "notes": "擴充名單（已核實 2026-12-16）：2026-12-01資料庫仍列星盟塗裝；合併前將改塗，屬即將移除，截至2026-12中仍判定現役。 2027-01-01 稽核移除：韓亞併入大韓後重塗：2026-12-25 照片已標 Korean Air，12/26 起飛大韓航班（2027-01-01 稽核確認）。",
       "tier": 2,
       "tier_label": "擴充名單",
       "kind": "alliance",
-      "enabled": true,
-      "status": "active",
+      "enabled": false,
+      "status": "removed",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": "2026-12"
@@ -12896,7 +12896,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12923,7 +12923,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12950,7 +12950,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -12977,7 +12977,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13004,7 +13004,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13031,7 +13031,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13058,7 +13058,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13085,7 +13085,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13112,7 +13112,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13139,7 +13139,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13166,7 +13166,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13193,7 +13193,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13220,7 +13220,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13247,7 +13247,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13274,7 +13274,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13301,7 +13301,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13328,7 +13328,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13355,7 +13355,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13382,7 +13382,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13409,7 +13409,7 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
       "valid_from": null,
       "valid_to": null
@@ -13436,8 +13436,224 @@
       "enabled": true,
       "status": "active",
       "source_url": "https://airportwebcams.net/special-liveries/",
-      "last_verified": "2026-12-16",
+      "last_verified": "2027-01-01",
       "source": "2026-12-16 全面核實",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "reg": "HL8041",
+      "airline_iata": "KE",
+      "airline_name": "大韓航空",
+      "airline_en": "",
+      "aircraft": "Boeing 777-300ER",
+      "livery_name": "Bound For More",
+      "livery_en": "Bound For More",
+      "category": "主題彩繪",
+      "accent": "#c73e2e",
+      "tags": [
+        "主題彩繪",
+        "擴充名單",
+        "已核實"
+      ],
+      "notes": "擴充名單（已核實 2027-01-01）：大韓／韓亞合併紀念塗裝，2026-12-17 首航 KE035；AirportWebcams 2026-12-18 版新增，AirlineGeeks/Chosun/FlightGlobal 一致。",
+      "tier": 2,
+      "tier_label": "擴充名單",
+      "kind": "theme",
+      "enabled": true,
+      "status": "active",
+      "source_url": "https://airportwebcams.net/special-liveries/",
+      "last_verified": "2027-01-01",
+      "source": "2027-01-01 每月稽核",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "reg": "JA56AN",
+      "airline_iata": "NH",
+      "airline_name": "全日空",
+      "airline_en": "",
+      "aircraft": "Boeing 737-800",
+      "livery_name": "Blue Pokemon Jet",
+      "livery_en": "Blue Pokemon Jet",
+      "category": "主題彩繪",
+      "accent": "#c73e2e",
+      "tags": [
+        "主題彩繪",
+        "擴充名單",
+        "已核實"
+      ],
+      "notes": "擴充名單（已核實 2027-01-01）：ANA 藍色寶可夢彩繪，2026-12-12 首航（國內線）；AirportWebcams 2026-12-18 版新增，ANA 官方頁佐證。",
+      "tier": 2,
+      "tier_label": "擴充名單",
+      "kind": "theme",
+      "enabled": true,
+      "status": "active",
+      "source_url": "https://airportwebcams.net/special-liveries/",
+      "last_verified": "2027-01-01",
+      "source": "2027-01-01 每月稽核",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "reg": "9V-SCB",
+      "airline_iata": "SQ",
+      "airline_name": "新加坡航空",
+      "airline_en": "",
+      "aircraft": "Boeing 787-10",
+      "livery_name": "Star Alliance (White)",
+      "livery_en": "Star Alliance (White)",
+      "category": "聯盟塗裝",
+      "accent": "#162a44",
+      "tags": [
+        "聯盟塗裝",
+        "擴充名單",
+        "已核實"
+      ],
+      "notes": "擴充名單（已核實 2027-01-01）：星空聯盟白塗裝，2026-12-19 復飛大阪；AirportWebcams 2026-12-18 版新增，機隊更新與航班紀錄佐證。",
+      "tier": 2,
+      "tier_label": "擴充名單",
+      "kind": "alliance",
+      "enabled": true,
+      "status": "active",
+      "source_url": "https://airportwebcams.net/special-liveries/",
+      "last_verified": "2027-01-01",
+      "source": "2027-01-01 每月稽核",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "reg": "B-1540",
+      "airline_iata": "HU",
+      "airline_name": "海南航空",
+      "airline_en": "",
+      "aircraft": "Boeing 787-9",
+      "livery_name": "Hainan Free Trade Port",
+      "livery_en": "Hainan Free Trade Port",
+      "category": "主題彩繪",
+      "accent": "#c73e2e",
+      "tags": [
+        "主題彩繪",
+        "擴充名單",
+        "已核實"
+      ],
+      "notes": "擴充名單（已核實 2027-01-01）：名單漏列補上，同塗裝 B-6063 已在名單；2026 年照片與 2026-12 航班仍營運。",
+      "tier": 2,
+      "tier_label": "擴充名單",
+      "kind": "theme",
+      "enabled": true,
+      "status": "active",
+      "source_url": "https://airportwebcams.net/special-liveries/",
+      "last_verified": "2027-01-01",
+      "source": "2027-01-01 每月稽核",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "reg": "N74753",
+      "airline_iata": "UA",
+      "airline_name": "聯合航空",
+      "airline_en": "",
+      "aircraft": "Airbus A321neo",
+      "livery_name": "Coastliner",
+      "livery_en": "Coastliner",
+      "category": "主題彩繪",
+      "accent": "#c73e2e",
+      "tags": [
+        "主題彩繪",
+        "擴充名單",
+        "已核實"
+      ],
+      "notes": "擴充名單（已核實 2027-01-01）：聯合 Coastliner 新交機，交機照與 FlightAware 航班佐證；AirportWebcams 2026-12-18 版新增，同塗裝 N74751 已在名單。",
+      "tier": 2,
+      "tier_label": "擴充名單",
+      "kind": "theme",
+      "enabled": true,
+      "status": "active",
+      "source_url": "https://airportwebcams.net/special-liveries/",
+      "last_verified": "2027-01-01",
+      "source": "2027-01-01 每月稽核",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "reg": "N74755",
+      "airline_iata": "UA",
+      "airline_name": "聯合航空",
+      "airline_en": "",
+      "aircraft": "Airbus A321neo",
+      "livery_name": "Coastliner",
+      "livery_en": "Coastliner",
+      "category": "主題彩繪",
+      "accent": "#c73e2e",
+      "tags": [
+        "主題彩繪",
+        "擴充名單",
+        "已核實"
+      ],
+      "notes": "擴充名單（已核實 2027-01-01）：聯合 Coastliner 新交機，交機照與 FlightAware 航班佐證；AirportWebcams 2026-12-18 版新增，同塗裝 N74751 已在名單。",
+      "tier": 2,
+      "tier_label": "擴充名單",
+      "kind": "theme",
+      "enabled": true,
+      "status": "active",
+      "source_url": "https://airportwebcams.net/special-liveries/",
+      "last_verified": "2027-01-01",
+      "source": "2027-01-01 每月稽核",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "reg": "N74756",
+      "airline_iata": "UA",
+      "airline_name": "聯合航空",
+      "airline_en": "",
+      "aircraft": "Airbus A321neo",
+      "livery_name": "Coastliner",
+      "livery_en": "Coastliner",
+      "category": "主題彩繪",
+      "accent": "#c73e2e",
+      "tags": [
+        "主題彩繪",
+        "擴充名單",
+        "已核實"
+      ],
+      "notes": "擴充名單（已核實 2027-01-01）：聯合 Coastliner 新交機，交機照與 FlightAware 航班佐證；AirportWebcams 2026-12-18 版新增，同塗裝 N74751 已在名單。",
+      "tier": 2,
+      "tier_label": "擴充名單",
+      "kind": "theme",
+      "enabled": true,
+      "status": "active",
+      "source_url": "https://airportwebcams.net/special-liveries/",
+      "last_verified": "2027-01-01",
+      "source": "2027-01-01 每月稽核",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "reg": "N94750",
+      "airline_iata": "UA",
+      "airline_name": "聯合航空",
+      "airline_en": "",
+      "aircraft": "Airbus A321neo",
+      "livery_name": "Coastliner",
+      "livery_en": "Coastliner",
+      "category": "主題彩繪",
+      "accent": "#c73e2e",
+      "tags": [
+        "主題彩繪",
+        "擴充名單",
+        "已核實"
+      ],
+      "notes": "擴充名單（已核實 2027-01-01）：聯合 Coastliner 新交機，交機照與 FlightAware 航班佐證；AirportWebcams 2026-12-18 版新增，同塗裝 N74751 已在名單。",
+      "tier": 2,
+      "tier_label": "擴充名單",
+      "kind": "theme",
+      "enabled": true,
+      "status": "active",
+      "source_url": "https://airportwebcams.net/special-liveries/",
+      "last_verified": "2027-01-01",
+      "source": "2027-01-01 每月稽核",
       "valid_from": null,
       "valid_to": null
     }
@@ -13453,16 +13669,16 @@
       "sticker": "小貼紙"
     },
     "counts": {
-      "total_records": 499,
-      "active_verified": 480,
+      "total_records": 507,
+      "active_verified": 484,
       "unverified": 2,
-      "excluded": 17,
+      "excluded": 21,
       "tier1_active": 33,
       "tier2_unverified": 2,
-      "tier2_verified": 447,
+      "tier2_verified": 451,
       "by_kind_active_verified": {
-        "theme": 291,
-        "alliance": 92,
+        "theme": 296,
+        "alliance": 91,
         "sticker": 97
       },
       "by_kind_unverified": {
@@ -13475,8 +13691,8 @@
       "unverified": "擴充名單待核實，主時間軸預設隱藏",
       "removed": "塗裝已移除／飛機退役，永遠排除比對，見 excluded_liveries"
     },
-    "audited_at": "2026-12-16",
-    "audit_note": "2026-12-16 全面核實擴充名單 455 架：443 架確認現役升為 active（附來源與核實日期），10 架長期封存／轉籍移入 excluded_liveries 排除，2 架證據衝突維持 unverified 預設隱藏。主要依據 AirportWebcams Special Liveries 資料庫（2026-12-01 更新）＋2026 年照片／航班／機隊狀態交叉查核。"
+    "audited_at": "2027-01-01",
+    "audit_note": "2027-01-01 每月稽核：以 AirportWebcams Special Liveries 2026-12-18 版全表逐架比對，新增 8 架（HL8041、JA56AN、9V-SCB、N74753、N74755、N74756、N94750、B-1540），移除 4 架（HL7732、HL8071 韓亞併入大韓重塗；C-FSBV、C-GEGC 資料庫刪除，Wu 決定跟隨移除），JA828J/ZK-MZF/A6-EXR 證據不足保留，HS-BBG/HS-VKC 維持 unverified。前次全面核實 2026-12-16。"
   },
   "excluded_liveries": [
     {
@@ -13631,6 +13847,42 @@
       "removed_date": "2025-08",
       "reason": "已轉籍：2025-08 最後營運後封存，2026-04 以 AP-BPI 交付巴基斯坦 Air Sial，SkyBoss 塗裝不復存在",
       "source_url": "http://www.airfleets.net/ficheapp/plane-a320-4512.htm"
+    },
+    {
+      "reg": "C-FSBV",
+      "airline_name": "加拿大航空",
+      "aircraft": "Boeing 787-9",
+      "livery": "2025 Employee Excellence Awards Recipients",
+      "removed_date": "2026-12",
+      "reason": "AirportWebcams 2026-12-18 版明確刪除此塗裝；Wu 於 2027-01-01 決定跟隨資料庫移除（未查到卸除照片）",
+      "source_url": "https://airportwebcams.net/special-liveries/"
+    },
+    {
+      "reg": "C-GEGC",
+      "airline_name": "加拿大航空",
+      "aircraft": "Airbus A330-300",
+      "livery": "Fly The Flag / Canadian Olympic team",
+      "removed_date": "2026-12",
+      "reason": "AirportWebcams 2026-12-18 版明確刪除此塗裝；Wu 於 2027-01-01 決定跟隨資料庫移除（未查到卸除照片）",
+      "source_url": "https://airportwebcams.net/special-liveries/"
+    },
+    {
+      "reg": "HL7732",
+      "airline_name": "韓亞航空",
+      "aircraft": "Boeing 777-200ER",
+      "livery": "Star Alliance",
+      "removed_date": "2026-12",
+      "reason": "韓亞併入大韓後重塗：2026-12-15 飛常州卸星空聯盟塗裝，2026-12-22 已是大韓新塗裝（2027-01-01 稽核多來源確認）",
+      "source_url": "https://airportwebcams.net/special-liveries/"
+    },
+    {
+      "reg": "HL8071",
+      "airline_name": "韓亞航空",
+      "aircraft": "Airbus A321",
+      "livery": "Star Alliance",
+      "removed_date": "2026-12",
+      "reason": "韓亞併入大韓後重塗：2026-12-25 照片已標 Korean Air，12/26 起飛大韓航班（2027-01-01 稽核確認）",
+      "source_url": "https://airportwebcams.net/special-liveries/"
     }
   ]
 }
